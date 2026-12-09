@@ -19,6 +19,8 @@ window.I18N_DATA = {
       experience: "工作經歷",
       skills: "技術矩陣",
       projects: "開源專案",
+      blog: "技術網誌",
+      tools: "工具箱",
       contact: "聯絡方式",
       langSwitch: "EN"
     },
@@ -306,8 +308,36 @@ window.I18N_DATA = {
         }
       ]
     },
-    contact: {
+    blog: {
       index: "06",
+      code: "FIELD // BLOG",
+      title: "技術網誌與筆記",
+      subtitle: "以 Markdown 撰寫的繁英雙語技術紀錄，每篇文章存放於 ./blog/{title}/ 並搭配獨立 ./img/ 圖庫。",
+      readArticle: "閱讀全文",
+      closeReader: "關閉閱讀器",
+      loading: "正在載入 Markdown 文章...",
+      loadError: "無法載入此文章（若於本機直接以 file:// 開啟，請透過本機 HTTP 伺服器或 GitHub Pages 瀏覽）。",
+      empty: "目前沒有符合條件的文章。",
+      folderHint: "文章目錄規範：./blog/{title}/zh.md · en.md · img/",
+      filters: [
+        { key: "all", label: "全部文章" },
+        { key: "cloud", label: "雲端與通訊" },
+        { key: "notes", label: "系統與筆記" }
+      ]
+    },
+    tools: {
+      index: "07",
+      code: "WEBAPP // TOOLS LAB",
+      title: "實用網頁工具箱",
+      subtitle: "集中放置自製純前端 WebApp 小工具（如日誌檢視器、診斷分析器等），所有運算皆於瀏覽器本地執行。",
+      launchBtn: "啟動工具",
+      plannedLabel: "規劃中",
+      slotLabel: "預留插槽",
+      readyLabel: "可用",
+      extNote: "擴充方式：於 ./tools/{tool-name}/ 建立獨立頁面並登記於 ./tools/tools.json"
+    },
+    contact: {
+      index: "08",
       code: "COMMS // TERMINAL",
       title: "建立通訊連線",
       lead: "歡迎就雲端工程、企業通訊架構（MS Teams / SBC）、AI 應用或職位機會與我聯繫。",
@@ -340,6 +370,8 @@ window.I18N_DATA = {
       experience: "MISSION LOG",
       skills: "ARSENAL",
       projects: "ARCHIVE",
+      blog: "BLOG",
+      tools: "TOOLS",
       contact: "COMMS",
       langSwitch: "繁中"
     },
@@ -627,8 +659,36 @@ window.I18N_DATA = {
         }
       ]
     },
-    contact: {
+    blog: {
       index: "06",
+      code: "FIELD // BLOG",
+      title: "MARKDOWN BLOG",
+      subtitle: "Bilingual technical write-ups authored in Markdown under ./blog/{title}/ with dedicated ./img/ asset folders.",
+      readArticle: "READ ARTICLE",
+      closeReader: "CLOSE READER",
+      loading: "LOADING MARKDOWN DISPATCH...",
+      loadError: "Unable to fetch this Markdown file (if opening locally via file://, please preview over HTTP or GitHub Pages).",
+      empty: "No articles match this filter yet.",
+      folderHint: "STRUCTURE: ./blog/{title}/zh.md · en.md · img/",
+      filters: [
+        { key: "all", label: "ALL POSTS" },
+        { key: "cloud", label: "CLOUD & VOICE" },
+        { key: "notes", label: "NOTES" }
+      ]
+    },
+    tools: {
+      index: "07",
+      code: "WEBAPP // TOOLS LAB",
+      title: "WEBAPP TOOLS LAB",
+      subtitle: "Dedicated hub for lightweight browser-based utilities such as log file readers and operational diagnostic apps.",
+      launchBtn: "LAUNCH TOOL",
+      plannedLabel: "PLANNED",
+      slotLabel: "OPEN SLOT",
+      readyLabel: "ONLINE",
+      extNote: "EXTENDABLE: Add a folder under ./tools/{tool-name}/ and register it in ./tools/tools.json"
+    },
+    contact: {
+      index: "08",
       code: "COMMS // TERMINAL",
       title: "ESTABLISH CONNECTION",
       lead: "Available for Cloud Engineering, Unified Communications (MS Teams / SBC), AI solutions, and technical collaborations.",

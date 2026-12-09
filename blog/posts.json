@@ -1,0 +1,40 @@
+[
+  {
+    "slug": "welcome-endfield-portfolio",
+    "code": "LOG-01",
+    "date": "2026-12-09",
+    "category": "notes",
+    "tags": ["GitHub Pages", "Markdown", "Portfolio"],
+    "title": {
+      "zh-Hant": "個人網站與 Markdown 技術網誌啟用說明",
+      "en": "Launching My Portfolio & Markdown Blog System"
+    },
+    "summary": {
+      "zh-Hant": "記錄如何以純靜態架構在 GitHub Pages 運作雙語 Markdown 網誌，以及 ./blog/{title}/ 目錄的撰寫規範。",
+      "en": "How this static GitHub Pages portfolio renders bilingual Markdown articles using the ./blog/{title}/ folder convention."
+    },
+    "files": {
+      "zh-Hant": "zh.md",
+      "en": "en.md"
+    }
+  },
+  {
+    "slug": "ms-teams-sbc-notes",
+    "code": "LOG-02",
+    "date": "2026-12-09",
+    "category": "cloud",
+    "tags": ["Microsoft Teams", "AudioCodes SBC", "Voice"],
+    "title": {
+      "zh-Hant": "企業 Microsoft Teams 與 AudioCodes SBC 維運筆記（範例）",
+      "en": "Enterprise Microsoft Teams & AudioCodes SBC Notes (Template)"
+    },
+    "summary": {
+      "zh-Hant": "示範技術文章排版、架構圖引用（./img/）與程式碼區塊效果的範例筆記，可直接替換為你的實戰心得。",
+      "en": "A sample technical article showcasing inline diagrams from ./img/, callouts, tables, and code blocks ready for your own write-ups."
+    },
+    "files": {
+      "zh-Hant": "zh.md",
+      "en": "en.md"
+    }
+  }
+]

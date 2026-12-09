@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 280" width="800" height="280">
+  <rect width="800" height="280" fill="#141414"/>
+  <path d="M0 40 H800 M0 80 H800 M0 120 H800 M0 160 H800 M0 200 H800 M0 240 H800" stroke="#ffffff" stroke-opacity="0.05"/>
+  <rect x="28" y="24" width="744" height="232" fill="none" stroke="#fffa00" stroke-opacity="0.35" stroke-width="1.5"/>
+  <rect x="28" y="24" width="180" height="28" fill="#fffa00"/>
+  <text x="42" y="43" font-family="monospace" font-size="13" font-weight="700" fill="#141414">BLOG // ARCHITECTURE</text>
+
+  <rect x="64" y="96" width="190" height="108" fill="#1f1f24" stroke="#ffffff" stroke-opacity="0.25"/>
+  <text x="84" y="128" font-family="monospace" font-size="14" font-weight="700" fill="#fffa00">./blog/{title}/</text>
+  <text x="84" y="156" font-family="monospace" font-size="12" fill="#e5e5e5">├── zh.md</text>
+  <text x="84" y="176" font-family="monospace" font-size="12" fill="#e5e5e5">├── en.md</text>
+  <text x="84" y="196" font-family="monospace" font-size="12" fill="#e5e5e5">└── img/</text>
+
+  <line x1="254" y1="150" x2="318" y2="150" stroke="#fffa00" stroke-width="2"/>
+  <polygon points="318,144 330,150 318,156" fill="#fffa00"/>
+
+  <rect x="334" y="96" width="175" height="108" fill="#1f1f24" stroke="#fffa00" stroke-width="1.5"/>
+  <text x="354" y="132" font-family="monospace" font-size="13" font-weight="700" fill="#ffffff">MARKDOWN ENGINE</text>
+  <text x="354" y="158" font-family="monospace" font-size="11" fill="#a6a6ae">Auto img/ path resolve</text>
+  <text x="354" y="178" font-family="monospace" font-size="11" fill="#a6a6ae">Bilingual zh/en switch</text>
+
+  <line x1="509" y1="150" x2="573" y2="150" stroke="#fffa00" stroke-width="2"/>
+  <polygon points="573,144 585,150 573,156" fill="#fffa00"/>
+
+  <rect x="589" y="96" width="150" height="108" fill="#ffffff"/>
+  <text x="606" y="136" font-family="monospace" font-size="13" font-weight="700" fill="#141414">GITHUB PAGES</text>
+  <text x="606" y="162" font-family="monospace" font-size="11" fill="#55555c">Static &amp; Instant</text>
+  <text x="606" y="182" font-family="monospace" font-size="11" fill="#55555c">Zero Build Step</text>
+</svg>

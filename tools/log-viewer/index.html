@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOOL-01 // Log File Reader — Simon Li</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23141414'/%3E%3Cpolygon points='12,12 52,12 52,24 24,24 24,40 52,40 52,52 12,52' fill='%23fffa00'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --ef-yellow: #fffa00;
+      --ef-black: #141414;
+      --ef-obsidian: #0c0c0e;
+      --ef-surface: #1b1b1f;
+      --ef-border: rgba(255, 255, 255, 0.14);
+      --ef-text: #f3f3f5;
+      --ef-muted: #9c9ca6;
+      --lvl-err: #ff4d4f;
+      --lvl-warn: #faad14;
+      --lvl-info: #40c4ff;
+      --lvl-debug: #a78bfa;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--ef-obsidian);
+      color: var(--ef-text);
+      font-family: 'Noto Sans TC', sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: 62px;
+      padding: 0 24px;
+      background: rgba(14, 14, 16, 0.96);
+      border-bottom: 1px solid var(--ef-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .back-link {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--ef-yellow);
+      text-decoration: none;
+      border: 1px solid rgba(255, 250, 0, 0.4);
+      padding: 5px 12px;
+      transition: all 0.2s ease;
+    }
+
+    .back-link:hover {
+      background: var(--ef-yellow);
+      color: var(--ef-black);
+    }
+
+    .tool-title {
+      font-family: 'Chakra Petch', 'Noto Sans TC', sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.06em;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-sm {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border: 1px solid var(--ef-border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--ef-text);
+      cursor: pointer;
+    }
+
+    .btn-sm:hover {
+      border-color: var(--ef-yellow);
+      color: var(--ef-yellow);
+    }
+
+    .btn-yellow {
+      background: var(--ef-yellow);
+      color: var(--ef-black);
+      border-color: var(--ef-yellow);
+    }
+
+    .btn-yellow:hover {
+      background: #e6e200;
+      color: var(--ef-black);
+    }
+
+    .workspace {
+      width: 100%;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 24px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .dropzone {
+      border: 1.5px dashed rgba(255, 250, 0, 0.42);
+      background: linear-gradient(135deg, rgba(255, 250, 0, 0.04), rgba(255, 255, 255, 0.02));
+      padding: 26px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--ef-yellow);
+      background: rgba(255, 250, 0, 0.11);
+    }
+
+    .dz-title {
+      font-family: 'Chakra Petch', 'Noto Sans TC', sans-serif;
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .dz-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--ef-muted);
+    }
+
+    .dz-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .controls-bar {
+      background: var(--ef-surface);
+      border: 1px solid var(--ef-border);
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      justify-content: space-between;
+    }
+
+    .search-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 200px;
+      padding: 9px 12px;
+      background: #101013;
+      border: 1px solid var(--ef-border);
+      color: var(--ef-text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--ef-yellow);
+    }
+
+    .regex-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--ef-muted);
+      cursor: pointer;
+    }
+
+    .level-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .lvl-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      background: #101013;
+      border: 1px solid var(--ef-border);
+      color: var(--ef-muted);
+      cursor: pointer;
+    }
+
+    .lvl-btn.active {
+      background: var(--ef-yellow);
+      color: var(--ef-black);
+      border-color: var(--ef-yellow);
+    }
+
+    .stats-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--ef-muted);
+    }
+
+    .stats-strip strong { color: var(--ef-text); }
+    .c-err { color: var(--lvl-err) !important; }
+    .c-warn { color: var(--lvl-warn) !important; }
+    .c-info { color: var(--lvl-info) !important; }
+
+    .log-terminal {
+      flex: 1;
+      min-height: 440px;
+      max-height: 68vh;
+      overflow: auto;
+      background: #0a0a0c;
+      border: 1px solid var(--ef-border);
+      border-top: 2px solid var(--ef-yellow);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+    }
+
+    .log-row {
+      display: grid;
+      grid-template-columns: 62px 1fr;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      padding: 3px 12px;
+    }
+
+    .log-row:hover { background: rgba(255, 255, 255, 0.04); }
+    .log-row.lvl-error { background: rgba(255, 77, 79, 0.09); border-left: 3px solid var(--lvl-err); }
+    .log-row.lvl-warn { background: rgba(250, 173, 20, 0.08); border-left: 3px solid var(--lvl-warn); }
+    .log-row.lvl-info { border-left: 3px solid var(--lvl-info); }
+    .log-row.lvl-debug { border-left: 3px solid var(--lvl-debug); }
+
+    .line-no {
+      color: #5b5b66;
+      user-select: none;
+      text-align: right;
+      padding-right: 14px;
+    }
+
+    .line-text {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    mark {
+      background: var(--ef-yellow);
+      color: var(--ef-black);
+      padding: 0 2px;
+    }
+
+    .empty-state {
+      padding: 64px 20px;
+      text-align: center;
+      color: var(--ef-muted);
+    }
+
+    @media (max-width: 720px) {
+      .workspace { padding: 14px; }
+      .log-row { grid-template-columns: 44px 1fr; font-size: 0.74rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="../../#tools" class="back-link" id="back-link">&larr; PORTFOLIO</a>
+      <span class="tool-title" id="ui-title">TOOL-01 // LOG FILE READER</span>
+    </div>
+    <div class="topbar-right">
+      <button type="button" class="btn-sm" id="lang-btn">繁中 / EN</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="dropzone" id="dropzone">
+      <div>
+        <div class="dz-title" id="ui-dz-title">拖曳 .log / .txt 檔案至此，或點選載入</div>
+        <div class="dz-sub" id="ui-dz-sub">100% 本地瀏覽器處理，不會上傳任何敏感日誌資料至外部伺服器</div>
+      </div>
+      <div class="dz-actions">
+        <input type="file" id="file-input" accept=".log,.txt,.csv,.json,.syslog,.out,*/*" hidden />
+        <button type="button" class="btn-sm btn-yellow" id="browse-btn">選擇檔案</button>
+        <button type="button" class="btn-sm" id="sample-btn">載入範例 SBC / Teams 日誌</button>
+        <button type="button" class="btn-sm" id="export-btn">匯出篩選結果</button>
+        <button type="button" class="btn-sm" id="clear-btn">清除</button>
+      </div>
+    </section>
+
+    <section class="controls-bar">
+      <div class="search-group">
+        <input type="text" id="search-input" class="search-input" placeholder="搜尋關鍵字或正規表達式..." />
+        <label class="regex-label">
+          <input type="checkbox" id="regex-toggle" />
+          <span>REGEX</span>
+        </label>
+      </div>
+
+      <div class="level-filters" id="level-filters">
+        <button type="button" class="lvl-btn active" data-lvl="ALL">ALL</button>
+        <button type="button" class="lvl-btn" data-lvl="ERROR">ERROR</button>
+        <button type="button" class="lvl-btn" data-lvl="WARN">WARN</button>
+        <button type="button" class="lvl-btn" data-lvl="INFO">INFO</button>
+        <button type="button" class="lvl-btn" data-lvl="DEBUG">DEBUG</button>
+      </div>
+    </section>
+
+    <div class="stats-strip" id="stats-strip"></div>
+
+    <section class="log-terminal" id="log-terminal">
+      <div class="empty-state" id="ui-empty">尚未載入日誌檔案 — 請選擇檔案或點選「載入範例日誌」體驗篩選功能。</div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const COPY = {
+        "zh-Hant": {
+          back: "← 返回主頁",
+          title: "TOOL-01 // LOG 檔案檢視與篩選工具",
+          dzTitle: "拖曳 .log / .txt 檔案至此，或點選載入",
+          dzSub: "100% 本地瀏覽器處理，不會上傳任何敏感日誌資料至外部伺服器",
+          browse: "選擇檔案",
+          sample: "載入範例 SBC / Teams 日誌",
+          exportBtn: "匯出篩選結果",
+          clear: "清除",
+          placeholder: "搜尋關鍵字或正規表達式...",
+          empty: "尚未載入日誌檔案 — 請選擇檔案或點選「載入範例 SBC / Teams 日誌」體驗功能。",
+          noMatch: "沒有符合目前篩選條件的日誌行。",
+          file: "檔案",
+          showing: "顯示",
+          total: "總行數",
+          truncated: "（為維持效能，僅顯示前 2,000 行）"
+        },
+        en: {
+          back: "← PORTFOLIO",
+          title: "TOOL-01 // LOCAL LOG FILE READER",
+          dzTitle: "Drop a .log / .txt file here, or click to browse",
+          dzSub: "100% client-side execution — sensitive logs never leave your browser",
+          browse: "OPEN FILE",
+          sample: "LOAD SAMPLE SBC / TEAMS LOG",
+          exportBtn: "EXPORT FILTERED",
+          clear: "CLEAR",
+          placeholder: "Filter by keyword or regex...",
+          empty: "No log file loaded yet — open a file or click 'LOAD SAMPLE SBC / TEAMS LOG'.",
+          noMatch: "No log entries match your active filter.",
+          file: "FILE",
+          showing: "MATCHING",
+          total: "TOTAL",
+          truncated: "(Showing first 2,000 matches for speed)"
+        }
+      };
+
+      const SAMPLE_LOG = [
+        "2026-12-09T08:10:01.104Z [INFO]  SBC-HKG-01 SIP TLS listener active on port 5061 (Cert valid 142d)",
+        "2026-12-09T08:10:04.221Z [INFO]  TEAMS-TRUNK SIP OPTIONS 200 OK from sip.pstnhub.microsoft.com (RTT=18ms)",
+        "2026-12-09T08:10:12.408Z [DEBUG] MediaProxy allocated RTP relay session id=98421 codec=G722",
+        "2026-12-09T08:10:19.882Z [WARN]  NET-ASSESS Jitter spike detected on VLAN-20 (jitter=34ms threshold=30ms)",
+        "2026-12-09T08:10:21.015Z [ERROR] CARRIER-TRUNK-02 SIP INVITE timeout after 4000ms (Call-ID: 8f9a-22c1)",
+        "2026-12-09T08:10:21.140Z [INFO]  FAILOVER Rerouting Call-ID 8f9a-22c1 to backup trunk CARRIER-TRUNK-01",
+        "2026-12-09T08:10:22.003Z [INFO]  CARRIER-TRUNK-01 200 OK session established (MOS=4.3)",
+        "2026-12-09T08:10:35.619Z [WARN]  AUTH-GUARD Failed admin SSH attempt from 10.24.18.92 (blocked)",
+        "2026-12-09T08:10:48.902Z [ERROR] TEAMS-SYNC Graph API rate limit 429 encountered; retrying in 5s",
+        "2026-12-09T08:10:54.111Z [INFO]  TEAMS-SYNC Retry succeeded; 112 user voice policies verified",
+        "2026-12-09T08:11:02.008Z [DEBUG] Heartbeat telemetry exported to Azure Monitor workspace"
+      ].join("\n");
+
+      let lang = "zh-Hant";
+      try {
+        const saved = localStorage.getItem("simon_portfolio_lang");
+        if (saved === "en" || saved === "zh-Hant") lang = saved;
+      } catch (_) {}
+
+      let fileName = "";
+      let parsedLines = [];
+      let activeLevel = "ALL";
+      let filteredCache = [];
+
+      const els = {
+        back: document.getElementById("back-link"),
+        title: document.getElementById("ui-title"),
+        dzTitle: document.getElementById("ui-dz-title"),
+        dzSub: document.getElementById("ui-dz-sub"),
+        browse: document.getElementById("browse-btn"),
+        sample: document.getElementById("sample-btn"),
+        exportBtn: document.getElementById("export-btn"),
+        clear: document.getElementById("clear-btn"),
+        search: document.getElementById("search-input"),
+        regex: document.getElementById("regex-toggle"),
+        terminal: document.getElementById("log-terminal"),
+        stats: document.getElementById("stats-strip"),
+        fileInput: document.getElementById("file-input"),
+        dropzone: document.getElementById("dropzone"),
+        langBtn: document.getElementById("lang-btn")
+      };
+
+      function detectLevel(line) {
+        if (/\b(ERROR|FATAL|CRIT|CRITICAL|EXCEPTION)\b/i.test(line)) return "ERROR";
+        if (/\b(WARN|WARNING)\b/i.test(line)) return "WARN";
+        if (/\b(INFO|NOTICE)\b/i.test(line)) return "INFO";
+        if (/\b(DEBUG|TRACE)\b/i.test(line)) return "DEBUG";
+        return "OTHER";
+      }
+
+      function escapeHtml(s) {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function applyLang() {
+        const t = COPY[lang];
+        document.documentElement.lang = lang;
+        els.back.textContent = t.back;
+        els.title.textContent = t.title;
+        els.dzTitle.textContent = t.dzTitle;
+        els.dzSub.textContent = t.dzSub;
+        els.browse.textContent = t.browse;
+        els.sample.textContent = t.sample;
+        els.exportBtn.textContent = t.exportBtn;
+        els.clear.textContent = t.clear;
+        els.search.placeholder = t.placeholder;
+        renderLogs();
+      }
+
+      function loadText(name, text) {
+        fileName = name;
+        const raw = text.replace(/\r\n/g, "\n").split("\n");
+        parsedLines = raw.map((line, i) => ({
+          no: i + 1,
+          text: line,
+          level: detectLevel(line)
+        }));
+        renderLogs();
+      }
+
+      function renderLogs() {
+        const t = COPY[lang];
+        if (!parsedLines.length) {
+          els.stats.innerHTML = "";
+          els.terminal.innerHTML = `<div class="empty-state">${escapeHtml(t.empty)}</div>`;
+          filteredCache = [];
+          return;
+        }
+
+        const q = els.search.value.trim();
+        let matcher = null;
+        if (q) {
+          try {
+            matcher = els.regex.checked ? new RegExp(q, "gi") : new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
+          } catch (_) {
+            matcher = null;
+          }
+        }
+
+        const counts = { ERROR: 0, WARN: 0, INFO: 0, DEBUG: 0 };
+        parsedLines.forEach((r) => {
+          if (counts[r.level] !== undefined) counts[r.level]++;
+        });
+
+        filteredCache = parsedLines.filter((r) => {
+          if (activeLevel !== "ALL" && r.level !== activeLevel) return false;
+          if (matcher) {
+            matcher.lastIndex = 0;
+            return matcher.test(r.text);
+          }
+          return true;
+        });
+
+        const capped = filteredCache.slice(0, 2000);
+        const truncNote = filteredCache.length > 2000 ? ` ${t.truncated}` : "";
+
+        els.stats.innerHTML = `
+          <span>${t.file}: <strong>${escapeHtml(fileName)}</strong></span>
+          <span>${t.showing}: <strong>${filteredCache.length}</strong> / ${parsedLines.length}${escapeHtml(truncNote)}</span>
+          <span class="c-err">ERROR: <strong>${counts.ERROR}</strong></span>
+          <span class="c-warn">WARN: <strong>${counts.WARN}</strong></span>
+          <span class="c-info">INFO: <strong>${counts.INFO}</strong></span>
+        `;
+
+        if (!capped.length) {
+          els.terminal.innerHTML = `<div class="empty-state">${escapeHtml(t.noMatch)}</div>`;
+          return;
+        }
+
+        els.terminal.innerHTML = capped
+          .map((r) => {
+            let safe = escapeHtml(r.text);
+            if (matcher) {
+              safe = safe.replace(matcher, (m) => `<mark>${m}</mark>`);
+            }
+            const cls = r.level !== "OTHER" ? `lvl-${r.level.toLowerCase()}` : "";
+            return `<div class="log-row ${cls}"><span class="line-no">${r.no}</span><span class="line-text">${safe}</span></div>`;
+          })
+          .join("");
+      }
+
+      els.browse.addEventListener("click", () => els.fileInput.click());
+      els.fileInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => loadText(file.name, String(reader.result || ""));
+        reader.readAsText(file);
+      });
+
+      els.sample.addEventListener("click", () => loadText("sample-sbc-teams.log", SAMPLE_LOG));
+      els.clear.addEventListener("click", () => {
+        parsedLines = [];
+        fileName = "";
+        els.fileInput.value = "";
+        els.search.value = "";
+        renderLogs();
+      });
+
+      els.exportBtn.addEventListener("click", () => {
+        if (!filteredCache.length) return;
+        const blob = new Blob([filteredCache.map((r) => r.text).join("\n")], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `filtered-${fileName || "output.log"}`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      els.search.addEventListener("input", renderLogs);
+      els.regex.addEventListener("change", renderLogs);
+
+      document.querySelectorAll(".lvl-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".lvl-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeLevel = btn.getAttribute("data-lvl");
+          renderLogs();
+        });
+      });
+
+      ["dragenter", "dragover"].forEach((evt) => {
+        els.dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          els.dropzone.classList.add("dragover");
+        });
+      });
+
+      ["dragleave", "drop"].forEach((evt) => {
+        els.dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          els.dropzone.classList.remove("dragover");
+        });
+      });
+
+      els.dropzone.addEventListener("drop", (e) => {
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => loadText(file.name, String(reader.result || ""));
+        reader.readAsText(file);
+      });
+
+      els.langBtn.addEventListener("click", () => {
+        lang = lang === "zh-Hant" ? "en" : "zh-Hant";
+        try { localStorage.setItem("simon_portfolio_lang", lang); } catch (_) {}
+        applyLang();
+      });
+
+      applyLang();
+    })();
+  </script>
+</body>
+</html>

@@ -14,12 +14,100 @@
     lang: resolveInitialLang(),
     activeMissionIndex: 0,
     activeProjectFilter: "all",
+    activeBlogFilter: "all",
+    activeBlogSlug: null,
+    blogPosts: [],
+    toolsList: [],
     liveGithub: {
       synced: false,
       publicRepos: null,
       starsByRepo: {}
     }
   };
+
+  // Fallback manifests when previewing locally via file:// where fetch() is blocked
+  const FALLBACK_BLOG_POSTS = [
+    {
+      slug: "welcome-endfield-portfolio",
+      code: "LOG-01",
+      date: "2026-12-09",
+      category: "notes",
+      tags: ["GitHub Pages", "Markdown", "Portfolio"],
+      title: {
+        "zh-Hant": "個人網站與 Markdown 技術網誌啟用說明",
+        en: "Launching My Portfolio & Markdown Blog System"
+      },
+      summary: {
+        "zh-Hant": "記錄如何以純靜態架構在 GitHub Pages 運作雙語 Markdown 網誌，以及 ./blog/{title}/ 目錄的撰寫規範。",
+        en: "How this static GitHub Pages portfolio renders bilingual Markdown articles using the ./blog/{title}/ folder convention."
+      },
+      files: { "zh-Hant": "zh.md", en: "en.md" }
+    },
+    {
+      slug: "ms-teams-sbc-notes",
+      code: "LOG-02",
+      date: "2026-12-09",
+      category: "cloud",
+      tags: ["Microsoft Teams", "AudioCodes SBC", "Voice"],
+      title: {
+        "zh-Hant": "企業 Microsoft Teams 與 AudioCodes SBC 維運筆記（範例）",
+        en: "Enterprise Microsoft Teams & AudioCodes SBC Notes (Template)"
+      },
+      summary: {
+        "zh-Hant": "示範技術文章排版、架構圖引用（./img/）與程式碼區塊效果的範例筆記，可直接替換為你的實戰心得。",
+        en: "A sample technical article showcasing inline diagrams from ./img/, callouts, tables, and code blocks ready for your own write-ups."
+      },
+      files: { "zh-Hant": "zh.md", en: "en.md" }
+    }
+  ];
+
+  const FALLBACK_TOOLS = [
+    {
+      id: "log-viewer",
+      code: "TOOL-01",
+      status: "ready",
+      url: "tools/log-viewer/",
+      tags: ["Log Analysis", "Client-Side", "Zero Upload"],
+      title: {
+        "zh-Hant": "Log 檔案檢視與篩選工具",
+        en: "Local Log File Reader & Filter"
+      },
+      desc: {
+        "zh-Hant": "純瀏覽器端執行的日誌分析工具，支援拖曳載入 .log / .txt 檔案、依 ERROR / WARN / INFO 級別快速篩選、關鍵字或 Regex 搜尋與匯出結果。",
+        en: "100% browser-local log analyzer supporting drag-and-drop .log / .txt loading, ERROR/WARN/INFO filters, keyword/regex search, and filtered export."
+      }
+    },
+    {
+      id: "network-diag-slot",
+      code: "TOOL-02",
+      status: "planned",
+      url: "",
+      tags: ["MS Teams", "AudioCodes SBC", "Telemetry"],
+      title: {
+        "zh-Hant": "通訊與網路診斷解析器（預留模組）",
+        en: "Voice / Network Report Parser (Planned)"
+      },
+      desc: {
+        "zh-Hant": "預留給未來的雲端與語音通訊輔助工具（例如 Teams 網路評估報告可視化、SIP / SBC 日誌快速分析等）。",
+        en: "Reserved module for upcoming cloud and unified communications utilities such as Teams network report visualizers and SBC/SIP diagnostic helpers."
+      }
+    },
+    {
+      id: "custom-webapp-slot",
+      code: "TOOL-03",
+      status: "slot",
+      url: "",
+      tags: ["Extensible", "./tools/{name}/"],
+      title: {
+        "zh-Hant": "擴充工具插槽（新增你的下一個 WebApp）",
+        en: "Open WebApp Slot (Add Your Next Tool)"
+      },
+      desc: {
+        "zh-Hant": "只需於 ./tools/{tool-name}/ 放入獨立的 HTML/JS 網頁應用，並在 ./tools/tools.json 新增一筆設定即可自動上架至工具箱。",
+        en: "Drop any standalone HTML/JS web app into ./tools/{tool-name}/ and add one entry in ./tools/tools.json to publish it automatically in this hub."
+      }
+    }
+  ];
 
   function resolveInitialLang() {
     const params = new URLSearchParams(window.location.search);
@@ -97,7 +185,14 @@
     renderExperienceSection(dict);
     renderSkillsSection(dict);
     renderProjectsSection(dict);
+    renderBlogSection(dict);
+    renderToolsSection(dict);
     updateGithubSyncBadge(dict);
+
+    // If a blog article modal is currently open, reload it in the new language
+    if (state.activeBlogSlug) {
+      openBlogPost(state.activeBlogSlug, { updateHash: false });
+    }
   }
 
   function renderOperatorSection(dict) {
@@ -331,6 +426,234 @@
     const textEl = document.getElementById("gh-sync-text");
     if (!textEl) return;
     textEl.textContent = state.liveGithub.synced ? dict.projects.syncLive : dict.projects.syncCached;
+  }
+
+  /* --------------------------------------------------------------------------
+     FIELD BLOG (./blog/{title}/zh.md & en.md + ./blog/{title}/img/)
+     -------------------------------------------------------------------------- */
+  async function loadBlogManifest() {
+    try {
+      const res = await fetch("blog/posts.json", { cache: "no-cache" });
+      if (!res.ok) throw new Error("Failed to load blog manifest");
+      const posts = await res.json();
+      state.blogPosts = Array.isArray(posts) ? posts : FALLBACK_BLOG_POSTS;
+    } catch (_) {
+      state.blogPosts = FALLBACK_BLOG_POSTS;
+    }
+    renderBlogSection(getDict());
+    checkInitialBlogHash();
+  }
+
+  function renderBlogSection(dict) {
+    const filterEl = document.getElementById("blog-filters");
+    const gridEl = document.getElementById("blog-grid");
+    if (!filterEl || !gridEl) return;
+
+    filterEl.innerHTML = dict.blog.filters
+      .map(
+        (f) => `
+        <button
+          type="button"
+          class="filter-btn ${state.activeBlogFilter === f.key ? "is-active" : ""}"
+          role="tab"
+          aria-selected="${state.activeBlogFilter === f.key ? "true" : "false"}"
+          data-blog-filter="${escapeHtml(f.key)}"
+        >
+          ${escapeHtml(f.label)}
+        </button>
+      `
+      )
+      .join("");
+
+    filterEl.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activeBlogFilter = btn.getAttribute("data-blog-filter");
+        renderBlogSection(getDict());
+      });
+    });
+
+    const posts = state.blogPosts.length ? state.blogPosts : FALLBACK_BLOG_POSTS;
+    const filtered = posts.filter(
+      (p) => state.activeBlogFilter === "all" || p.category === state.activeBlogFilter
+    );
+
+    if (!filtered.length) {
+      gridEl.innerHTML = `<div class="dossier-panel">${escapeHtml(dict.blog.empty)}</div>`;
+      return;
+    }
+
+    gridEl.innerHTML = filtered
+      .map((post) => {
+        const title = (post.title && (post.title[state.lang] || post.title["zh-Hant"] || post.title.en)) || post.slug;
+        const summary =
+          (post.summary && (post.summary[state.lang] || post.summary["zh-Hant"] || post.summary.en)) || "";
+        const mdFile = (post.files && post.files[state.lang]) || (state.lang === "en" ? "en.md" : "zh.md");
+        return `
+          <article class="blog-card">
+            <div>
+              <div class="blog-card-top">
+                <span class="blog-code">${escapeHtml(post.code || "LOG")}</span>
+                <span class="blog-date">${escapeHtml(post.date || "")}</span>
+              </div>
+              <h3 class="blog-card-title">${escapeHtml(title)}</h3>
+              <div class="blog-card-path">./blog/${escapeHtml(post.slug)}/${escapeHtml(mdFile)}</div>
+              <p class="blog-card-summary">${escapeHtml(summary)}</p>
+            </div>
+            <div class="blog-card-foot">
+              <div class="tag-row">
+                ${(post.tags || []).map((t) => `<span class="blog-tag">${escapeHtml(t)}</span>`).join("")}
+              </div>
+              <button type="button" class="blog-read-btn" data-open-post="${escapeHtml(post.slug)}">
+                <span>${escapeHtml(dict.blog.readArticle)}</span>
+                <span>&rarr;</span>
+              </button>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+
+    gridEl.querySelectorAll("[data-open-post]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        openBlogPost(btn.getAttribute("data-open-post"), { updateHash: true });
+      });
+    });
+  }
+
+  async function openBlogPost(slug, opts) {
+    const modal = document.getElementById("blog-modal");
+    const contentEl = document.getElementById("blog-modal-content");
+    const codeEl = document.getElementById("blog-modal-code");
+    const dateEl = document.getElementById("blog-modal-date");
+    const fileEl = document.getElementById("blog-modal-file");
+    const titleEl = document.getElementById("blog-modal-title");
+    if (!modal || !contentEl) return;
+
+    const posts = state.blogPosts.length ? state.blogPosts : FALLBACK_BLOG_POSTS;
+    const post = posts.find((p) => p.slug === slug);
+    if (!post) return;
+
+    const dict = getDict();
+    state.activeBlogSlug = slug;
+
+    const mdFile = (post.files && post.files[state.lang]) || (state.lang === "en" ? "en.md" : "zh.md");
+    const fallbackFile = state.lang === "en" ? "zh.md" : "en.md";
+    const basePath = `blog/${post.slug}/`;
+    const postTitle = (post.title && (post.title[state.lang] || post.title["zh-Hant"])) || post.slug;
+
+    if (codeEl) codeEl.textContent = post.code || "LOG";
+    if (dateEl) dateEl.textContent = post.date || "";
+    if (fileEl) fileEl.textContent = `./${basePath}${mdFile}`;
+    if (titleEl) titleEl.textContent = postTitle;
+
+    contentEl.innerHTML = `<p class="mono-tag">${escapeHtml(dict.blog.loading)}</p>`;
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+
+    if (opts && opts.updateHash) {
+      window.history.replaceState(null, "", `#blog/${encodeURIComponent(slug)}`);
+    }
+
+    try {
+      let res = await fetch(`${basePath}${mdFile}`, { cache: "no-cache" });
+      if (!res.ok) {
+        res = await fetch(`${basePath}${fallbackFile}`, { cache: "no-cache" });
+        if (res.ok && fileEl) fileEl.textContent = `./${basePath}${fallbackFile}`;
+      }
+      if (!res.ok) throw new Error("Markdown not found");
+      const mdText = await res.text();
+      if (window.MarkdownRenderer) {
+        contentEl.innerHTML = window.MarkdownRenderer.render(mdText, basePath);
+      } else {
+        contentEl.textContent = mdText;
+      }
+    } catch (_) {
+      contentEl.innerHTML = `<blockquote>${escapeHtml(dict.blog.loadError)}</blockquote>`;
+    }
+  }
+
+  function closeBlogModal() {
+    const modal = document.getElementById("blog-modal");
+    if (!modal || !state.activeBlogSlug) return;
+    state.activeBlogSlug = null;
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    if (window.location.hash.startsWith("#blog/")) {
+      window.history.replaceState(null, "", "#blog");
+    }
+  }
+
+  function checkInitialBlogHash() {
+    const hash = window.location.hash || "";
+    if (hash.startsWith("#blog/")) {
+      const slug = decodeURIComponent(hash.slice("#blog/".length));
+      if (slug) openBlogPost(slug, { updateHash: false });
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+     WEBAPP TOOLS HUB (./tools/tools.json)
+     -------------------------------------------------------------------------- */
+  async function loadToolsManifest() {
+    try {
+      const res = await fetch("tools/tools.json", { cache: "no-cache" });
+      if (!res.ok) throw new Error("Failed to load tools manifest");
+      const list = await res.json();
+      state.toolsList = Array.isArray(list) ? list : FALLBACK_TOOLS;
+    } catch (_) {
+      state.toolsList = FALLBACK_TOOLS;
+    }
+    renderToolsSection(getDict());
+  }
+
+  function renderToolsSection(dict) {
+    const gridEl = document.getElementById("tools-grid");
+    if (!gridEl) return;
+
+    const list = state.toolsList.length ? state.toolsList : FALLBACK_TOOLS;
+
+    gridEl.innerHTML = list
+      .map((tool) => {
+        const title = (tool.title && (tool.title[state.lang] || tool.title["zh-Hant"] || tool.title.en)) || tool.id;
+        const desc = (tool.desc && (tool.desc[state.lang] || tool.desc["zh-Hant"] || tool.desc.en)) || "";
+        const status = tool.status || "planned";
+        const isReady = status === "ready" && tool.url;
+        const statusText =
+          status === "ready"
+            ? dict.tools.readyLabel
+            : status === "slot"
+            ? dict.tools.slotLabel
+            : dict.tools.plannedLabel;
+
+        const actionHtml = isReady
+          ? `<a href="${escapeHtml(tool.url)}" class="tool-launch-btn">
+               <span>${escapeHtml(dict.tools.launchBtn)}</span>
+               <span>&rarr;</span>
+             </a>`
+          : `<div class="tool-slot-badge">${escapeHtml(statusText)} // ./tools/</div>`;
+
+        return `
+          <article class="tool-card is-${escapeHtml(status)}">
+            <div>
+              <div class="tool-top">
+                <span class="tool-code">${escapeHtml(tool.code || "TOOL")}</span>
+                <span class="tool-status status-${escapeHtml(status)}">${escapeHtml(statusText)}</span>
+              </div>
+              <h3 class="tool-name">${escapeHtml(title)}</h3>
+              <p class="tool-desc">${escapeHtml(desc)}</p>
+            </div>
+            <div class="tool-foot">
+              <div class="tag-row">
+                ${(tool.tags || []).map((t) => `<span class="tech-tag">${escapeHtml(t)}</span>`).join("")}
+              </div>
+              ${actionHtml}
+            </div>
+          </article>
+        `;
+      })
+      .join("");
   }
 
   /* --------------------------------------------------------------------------
@@ -603,8 +926,28 @@
       });
     }
     window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") setDrawer(false);
+      if (e.key === "Escape") {
+        setDrawer(false);
+        closeBlogModal();
+      }
     });
+
+    // Blog reader modal controls
+    const blogModal = document.getElementById("blog-modal");
+    const blogClose = document.getElementById("blog-modal-close");
+    const blogLang = document.getElementById("blog-modal-lang");
+    if (blogClose) blogClose.addEventListener("click", closeBlogModal);
+    if (blogModal) {
+      blogModal.addEventListener("click", (e) => {
+        if (e.target === blogModal) closeBlogModal();
+      });
+    }
+    if (blogLang) {
+      blogLang.addEventListener("click", () => {
+        applyLanguage(state.lang === "zh-Hant" ? "en" : "zh-Hant");
+      });
+    }
+    window.addEventListener("hashchange", checkInitialBlogHash);
   }
 
   function showToast(msg) {
@@ -688,6 +1031,8 @@
     initHeroCanvas();
     startHkClock();
     runBootSequence();
+    loadBlogManifest();
+    loadToolsManifest();
     syncGithubTelemetry();
   });
 })();

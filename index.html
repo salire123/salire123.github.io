@@ -75,8 +75,16 @@
           <span class="nav-idx">05</span>
           <span data-i18n="nav.projects">開源專案</span>
         </a>
-        <a href="#contact" class="nav-link" data-section="contact">
+        <a href="#blog" class="nav-link" data-section="blog">
           <span class="nav-idx">06</span>
+          <span data-i18n="nav.blog">技術網誌</span>
+        </a>
+        <a href="#tools" class="nav-link" data-section="tools">
+          <span class="nav-idx">07</span>
+          <span data-i18n="nav.tools">工具箱</span>
+        </a>
+        <a href="#contact" class="nav-link" data-section="contact">
+          <span class="nav-idx">08</span>
           <span data-i18n="nav.contact">聯絡方式</span>
         </a>
       </nav>
@@ -122,7 +130,9 @@
         <a href="#experience" class="mobile-link"><span class="nav-idx">03</span><span data-i18n="nav.experience">工作經歷</span></a>
         <a href="#skills" class="mobile-link"><span class="nav-idx">04</span><span data-i18n="nav.skills">技術矩陣</span></a>
         <a href="#projects" class="mobile-link"><span class="nav-idx">05</span><span data-i18n="nav.projects">開源專案</span></a>
-        <a href="#contact" class="mobile-link"><span class="nav-idx">06</span><span data-i18n="nav.contact">聯絡方式</span></a>
+        <a href="#blog" class="mobile-link"><span class="nav-idx">06</span><span data-i18n="nav.blog">技術網誌</span></a>
+        <a href="#tools" class="mobile-link"><span class="nav-idx">07</span><span data-i18n="nav.tools">工具箱</span></a>
+        <a href="#contact" class="mobile-link"><span class="nav-idx">08</span><span data-i18n="nav.contact">聯絡方式</span></a>
       </div>
       <div class="mobile-drawer-foot">
         <button type="button" id="mobile-lang-toggle" class="btn-tactical btn-yellow full-width">
@@ -141,7 +151,9 @@
     <a href="#experience" class="rail-dot" data-section="experience" title="03"><span>03</span></a>
     <a href="#skills" class="rail-dot" data-section="skills" title="04"><span>04</span></a>
     <a href="#projects" class="rail-dot" data-section="projects" title="05"><span>05</span></a>
-    <a href="#contact" class="rail-dot" data-section="contact" title="06"><span>06</span></a>
+    <a href="#blog" class="rail-dot" data-section="blog" title="06"><span>06</span></a>
+    <a href="#tools" class="rail-dot" data-section="tools" title="07"><span>07</span></a>
+    <a href="#contact" class="rail-dot" data-section="contact" title="08"><span>08</span></a>
   </aside>
 
   <main>
@@ -400,14 +412,62 @@
     </section>
 
     <!-- =========================================================
-         SECTION 06: COMMS TERMINAL / CONTACT (High-Contrast Endfield Climax)
+         SECTION 06: FIELD BLOG / MARKDOWN POSTS (Industrial Light)
+         ========================================================= -->
+    <section id="blog" class="section theme-light section-grid-bg">
+      <div class="container">
+        <div class="section-header header-with-telemetry reveal">
+          <div>
+            <div class="section-meta">
+              <span class="section-num" data-i18n="blog.index">06</span>
+              <span class="section-code" data-i18n="blog.code">FIELD // BLOG</span>
+            </div>
+            <h2 class="section-title" data-i18n="blog.title">技術網誌與筆記</h2>
+            <p class="section-lead" data-i18n="blog.subtitle"></p>
+          </div>
+          <div class="telemetry-box telemetry-light">
+            <span class="mono-micro" data-i18n="blog.folderHint">文章目錄規範：./blog/{title}/zh.md · en.md · img/</span>
+          </div>
+        </div>
+
+        <div class="filter-bar filter-bar-light reveal" id="blog-filters" role="tablist" aria-label="Blog Categories"></div>
+
+        <div class="blog-grid reveal" id="blog-grid"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 07: WEBAPP TOOLS LAB (Obsidian Dark)
+         ========================================================= -->
+    <section id="tools" class="section theme-dark">
+      <div class="container">
+        <div class="section-header header-with-telemetry reveal">
+          <div>
+            <div class="section-meta">
+              <span class="section-num" data-i18n="tools.index">07</span>
+              <span class="section-code" data-i18n="tools.code">WEBAPP // TOOLS LAB</span>
+            </div>
+            <h2 class="section-title" data-i18n="tools.title">實用網頁工具箱</h2>
+            <p class="section-lead" data-i18n="tools.subtitle"></p>
+          </div>
+          <div class="telemetry-box">
+            <span class="mono-micro" data-i18n="tools.extNote">擴充方式：於 ./tools/{tool-name}/ 建立獨立頁面並登記於 ./tools/tools.json</span>
+          </div>
+        </div>
+
+        <div class="tools-grid reveal" id="tools-grid"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 08: COMMS TERMINAL / CONTACT (High-Contrast Endfield Climax)
          ========================================================= -->
     <section id="contact" class="section theme-light contact-section">
       <div class="hazard-top-bar" aria-hidden="true"></div>
       <div class="container">
         <div class="section-header reveal">
           <div class="section-meta">
-            <span class="section-num" data-i18n="contact.index">06</span>
+            <span class="section-num" data-i18n="contact.index">08</span>
             <span class="section-code" data-i18n="contact.code">COMMS // TERMINAL</span>
           </div>
           <h2 class="section-title" data-i18n="contact.title">建立通訊連線</h2>
@@ -485,10 +545,32 @@
     </div>
   </footer>
 
+  <!-- Endfield Markdown Blog Reader Modal -->
+  <div id="blog-modal" class="blog-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="blog-modal-title">
+    <div class="blog-modal-dialog">
+      <div class="blog-modal-head">
+        <div class="blog-modal-meta">
+          <span class="blog-modal-code" id="blog-modal-code">LOG-01</span>
+          <span class="blog-modal-date" id="blog-modal-date">2026-12-09</span>
+          <span class="blog-modal-file" id="blog-modal-file">./blog/.../zh.md</span>
+        </div>
+        <div class="blog-modal-controls">
+          <button type="button" id="blog-modal-lang" class="mini-btn mini-btn-dark">繁中 / EN</button>
+          <button type="button" id="blog-modal-close" class="blog-modal-close" aria-label="Close Reader">&times;</button>
+        </div>
+      </div>
+      <div class="blog-modal-body">
+        <h2 class="blog-modal-title sr-only" id="blog-modal-title">Article</h2>
+        <article id="blog-modal-content" class="markdown-body"></article>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="js/i18n.js"></script>
+  <script src="js/markdown.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

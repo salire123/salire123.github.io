@@ -1,0 +1,47 @@
+[
+  {
+    "id": "log-viewer",
+    "code": "TOOL-01",
+    "status": "ready",
+    "url": "tools/log-viewer/",
+    "tags": ["Log Analysis", "Client-Side", "Zero Upload"],
+    "title": {
+      "zh-Hant": "Log 檔案檢視與篩選工具",
+      "en": "Local Log File Reader & Filter"
+    },
+    "desc": {
+      "zh-Hant": "純瀏覽器端執行的日誌分析工具，支援拖曳載入 .log / .txt 檔案、依 ERROR / WARN / INFO 級別快速篩選、關鍵字或 Regex 搜尋與匯出結果（檔案絕不上傳至伺服器）。",
+      "en": "100% browser-local log analyzer supporting drag-and-drop .log / .txt loading, ERROR/WARN/INFO severity filters, keyword/regex search, and filtered export with zero server uploads."
+    }
+  },
+  {
+    "id": "network-diag-slot",
+    "code": "TOOL-02",
+    "status": "planned",
+    "url": "",
+    "tags": ["MS Teams", "AudioCodes SBC", "Telemetry"],
+    "title": {
+      "zh-Hant": "通訊與網路診斷解析器（預留模組）",
+      "en": "Voice / Network Report Parser (Planned)"
+    },
+    "desc": {
+      "zh-Hant": "預留給未來的雲端與語音通訊輔助工具（例如 Teams 網路評估報告可視化、SIP / SBC 日誌快速分析等）。",
+      "en": "Reserved module for upcoming cloud and unified communications utilities such as Teams network report visualizers and SBC/SIP diagnostic helpers."
+    }
+  },
+  {
+    "id": "custom-webapp-slot",
+    "code": "TOOL-03",
+    "status": "slot",
+    "url": "",
+    "tags": ["Extensible", "./tools/{name}/"],
+    "title": {
+      "zh-Hant": "擴充工具插槽（新增你的下一個 WebApp）",
+      "en": "Open WebApp Slot (Add Your Next Tool)"
+    },
+    "desc": {
+      "zh-Hant": "只需於 ./tools/{tool-name}/ 放入獨立的 HTML/JS 網頁應用，並在 ./tools/tools.json 新增一筆設定即可自動上架至工具箱。",
+      "en": "Drop any standalone HTML/JS web app into ./tools/{tool-name}/ and add one entry in ./tools/tools.json to publish it automatically in this hub."
+    }
+  }
+]

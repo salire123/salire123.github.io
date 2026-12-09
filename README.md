@@ -1,29 +1,54 @@
 # Li Chun Ming (Simon) — GitHub Pages Portfolio (`salire123.github.io`)
 
-個人履歷與作品集網站，支援 **繁體中文 (Traditional Chinese)** 與 **English** 即時切換，視覺風格參考《明日方舟：終末地》官網（Arknights: Endfield）工業科幻戰術介面設計。
+個人履歷、Markdown 雙語技術網誌與 WebApp 工具箱網站，支援 **繁體中文 (Traditional Chinese)** 與 **English** 即時切換，視覺風格參考《明日方舟：終末地》（Arknights: Endfield）官網。
 
-## 特色功能
-- **雙語即時切換（繁中 / EN）**：支援網址參數（`?lang=zh` / `?lang=en`）與瀏覽器記憶設定。
-- **Endfield 戰術工業風格**：高對比黑／白／亮黃（`#FFFA00`）視覺語言、互動粒子拓撲畫布、切角按鈕與右側章節進度軌。
-- **互動工作經歷檔案（Mission Log）**：分頁切換檢視 SDS-TechGlobal Limited 與 The Hebe Haven Yacht Club 實戰經歷。
-- **GitHub 即時數據同步**：自動透過 GitHub Public API 同步公開專案數與 Star 數（離線時自動回退至內建快照）。
-- **零建置純靜態架構**：無需 Node/Webpack，直接推送至 GitHub Pages 即可上線。
-
-## 檔案結構
+## 目錄結構
 ```text
-├── index.html      # 主頁面結構
-├── css/style.css   # Endfield 風格樣式與響應式設計
-├── js/i18n.js      # 繁體中文 / 英文雙語內容與履歷資料
-└── js/main.js      # 互動邏輯、畫布動畫與 GitHub API 同步
+├── index.html                      # 主頁面結構
+├── css/style.css                   # Endfield 風格樣式與響應式設計
+├── js/
+│   ├── i18n.js                     # 繁體中文 / 英文雙語內容
+│   ├── markdown.js                 # 輕量級 Markdown 渲染器（自動解析 ./img/ 路徑）
+│   └── main.js                     # 互動引擎、網誌閱讀器與 GitHub API 同步
+├── blog/
+│   ├── posts.json                  # 網誌文章索引清單
+│   └── {title}/                    # 每篇文章獨立資料夾
+│       ├── zh.md                   # 繁體中文內文
+│       ├── en.md                   # 英文內文
+│       └── img/                    # 該文章專屬圖片資料夾
+└── tools/
+    ├── tools.json                  # WebApp 工具箱清單
+    └── log-viewer/                 # 範例工具：純本地 Log 檔案檢視器
+        └── index.html
 ```
 
-## 自訂與部署
-1. **更換個人大頭照**：將證件照或個人照放入 `assets/avatar.jpg`，再將 `index.html` 內 `#operator-avatar` 的 `src` 改為 `assets/avatar.jpg`。
-2. **補充中文姓名**：可於 `js/i18n.js` 的 `zh-Hant` 區塊內修改 `nameMain` 或 `title`。
-3. **部署到 GitHub Pages**：
-   ```bash
-   git add .
-   git commit -m "Build Endfield-inspired bilingual GitHub Pages portfolio"
-   git push -u origin main
+## 如何新增 Markdown 網誌文章
+1. 在 `blog/` 下建立文章資料夾，例如：`blog/my-new-post/`。
+2. 於資料夾內放入：
+   - `zh.md`（繁體中文）
+   - `en.md`（英文）
+   - `img/`（放圖片，在 `.md` 裡直接寫 `![說明](img/pic.png)` 即可自動解析正確路徑）
+3. 在 `blog/posts.json` 最上方新增一筆索引：
+   ```json
+   {
+     "slug": "my-new-post",
+     "code": "LOG-03",
+     "date": "2026-12-10",
+     "category": "cloud",
+     "tags": ["Azure", "Python"],
+     "title": { "zh-Hant": "文章中文標題", "en": "English Title" },
+     "summary": { "zh-Hant": "中文摘要...", "en": "English summary..." },
+     "files": { "zh-Hant": "zh.md", "en": "en.md" }
+   }
    ```
-   推送後前往 GitHub Repository 的 **Settings → Pages**，確認 Source 為 `Deploy from a branch` (`main` / `/ (root)`)，約 1–2 分鐘後即可透過 `https://salire123.github.io` 存取。
+
+## 如何新增 WebApp 小工具
+1. 在 `tools/` 下建立新資料夾與頁面，例如：`tools/my-tool/index.html`。
+2. 在 `tools/tools.json` 加入一筆項目（將 `status` 設為 `"ready"` 並填寫 `"url": "tools/my-tool/"`），首頁工具箱就會自動出現啟動按鈕。
+
+## 部署到 GitHub Pages
+```bash
+git add .
+git commit -m "Add Markdown blog and WebApp tools hub"
+git push -u origin main
+```

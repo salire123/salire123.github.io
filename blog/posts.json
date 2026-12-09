@@ -1,7 +1,26 @@
 [
   {
-    "slug": "welcome-endfield-portfolio",
+    "slug": "test-first-blog",
     "code": "LOG-01",
+    "date": "2026-12-09",
+    "category": "notes",
+    "tags": ["Test", "Markdown", "Bilingual"],
+    "title": {
+      "zh-Hant": "第一篇測試網誌：Markdown 與圖片載入測試",
+      "en": "Test First Blog: Markdown & Image Pipeline Check"
+    },
+    "summary": {
+      "zh-Hant": "測試 salire.stream/blog 網誌系統的繁英切換、Markdown 程式碼區塊、表格與 ./img/ 圖片載入功能。",
+      "en": "First test post verifying bilingual zh/en switching, Markdown formatting, tables, code blocks, and ./img/ asset loading."
+    },
+    "files": {
+      "zh-Hant": "zh.md",
+      "en": "en.md"
+    }
+  },
+  {
+    "slug": "welcome-endfield-portfolio",
+    "code": "LOG-02",
     "date": "2026-12-09",
     "category": "notes",
     "tags": ["GitHub Pages", "Markdown", "Portfolio"],
@@ -20,7 +39,7 @@
   },
   {
     "slug": "ms-teams-sbc-notes",
-    "code": "LOG-02",
+    "code": "LOG-03",
     "date": "2026-12-09",
     "category": "cloud",
     "tags": ["Microsoft Teams", "AudioCodes SBC", "Voice"],

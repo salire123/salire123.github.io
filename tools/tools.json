@@ -3,7 +3,7 @@
     "id": "log-viewer",
     "code": "TOOL-01",
     "status": "ready",
-    "url": "tools/log-viewer/",
+    "url": "/tools/log-viewer/",
     "tags": ["Log Analysis", "Client-Side", "Zero Upload"],
     "title": {
       "zh-Hant": "Log 檔案檢視與篩選工具",

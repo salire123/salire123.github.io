@@ -1,20 +1,22 @@
 /**
- * Main interactive engine for Li Chun Ming (Simon) Portfolio
- * Features: Bilingual i18n (zh-Hant / en), Endfield tactical canvas,
- * interactive Mission Log, project filters, live GitHub API telemetry,
- * scroll-spy, and one-click clipboard copy.
+ * Shared interactive engine for salire.stream:
+ *  - Home  (/)       : Portfolio, Hero Canvas, Mission Log, GitHub Live Sync
+ *  - Blog  (/blog/)  : Markdown Blog Hub & Full-Page Reader (./blog/{title}/zh.md, en.md, img/)
+ *  - Tools (/tools/) : WebApp Tools Hub (./tools/tools.json)
  */
 (function () {
   "use strict";
 
   const GITHUB_USER = "salire123";
   const STORAGE_LANG_KEY = "simon_portfolio_lang";
+  const PAGE_TYPE = (document.body && document.body.getAttribute("data-page")) || "home";
 
   const state = {
     lang: resolveInitialLang(),
     activeMissionIndex: 0,
     activeProjectFilter: "all",
     activeBlogFilter: "all",
+    blogSearchQuery: "",
     activeBlogSlug: null,
     blogPosts: [],
     toolsList: [],
@@ -25,11 +27,26 @@
     }
   };
 
-  // Fallback manifests when previewing locally via file:// where fetch() is blocked
   const FALLBACK_BLOG_POSTS = [
     {
-      slug: "welcome-endfield-portfolio",
+      slug: "test-first-blog",
       code: "LOG-01",
+      date: "2026-12-09",
+      category: "notes",
+      tags: ["Test", "Markdown", "Bilingual"],
+      title: {
+        "zh-Hant": "第一篇測試網誌：Markdown 與圖片載入測試",
+        en: "Test First Blog: Markdown & Image Pipeline Check"
+      },
+      summary: {
+        "zh-Hant": "測試 salire.stream/blog 網誌系統的繁英切換、Markdown 程式碼區塊、表格與 ./img/ 圖片載入功能。",
+        en: "First test post verifying bilingual zh/en switching, Markdown formatting, tables, code blocks, and ./img/ asset loading."
+      },
+      files: { "zh-Hant": "zh.md", en: "en.md" }
+    },
+    {
+      slug: "welcome-endfield-portfolio",
+      code: "LOG-02",
       date: "2026-12-09",
       category: "notes",
       tags: ["GitHub Pages", "Markdown", "Portfolio"],
@@ -45,7 +62,7 @@
     },
     {
       slug: "ms-teams-sbc-notes",
-      code: "LOG-02",
+      code: "LOG-03",
       date: "2026-12-09",
       category: "cloud",
       tags: ["Microsoft Teams", "AudioCodes SBC", "Voice"],
@@ -66,15 +83,15 @@
       id: "log-viewer",
       code: "TOOL-01",
       status: "ready",
-      url: "tools/log-viewer/",
+      url: "/tools/log-viewer/",
       tags: ["Log Analysis", "Client-Side", "Zero Upload"],
       title: {
         "zh-Hant": "Log 檔案檢視與篩選工具",
         en: "Local Log File Reader & Filter"
       },
       desc: {
-        "zh-Hant": "純瀏覽器端執行的日誌分析工具，支援拖曳載入 .log / .txt 檔案、依 ERROR / WARN / INFO 級別快速篩選、關鍵字或 Regex 搜尋與匯出結果。",
-        en: "100% browser-local log analyzer supporting drag-and-drop .log / .txt loading, ERROR/WARN/INFO filters, keyword/regex search, and filtered export."
+        "zh-Hant": "純瀏覽器端執行的日誌分析工具，支援拖曳載入 .log / .txt 檔案、依 ERROR / WARN / INFO 級別快速篩選、關鍵字或 Regex 搜尋與匯出結果（檔案絕不上傳至伺服器）。",
+        en: "100% browser-local log analyzer supporting drag-and-drop .log / .txt loading, ERROR/WARN/INFO severity filters, keyword/regex search, and filtered export with zero server uploads."
       }
     },
     {
@@ -150,23 +167,39 @@
     try {
       localStorage.setItem(STORAGE_LANG_KEY, state.lang);
     } catch (_) {
-      // Ignore storage access errors
+      // Ignore storage errors
     }
 
     const dict = getDict();
     document.documentElement.lang = state.lang;
     document.documentElement.setAttribute("data-lang", state.lang);
-    document.title = dict.meta.title;
+
+    if (PAGE_TYPE === "blog") {
+      document.title = dict.meta.blogTitle || dict.meta.title;
+    } else if (PAGE_TYPE === "tools") {
+      document.title = dict.meta.toolsTitle || dict.meta.title;
+    } else {
+      document.title = dict.meta.title;
+    }
 
     const descMeta = document.querySelector('meta[name="description"]');
     if (descMeta) descMeta.setAttribute("content", dict.meta.description);
 
-    // Update static data-i18n nodes
+    // Update static data-i18n text nodes
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const key = el.getAttribute("data-i18n");
       const val = getNested(dict, key);
       if (typeof val === "string") {
         el.textContent = val;
+      }
+    });
+
+    // Update placeholder attributes
+    document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-placeholder");
+      const val = getNested(dict, key);
+      if (typeof val === "string") {
+        el.setAttribute("placeholder", val);
       }
     });
 
@@ -180,23 +213,27 @@
       mobileLangLabel.textContent = state.lang === "zh-Hant" ? "SWITCH TO ENGLISH" : "切換至繁體中文";
     }
 
-    // Re-render dynamic sections
-    renderOperatorSection(dict);
-    renderExperienceSection(dict);
-    renderSkillsSection(dict);
-    renderProjectsSection(dict);
-    renderBlogSection(dict);
-    renderToolsSection(dict);
-    updateGithubSyncBadge(dict);
-
-    // If a blog article modal is currently open, reload it in the new language
-    if (state.activeBlogSlug) {
-      openBlogPost(state.activeBlogSlug, { updateHash: false });
+    // Re-render page-specific dynamic blocks
+    if (PAGE_TYPE === "home") {
+      renderOperatorSection(dict);
+      renderExperienceSection(dict);
+      renderSkillsSection(dict);
+      renderProjectsSection(dict);
+      updateGithubSyncBadge(dict);
+    } else if (PAGE_TYPE === "blog") {
+      renderBlogSection(dict);
+      if (state.activeBlogSlug) {
+        openBlogPost(state.activeBlogSlug, { updateUrl: false });
+      }
+    } else if (PAGE_TYPE === "tools") {
+      renderToolsSection(dict);
     }
   }
 
+  /* --------------------------------------------------------------------------
+     HOME PAGE RENDERERS
+     -------------------------------------------------------------------------- */
   function renderOperatorSection(dict) {
-    // Stats strip
     const statsEl = document.getElementById("operator-stats");
     if (statsEl) {
       statsEl.innerHTML = dict.operator.stats
@@ -215,7 +252,6 @@
         .join("");
     }
 
-    // Language proficiency bars
     const langEl = document.getElementById("language-bars");
     if (langEl) {
       langEl.innerHTML = dict.operator.languages
@@ -235,7 +271,6 @@
         .join("");
     }
 
-    // Education list
     const eduEl = document.getElementById("education-list");
     if (eduEl) {
       eduEl.innerHTML = dict.operator.education
@@ -254,7 +289,6 @@
         .join("");
     }
 
-    // Certifications
     const certEl = document.getElementById("cert-grid");
     if (certEl) {
       certEl.innerHTML = dict.operator.certs
@@ -429,11 +463,11 @@
   }
 
   /* --------------------------------------------------------------------------
-     FIELD BLOG (./blog/{title}/zh.md & en.md + ./blog/{title}/img/)
+     DEDICATED BLOG PAGE (/blog/)
      -------------------------------------------------------------------------- */
   async function loadBlogManifest() {
     try {
-      const res = await fetch("blog/posts.json", { cache: "no-cache" });
+      const res = await fetch("/blog/posts.json", { cache: "no-cache" });
       if (!res.ok) throw new Error("Failed to load blog manifest");
       const posts = await res.json();
       state.blogPosts = Array.isArray(posts) ? posts : FALLBACK_BLOG_POSTS;
@@ -441,7 +475,7 @@
       state.blogPosts = FALLBACK_BLOG_POSTS;
     }
     renderBlogSection(getDict());
-    checkInitialBlogHash();
+    checkBlogRoute();
   }
 
   function renderBlogSection(dict) {
@@ -473,9 +507,25 @@
     });
 
     const posts = state.blogPosts.length ? state.blogPosts : FALLBACK_BLOG_POSTS;
-    const filtered = posts.filter(
-      (p) => state.activeBlogFilter === "all" || p.category === state.activeBlogFilter
-    );
+    const q = state.blogSearchQuery.trim().toLowerCase();
+
+    const filtered = posts.filter((p) => {
+      if (state.activeBlogFilter !== "all" && p.category !== state.activeBlogFilter) return false;
+      if (!q) return true;
+      const hay = [
+        p.slug,
+        p.code,
+        p.title && p.title["zh-Hant"],
+        p.title && p.title.en,
+        p.summary && p.summary["zh-Hant"],
+        p.summary && p.summary.en,
+        ...(p.tags || [])
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return hay.includes(q);
+    });
 
     if (!filtered.length) {
       gridEl.innerHTML = `<div class="dossier-panel">${escapeHtml(dict.blog.empty)}</div>`;
@@ -515,19 +565,19 @@
 
     gridEl.querySelectorAll("[data-open-post]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        openBlogPost(btn.getAttribute("data-open-post"), { updateHash: true });
+        openBlogPost(btn.getAttribute("data-open-post"), { updateUrl: true });
       });
     });
   }
 
   async function openBlogPost(slug, opts) {
-    const modal = document.getElementById("blog-modal");
-    const contentEl = document.getElementById("blog-modal-content");
-    const codeEl = document.getElementById("blog-modal-code");
-    const dateEl = document.getElementById("blog-modal-date");
-    const fileEl = document.getElementById("blog-modal-file");
-    const titleEl = document.getElementById("blog-modal-title");
-    if (!modal || !contentEl) return;
+    const listView = document.getElementById("blog-list-view");
+    const readerView = document.getElementById("blog-reader-view");
+    const contentEl = document.getElementById("blog-reader-content");
+    const codeEl = document.getElementById("blog-reader-code");
+    const dateEl = document.getElementById("blog-reader-date");
+    const fileEl = document.getElementById("blog-reader-file");
+    if (!listView || !readerView || !contentEl) return;
 
     const posts = state.blogPosts.length ? state.blogPosts : FALLBACK_BLOG_POSTS;
     const post = posts.find((p) => p.slug === slug);
@@ -538,28 +588,30 @@
 
     const mdFile = (post.files && post.files[state.lang]) || (state.lang === "en" ? "en.md" : "zh.md");
     const fallbackFile = state.lang === "en" ? "zh.md" : "en.md";
-    const basePath = `blog/${post.slug}/`;
+    const basePath = `/blog/${post.slug}/`;
     const postTitle = (post.title && (post.title[state.lang] || post.title["zh-Hant"])) || post.slug;
 
+    document.title = `${postTitle} // ${dict.meta.blogTitle}`;
     if (codeEl) codeEl.textContent = post.code || "LOG";
     if (dateEl) dateEl.textContent = post.date || "";
-    if (fileEl) fileEl.textContent = `./${basePath}${mdFile}`;
-    if (titleEl) titleEl.textContent = postTitle;
+    if (fileEl) fileEl.textContent = `.${basePath}${mdFile}`;
 
     contentEl.innerHTML = `<p class="mono-tag">${escapeHtml(dict.blog.loading)}</p>`;
-    modal.classList.add("open");
-    modal.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
+    listView.classList.add("is-hidden");
+    readerView.classList.remove("is-hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
 
-    if (opts && opts.updateHash) {
-      window.history.replaceState(null, "", `#blog/${encodeURIComponent(slug)}`);
+    if (opts && opts.updateUrl) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("post", slug);
+      window.history.pushState({ slug }, "", url.toString());
     }
 
     try {
       let res = await fetch(`${basePath}${mdFile}`, { cache: "no-cache" });
       if (!res.ok) {
         res = await fetch(`${basePath}${fallbackFile}`, { cache: "no-cache" });
-        if (res.ok && fileEl) fileEl.textContent = `./${basePath}${fallbackFile}`;
+        if (res.ok && fileEl) fileEl.textContent = `.${basePath}${fallbackFile}`;
       }
       if (!res.ok) throw new Error("Markdown not found");
       const mdText = await res.text();
@@ -573,32 +625,61 @@
     }
   }
 
-  function closeBlogModal() {
-    const modal = document.getElementById("blog-modal");
-    if (!modal || !state.activeBlogSlug) return;
+  function closeBlogReader(updateUrl) {
+    const listView = document.getElementById("blog-list-view");
+    const readerView = document.getElementById("blog-reader-view");
+    if (!listView || !readerView) return;
+
     state.activeBlogSlug = null;
-    modal.classList.remove("open");
-    modal.setAttribute("aria-hidden", "true");
-    document.body.style.overflow = "";
-    if (window.location.hash.startsWith("#blog/")) {
-      window.history.replaceState(null, "", "#blog");
+    readerView.classList.add("is-hidden");
+    listView.classList.remove("is-hidden");
+    document.title = getDict().meta.blogTitle || getDict().meta.title;
+
+    if (updateUrl) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("post");
+      window.history.pushState({}, "", url.pathname + (url.search ? url.search : ""));
     }
   }
 
-  function checkInitialBlogHash() {
-    const hash = window.location.hash || "";
-    if (hash.startsWith("#blog/")) {
-      const slug = decodeURIComponent(hash.slice("#blog/".length));
-      if (slug) openBlogPost(slug, { updateHash: false });
+  function checkBlogRoute() {
+    const params = new URLSearchParams(window.location.search);
+    const postParam = params.get("post");
+    if (postParam) {
+      openBlogPost(postParam, { updateUrl: false });
+      return;
     }
+    const hash = window.location.hash || "";
+    if (hash.startsWith("#post/")) {
+      openBlogPost(decodeURIComponent(hash.slice("#post/".length)), { updateUrl: false });
+      return;
+    }
+    closeBlogReader(false);
+  }
+
+  function initBlogControls() {
+    const searchEl = document.getElementById("blog-search");
+    if (searchEl) {
+      searchEl.addEventListener("input", (e) => {
+        state.blogSearchQuery = e.target.value || "";
+        renderBlogSection(getDict());
+      });
+    }
+
+    const backBtn = document.getElementById("blog-back-btn");
+    if (backBtn) {
+      backBtn.addEventListener("click", () => closeBlogReader(true));
+    }
+
+    window.addEventListener("popstate", checkBlogRoute);
   }
 
   /* --------------------------------------------------------------------------
-     WEBAPP TOOLS HUB (./tools/tools.json)
+     DEDICATED TOOLS PAGE (/tools/)
      -------------------------------------------------------------------------- */
   async function loadToolsManifest() {
     try {
-      const res = await fetch("tools/tools.json", { cache: "no-cache" });
+      const res = await fetch("/tools/tools.json", { cache: "no-cache" });
       if (!res.ok) throw new Error("Failed to load tools manifest");
       const list = await res.json();
       state.toolsList = Array.isArray(list) ? list : FALLBACK_TOOLS;
@@ -627,8 +708,14 @@
             ? dict.tools.slotLabel
             : dict.tools.plannedLabel;
 
+        const toolHref = isReady
+          ? tool.url.startsWith("/") || /^https?:/i.test(tool.url)
+            ? tool.url
+            : `/${tool.url}`
+          : "";
+
         const actionHtml = isReady
-          ? `<a href="${escapeHtml(tool.url)}" class="tool-launch-btn">
+          ? `<a href="${escapeHtml(toolHref)}" class="tool-launch-btn">
                <span>${escapeHtml(dict.tools.launchBtn)}</span>
                <span>&rarr;</span>
              </a>`
@@ -657,7 +744,7 @@
   }
 
   /* --------------------------------------------------------------------------
-     LIVE GITHUB API TELEMETRY (GRACEFUL FALLBACK)
+     LIVE GITHUB API TELEMETRY (HOME PAGE)
      -------------------------------------------------------------------------- */
   async function syncGithubTelemetry() {
     try {
@@ -691,12 +778,12 @@
       renderProjectsSection(dict);
       updateGithubSyncBadge(dict);
     } catch (_) {
-      // Silently keep baked-in real snapshot data when offline or rate-limited
+      // Keep baked-in snapshot if offline or rate-limited
     }
   }
 
   /* --------------------------------------------------------------------------
-     BOOT SEQUENCE & REALTIME HK CLOCK
+     BOOT SEQUENCE, CLOCK & HERO CANVAS (HOME PAGE)
      -------------------------------------------------------------------------- */
   function runBootSequence() {
     const overlay = document.getElementById("boot-overlay");
@@ -713,7 +800,7 @@
 
     let progress = 0;
     const stepTimer = window.setInterval(() => {
-      progress = Math.min(100, progress + 22);
+      progress = Math.min(100, progress + 25);
       bar.style.width = `${progress}%`;
       pct.textContent = `${String(progress).padStart(2, "0")}%`;
       if (progress >= 100) {
@@ -721,9 +808,9 @@
         if (status) status.textContent = getDict().boot.ready;
         window.setTimeout(() => {
           overlay.classList.add("is-done");
-        }, 180);
+        }, 160);
       }
-    }, 95);
+    }, 90);
   }
 
   function startHkClock() {
@@ -749,9 +836,6 @@
     window.setInterval(tick, 1000);
   }
 
-  /* --------------------------------------------------------------------------
-     ENDFIELD TACTICAL HERO CANVAS
-     -------------------------------------------------------------------------- */
   function initHeroCanvas() {
     const canvas = document.getElementById("hero-canvas");
     if (!canvas) return;
@@ -785,14 +869,12 @@
     function drawFrame() {
       ctx.clearRect(0, 0, width, height);
 
-      // Subtle architectural crosshairs
       ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.arc(width * 0.74, height * 0.44, Math.min(width, height) * 0.28, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Update & draw nodes
       for (let i = 0; i < nodes.length; i++) {
         const n = nodes[i];
         if (!reducedMotion) {
@@ -802,7 +884,6 @@
           if (n.y < 0 || n.y > height) n.vy *= -1;
         }
 
-        // Connect nearby nodes
         for (let j = i + 1; j < nodes.length; j++) {
           const m = nodes[j];
           const dx = n.x - m.x;
@@ -821,7 +902,6 @@
           }
         }
 
-        // Mouse tactical link
         const md = Math.hypot(n.x - mouse.x, n.y - mouse.y);
         if (md < 180) {
           ctx.strokeStyle = `rgba(255, 250, 0, ${(1 - md / 180) * 0.32})`;
@@ -856,12 +936,11 @@
   }
 
   /* --------------------------------------------------------------------------
-     SCROLL-SPY, REVEAL, NAV & CLIPBOARD
+     SHARED NAV, SCROLL-SPY & UTILITIES
      -------------------------------------------------------------------------- */
   function initScrollAndNav() {
     const topNav = document.getElementById("top-nav");
     const sections = Array.from(document.querySelectorAll("main > section[id]"));
-    const navLinks = Array.from(document.querySelectorAll(".nav-link[data-section]"));
     const railDots = Array.from(document.querySelectorAll(".rail-dot[data-section]"));
 
     const onScroll = () => {
@@ -869,22 +948,21 @@
         topNav.classList.toggle("scrolled", window.scrollY > 24);
       }
 
-      const scrollMid = window.scrollY + window.innerHeight * 0.35;
-      let activeId = sections[0]?.id || "home";
-      for (const sec of sections) {
-        if (scrollMid >= sec.offsetTop) {
-          activeId = sec.id;
+      if (railDots.length && sections.length) {
+        const scrollMid = window.scrollY + window.innerHeight * 0.35;
+        let activeId = sections[0].id;
+        for (const sec of sections) {
+          if (scrollMid >= sec.offsetTop) {
+            activeId = sec.id;
+          }
         }
+        railDots.forEach((a) => a.classList.toggle("active", a.getAttribute("data-section") === activeId));
       }
-
-      navLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("data-section") === activeId));
-      railDots.forEach((a) => a.classList.toggle("active", a.getAttribute("data-section") === activeId));
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
 
-    // Scroll reveal observer
     const revealEls = document.querySelectorAll(".reveal");
     if ("IntersectionObserver" in window) {
       const io = new IntersectionObserver(
@@ -896,14 +974,13 @@
             }
           });
         },
-        { threshold: 0.12 }
+        { threshold: 0.08 }
       );
       revealEls.forEach((el) => io.observe(el));
     } else {
       revealEls.forEach((el) => el.classList.add("is-visible"));
     }
 
-    // Mobile drawer
     const drawer = document.getElementById("mobile-drawer");
     const openBtn = document.getElementById("mobile-menu-btn");
     const closeBtn = document.getElementById("mobile-close-btn");
@@ -926,28 +1003,8 @@
       });
     }
     window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        setDrawer(false);
-        closeBlogModal();
-      }
+      if (e.key === "Escape") setDrawer(false);
     });
-
-    // Blog reader modal controls
-    const blogModal = document.getElementById("blog-modal");
-    const blogClose = document.getElementById("blog-modal-close");
-    const blogLang = document.getElementById("blog-modal-lang");
-    if (blogClose) blogClose.addEventListener("click", closeBlogModal);
-    if (blogModal) {
-      blogModal.addEventListener("click", (e) => {
-        if (e.target === blogModal) closeBlogModal();
-      });
-    }
-    if (blogLang) {
-      blogLang.addEventListener("click", () => {
-        applyLanguage(state.lang === "zh-Hant" ? "en" : "zh-Hant");
-      });
-    }
-    window.addEventListener("hashchange", checkInitialBlogHash);
   }
 
   function showToast(msg) {
@@ -961,8 +1018,7 @@
     }, 2200);
   }
 
-  function initClipboardAndButtons() {
-    // Language switchers
+  function initSharedControls() {
     const toggleLang = () => {
       applyLanguage(state.lang === "zh-Hant" ? "en" : "zh-Hant");
     };
@@ -973,7 +1029,6 @@
     const mobileLangBtn = document.getElementById("mobile-lang-toggle");
     if (mobileLangBtn) mobileLangBtn.addEventListener("click", toggleLang);
 
-    // Copy buttons
     document.querySelectorAll(".copy-trigger").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const value = btn.getAttribute("data-copy");
@@ -998,7 +1053,6 @@
       });
     });
 
-    // Avatar graceful fallback
     const avatar = document.getElementById("operator-avatar");
     if (avatar) {
       avatar.addEventListener("error", () => {
@@ -1014,7 +1068,6 @@
       });
     }
 
-    // Current year
     const yearEl = document.getElementById("current-year");
     if (yearEl) {
       yearEl.textContent = String(new Date().getFullYear());
@@ -1022,17 +1075,23 @@
   }
 
   /* --------------------------------------------------------------------------
-     INITIALIZE
+     BOOTSTRAP
      -------------------------------------------------------------------------- */
   document.addEventListener("DOMContentLoaded", () => {
     applyLanguage(state.lang);
-    initClipboardAndButtons();
+    initSharedControls();
     initScrollAndNav();
-    initHeroCanvas();
-    startHkClock();
-    runBootSequence();
-    loadBlogManifest();
-    loadToolsManifest();
-    syncGithubTelemetry();
+
+    if (PAGE_TYPE === "home") {
+      initHeroCanvas();
+      startHkClock();
+      runBootSequence();
+      syncGithubTelemetry();
+    } else if (PAGE_TYPE === "blog") {
+      initBlogControls();
+      loadBlogManifest();
+    } else if (PAGE_TYPE === "tools") {
+      loadToolsManifest();
+    }
   });
 })();

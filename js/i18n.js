@@ -6,6 +6,8 @@ window.I18N_DATA = {
   "zh-Hant": {
     meta: {
       title: "Li Chun Ming (Simon) // 雲端工程師個人主頁",
+      blogTitle: "技術網誌 // Li Chun Ming (Simon)",
+      toolsTitle: "實用網頁工具箱 // Li Chun Ming (Simon)",
       description: "Li Chun Ming (Simon) — 雲端工程師、人工智能與教育科技學士，專注於 Microsoft Teams、AudioCodes SBC、Azure / GCP 及自動化方案。"
     },
     boot: {
@@ -309,12 +311,14 @@ window.I18N_DATA = {
       ]
     },
     blog: {
-      index: "06",
-      code: "FIELD // BLOG",
+      index: "02",
+      code: "SALIRE.STREAM // BLOG",
       title: "技術網誌與筆記",
       subtitle: "以 Markdown 撰寫的繁英雙語技術紀錄，每篇文章存放於 ./blog/{title}/ 並搭配獨立 ./img/ 圖庫。",
       readArticle: "閱讀全文",
+      backToList: "返回文章列表",
       closeReader: "關閉閱讀器",
+      searchPlaceholder: "搜尋文章標題、標籤或關鍵字...",
       loading: "正在載入 Markdown 文章...",
       loadError: "無法載入此文章（若於本機直接以 file:// 開啟，請透過本機 HTTP 伺服器或 GitHub Pages 瀏覽）。",
       empty: "目前沒有符合條件的文章。",
@@ -326,10 +330,10 @@ window.I18N_DATA = {
       ]
     },
     tools: {
-      index: "07",
-      code: "WEBAPP // TOOLS LAB",
+      index: "03",
+      code: "SALIRE.STREAM // TOOLS",
       title: "實用網頁工具箱",
-      subtitle: "集中放置自製純前端 WebApp 小工具（如日誌檢視器、診斷分析器等），所有運算皆於瀏覽器本地執行。",
+      subtitle: "集中放置自製純前端 WebApp 小工具（如 Log 檢視器、診斷分析器等），所有運算皆於瀏覽器本地執行。",
       launchBtn: "啟動工具",
       plannedLabel: "規劃中",
       slotLabel: "預留插槽",
@@ -337,7 +341,7 @@ window.I18N_DATA = {
       extNote: "擴充方式：於 ./tools/{tool-name}/ 建立獨立頁面並登記於 ./tools/tools.json"
     },
     contact: {
-      index: "08",
+      index: "06",
       code: "COMMS // TERMINAL",
       title: "建立通訊連線",
       lead: "歡迎就雲端工程、企業通訊架構（MS Teams / SBC）、AI 應用或職位機會與我聯繫。",
@@ -357,6 +361,8 @@ window.I18N_DATA = {
   "en": {
     meta: {
       title: "Li Chun Ming (Simon) // Cloud Engineer Portfolio",
+      blogTitle: "Blog // Li Chun Ming (Simon)",
+      toolsTitle: "WebApp Tools // Li Chun Ming (Simon)",
       description: "Li Chun Ming (Simon) — Proactive Cloud Engineer and AI & Educational Technology graduate specializing in Microsoft Teams, AudioCodes SBC, Azure/GCP, and automation."
     },
     boot: {
@@ -660,12 +666,14 @@ window.I18N_DATA = {
       ]
     },
     blog: {
-      index: "06",
-      code: "FIELD // BLOG",
+      index: "02",
+      code: "SALIRE.STREAM // BLOG",
       title: "MARKDOWN BLOG",
       subtitle: "Bilingual technical write-ups authored in Markdown under ./blog/{title}/ with dedicated ./img/ asset folders.",
       readArticle: "READ ARTICLE",
+      backToList: "BACK TO POSTS",
       closeReader: "CLOSE READER",
+      searchPlaceholder: "Search posts by title, tag, or keyword...",
       loading: "LOADING MARKDOWN DISPATCH...",
       loadError: "Unable to fetch this Markdown file (if opening locally via file://, please preview over HTTP or GitHub Pages).",
       empty: "No articles match this filter yet.",
@@ -677,8 +685,8 @@ window.I18N_DATA = {
       ]
     },
     tools: {
-      index: "07",
-      code: "WEBAPP // TOOLS LAB",
+      index: "03",
+      code: "SALIRE.STREAM // TOOLS",
       title: "WEBAPP TOOLS LAB",
       subtitle: "Dedicated hub for lightweight browser-based utilities such as log file readers and operational diagnostic apps.",
       launchBtn: "LAUNCH TOOL",
@@ -688,7 +696,7 @@ window.I18N_DATA = {
       extNote: "EXTENDABLE: Add a folder under ./tools/{tool-name}/ and register it in ./tools/tools.json"
     },
     contact: {
-      index: "08",
+      index: "06",
       code: "COMMS // TERMINAL",
       title: "ESTABLISH CONNECTION",
       lead: "Available for Cloud Engineering, Unified Communications (MS Teams / SBC), AI solutions, and technical collaborations.",

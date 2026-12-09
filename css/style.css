@@ -245,20 +245,22 @@ img {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
 }
 
 .nav-link {
   position: relative;
-  padding: 8px 14px;
+  padding: 8px 16px;
   font-family: var(--font-display);
-  font-size: 0.86rem;
+  font-size: 0.9rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   color: rgba(255, 255, 255, 0.72);
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: color 0.2s ease, background 0.2s ease;
 }
 
@@ -313,6 +315,8 @@ img {
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.06em;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: border-color 0.2s ease, background 0.2s ease;
 }
 
@@ -1761,6 +1765,117 @@ img {
 }
 
 /* ==========================================================================
+   DEDICATED SUBPAGE LAYOUT (/blog & /tools)
+   ========================================================================== */
+.subpage-body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.subpage-main {
+  flex: 1;
+  padding-top: var(--nav-height);
+}
+
+.subpage-hero {
+  padding: 64px 0 42px;
+  background: linear-gradient(180deg, #0d0d0f 0%, #16161a 100%);
+  color: var(--ef-white);
+  border-bottom: 3px solid var(--ef-yellow);
+  position: relative;
+  overflow: hidden;
+}
+
+.subpage-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+}
+
+.subpage-section {
+  padding: 56px 0 88px;
+}
+
+.blog-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.blog-toolbar .filter-bar {
+  margin-bottom: 0;
+}
+
+.blog-search-input {
+  min-width: 260px;
+  padding: 10px 14px;
+  background: var(--ef-white);
+  border: 1px solid rgba(20, 20, 20, 0.24);
+  color: var(--ef-black);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+.blog-search-input:focus {
+  outline: none;
+  border-color: var(--ef-black);
+  box-shadow: inset 3px 0 0 var(--ef-yellow);
+}
+
+.blog-reader-view {
+  background: var(--ef-white);
+  border: 1px solid var(--ef-light-border);
+  border-top: 4px solid var(--ef-yellow);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+}
+
+.blog-reader-bar {
+  background: var(--ef-black);
+  color: var(--ef-white);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.blog-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--ef-yellow);
+  color: var(--ef-black);
+  border: 0;
+  padding: 7px 14px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.blog-back-btn:hover {
+  filter: brightness(1.06);
+}
+
+.blog-reader-body {
+  padding: 36px 42px 48px;
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+/* ==========================================================================
    SECTION 06: FIELD BLOG / MARKDOWN POSTS
    ========================================================================== */
 .telemetry-light {
@@ -2520,6 +2635,15 @@ img {
 
   .blog-modal-body {
     padding: 20px 18px 28px;
+  }
+
+  .blog-reader-body {
+    padding: 22px 18px 32px;
+  }
+
+  .blog-search-input {
+    width: 100%;
+    min-width: 0;
   }
 
   .mission-detail {

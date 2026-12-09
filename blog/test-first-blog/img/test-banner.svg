@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 280" width="840" height="280">
+  <defs>
+    <pattern id="hazard" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="20" fill="#fffa00"/>
+      <rect x="10" width="10" height="20" fill="#141414"/>
+    </pattern>
+  </defs>
+  <rect width="840" height="280" fill="#141414"/>
+  <path d="M0 40 H840 M0 80 H840 M0 120 H840 M0 160 H840 M0 200 H840 M0 240 H840" stroke="#ffffff" stroke-opacity="0.05"/>
+  <path d="M80 0 V280 M160 0 V280 M240 0 V280 M320 0 V280 M400 0 V280 M480 0 V280 M560 0 V280 M640 0 V280 M720 0 V280" stroke="#ffffff" stroke-opacity="0.04"/>
+  <rect x="0" y="0" width="840" height="8" fill="url(#hazard)"/>
+  <rect x="34" y="34" width="772" height="212" fill="none" stroke="#ffffff" stroke-opacity="0.16"/>
+  <rect x="34" y="34" width="210" height="28" fill="#fffa00"/>
+  <text x="48" y="53" font-family="monospace" font-size="13" font-weight="700" fill="#141414">LOG-01 // TEST DISPATCH</text>
+  <text x="58" y="128" font-family="sans-serif" font-size="34" font-weight="700" fill="#ffffff">SALIRE.STREAM // BLOG</text>
+  <text x="58" y="164" font-family="monospace" font-size="15" fill="#fffa00">./blog/test-first-blog/img/test-banner.svg  [LOADED OK]</text>
+  <text x="58" y="202" font-family="monospace" font-size="12" fill="#a6a6ae">BILINGUAL MARKDOWN SYSTEM · ZH-HANT / EN · GITHUB PAGES</text>
+  <rect x="690" y="102" width="86" height="86" fill="none" stroke="#fffa00" stroke-width="2"/>
+  <polygon points="712,122 758,145 712,168" fill="#fffa00"/>
+</svg>

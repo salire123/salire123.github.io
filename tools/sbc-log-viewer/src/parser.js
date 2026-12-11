@@ -1198,6 +1198,7 @@
         sess.events.push({
           type: ev.type,
           level: ev.level,
+          labelKey: ev.labelKey,
           label: ev.label,
           detail: ev.detail,
           time: ev.time,

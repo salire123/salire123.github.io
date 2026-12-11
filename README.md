@@ -2,6 +2,8 @@
 
 個人履歷、Markdown 雙語技術網誌與 WebApp 工具箱網站，支援 **繁體中文 (Traditional Chinese)** 與 **English** 即時切換，視覺風格參考《明日方舟：終末地》（Arknights: Endfield）官網。
 
+網站網址：https://salire.stream/
+
 ## 目錄結構
 ```text
 ├── index.html                      # 主頁面結構

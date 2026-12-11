@@ -15,18 +15,18 @@
     }
   },
   {
-    "id": "network-diag-slot",
+    "id": "sbc-log-viewer",
     "code": "TOOL-02",
-    "status": "planned",
-    "url": "",
-    "tags": ["MS Teams", "AudioCodes SBC", "Telemetry"],
+    "status": "ready",
+    "url": "/tools/sbc-log-viewer/",
+    "tags": ["AudioCodes SBC", "Ribbon SBC", "SIP Ladder", "Client-Side"],
     "title": {
-      "zh-Hant": "通訊與網路診斷解析器（預留模組）",
-      "en": "Voice / Network Report Parser (Planned)"
+      "zh-Hant": "SBC 日誌分析器（AudioCodes / Ribbon）",
+      "en": "SBC Log Analyzer (AudioCodes / Ribbon)"
     },
     "desc": {
-      "zh-Hant": "預留給未來的雲端與語音通訊輔助工具（例如 Teams 網路評估報告可視化、SIP / SBC 日誌快速分析等）。",
-      "en": "Reserved module for upcoming cloud and unified communications utilities such as Teams network report visualizers and SBC/SIP diagnostic helpers."
+      "zh-Hant": "純瀏覽器端執行的 SBC Syslog 與 SIP 通話流程分析工具，支援 AudioCodes 與 Ribbon 日誌自動辨識、SIP 梯形時序圖（Ladder Diagram）與 RAW 原文同步檢視。",
+      "en": "100% browser-local SBC syslog and SIP call-flow analyzer supporting AudioCodes & Ribbon auto-detection, interactive SIP ladder diagrams, and synchronized raw log inspection."
     }
   },
   {

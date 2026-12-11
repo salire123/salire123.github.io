@@ -1,8 +1,12 @@
 (function () {
   'use strict';
 
+  const t = (key, vars) => (window.SbcI18n ? window.SbcI18n.t(key, vars) : key);
+
   const state = {
     fileName: '',
+    fileNameKey: '',
+    parseMs: 0,
     parsed: null,
     filterMode: 'calls', // 'all' | 'calls' | 'redirects' | 'refer' | 'register' | 'options' | 'subscribe' | 'failed'
     searchQuery: '',
@@ -23,6 +27,7 @@
   const vendorBadge = $('vendorBadge');
   const fileMeta = $('fileMeta');
   const themeSelect = $('themeSelect');
+  const langToggleBtn = $('langToggleBtn');
   const dropOverlay = $('dropOverlay');
 
   const sessionSearch = $('sessionSearch');
@@ -126,12 +131,51 @@
     });
   }
 
-  function loadLogText(text, fileName) {
+  function getSessionStatusLabel(s) {
+    return s && s.statusKey ? t(s.statusKey, s.statusArgs) : (s ? s.statusLabel : '');
+  }
+
+  function updateHeaderFileInfo() {
+    if (!state.parsed) {
+      vendorBadge.classList.add('hidden');
+      fileMeta.textContent = t('fileMetaEmpty');
+      return;
+    }
+    const parsed = state.parsed;
+    vendorBadge.classList.remove('hidden', 'vendor-audiocodes', 'vendor-ribbon', 'vendor-unknown');
+    if (parsed.logVendor === 'ribbon') {
+      vendorBadge.textContent = t('vendorRibbon');
+      vendorBadge.classList.add('vendor-ribbon');
+    } else if (parsed.logVendor === 'audiocodes') {
+      vendorBadge.textContent = t('vendorAudioCodes');
+      vendorBadge.classList.add('vendor-audiocodes');
+    } else {
+      vendorBadge.textContent = t('vendorUnknown');
+      vendorBadge.classList.add('vendor-unknown');
+    }
+
+    const vendorShort = parsed.logVendor === 'ribbon'
+      ? 'Ribbon'
+      : (parsed.logVendor === 'audiocodes' ? 'AudioCodes' : t('vendorShortGeneric'));
+    const displayFileName = state.fileNameKey ? t(state.fileNameKey) : state.fileName;
+    fileMeta.textContent = t('fileMetaLoaded', {
+      vendor: vendorShort,
+      fileName: displayFileName,
+      lines: parsed.totalLines.toLocaleString(),
+      calls: parsed.stats.inviteCount,
+      sessions: parsed.stats.totalSessions,
+      ms: state.parseMs,
+    });
+  }
+
+  function loadLogText(text, fileName, fileNameKey) {
     const t0 = performance.now();
     const parsed = window.SbcParser.parseLog(text);
     const ms = Math.round(performance.now() - t0);
 
     state.fileName = fileName;
+    state.fileNameKey = fileNameKey || '';
+    state.parseMs = ms;
     state.parsed = parsed;
 
     // Smart default filter: prefer INVITE calls if present, else 'all'
@@ -143,21 +187,8 @@
 
     syncFilterPillsUI();
     updateCounts();
+    updateHeaderFileInfo();
 
-    vendorBadge.classList.remove('hidden', 'vendor-audiocodes', 'vendor-ribbon', 'vendor-unknown');
-    if (parsed.logVendor === 'ribbon') {
-      vendorBadge.textContent = 'Ribbon SBC 日志';
-      vendorBadge.classList.add('vendor-ribbon');
-    } else if (parsed.logVendor === 'audiocodes') {
-      vendorBadge.textContent = 'AudioCodes SBC 日志';
-      vendorBadge.classList.add('vendor-audiocodes');
-    } else {
-      vendorBadge.textContent = '未知格式日志';
-      vendorBadge.classList.add('vendor-unknown');
-    }
-
-    const vendorShort = parsed.logVendor === 'ribbon' ? 'Ribbon' : (parsed.logVendor === 'audiocodes' ? 'AudioCodes' : '通用');
-    fileMeta.textContent = `[${vendorShort}] ${fileName} · ${parsed.totalLines.toLocaleString()} 行 · ${parsed.stats.inviteCount} 通话 / ${parsed.stats.totalSessions} 会话 (${ms}ms)`;
     rawViewer.setData(parsed.rawLines);
     updateRawStats();
 
@@ -187,12 +218,14 @@
 
   function updateRawStats() {
     if (!state.parsed) {
-      rawStats.textContent = '0 行';
+      rawStats.textContent = t('rawLinesCount', { n: 0 });
       return;
     }
     const showing = rawViewer.getDisplayCount();
     const total = state.parsed.totalLines;
-    rawStats.textContent = showing === total ? `${total.toLocaleString()} 行` : `显示 ${showing.toLocaleString()} / ${total.toLocaleString()} 行`;
+    rawStats.textContent = showing === total
+      ? t('rawLinesCount', { n: total.toLocaleString() })
+      : t('rawLinesFiltered', { showing: showing.toLocaleString(), total: total.toLocaleString() });
   }
 
   function syncFilterPillsUI() {
@@ -256,13 +289,21 @@
 
   function renderSessionList() {
     const filtered = getFilteredSessions();
-    visibleSessionCount.textContent = `${filtered.length} 条`;
+    visibleSessionCount.textContent = t('sessionsCount', { n: filtered.length });
 
-    if (!state.parsed) return;
+    if (!state.parsed) {
+      sessionListEl.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">📄</div>
+          <p>${escapeHtml(t('emptySessionsLine1'))}</p>
+          <p class="muted-text">${escapeHtml(t('emptySessionsLine2'))}</p>
+        </div>`;
+      return;
+    }
     if (filtered.length === 0) {
       sessionListEl.innerHTML = `
         <div class="empty-state">
-          <p class="muted-text">没有匹配的会话，请调整筛选条件或切换至“全部”</p>
+          <p class="muted-text">${escapeHtml(t('noMatchSessions'))}</p>
         </div>`;
       return;
     }
@@ -291,13 +332,13 @@
                 <span class="method-badge ${methodCls}">${escapeHtml(s.primaryMethod)}</span>
                 ${extraTags.join('')}
               </div>
-              <span class="status-badge status-${escapeHtml(s.statusCategory)}">${escapeHtml(s.statusLabel)}</span>
+              <span class="status-badge status-${escapeHtml(s.statusCategory)}">${escapeHtml(getSessionStatusLabel(s))}</span>
             </div>
             <div class="session-parties" title="${escapeHtml(partiesText)}">${escapeHtml(partiesText)}</div>
             <div class="session-meta">
               <span>${escapeHtml(s.startTime)}</span>
               <span class="session-route" title="${escapeHtml(s.routeSummary)}">${escapeHtml(s.routeSummary || s.sid)}</span>
-              <span>${msgCount} 消息${s.warnings > 0 ? ` · ⚠${s.warnings}` : ''}</span>
+              <span>${escapeHtml(t('sessionMsgCount', { n: msgCount }))}${s.warnings > 0 ? ` · ⚠${s.warnings}` : ''}</span>
             </div>
           </div>`;
       })
@@ -320,7 +361,7 @@
       ladderSubtitle.textContent = `[SID ${sess.sid}] ${parties} · ${sess.routeSummary || ''}`;
       eventsBadge.textContent = sess.events.length;
     } else {
-      ladderSubtitle.textContent = '请选择左侧会话';
+      ladderSubtitle.textContent = t('ladderSubtitleEmpty');
       eventsBadge.textContent = '0';
     }
 
@@ -640,11 +681,11 @@ CSeq: 3 BYE
 Content-Length: 0`;
 
   loadAcSampleBtn.addEventListener('click', () => {
-    loadLogText(BUILTIN_DEMO_AC_LOG, 'AudioCodes 示例日志 (Demo)');
+    loadLogText(BUILTIN_DEMO_AC_LOG, t('demoAcFileName'), 'demoAcFileName');
   });
 
   loadRibbonSampleBtn.addEventListener('click', () => {
-    loadLogText(BUILTIN_DEMO_RIBBON_LOG, 'Ribbon 示例日志 (Demo)');
+    loadLogText(BUILTIN_DEMO_RIBBON_LOG, t('demoRibbonFileName'), 'demoRibbonFileName');
   });
 
   // Drag & drop anywhere
@@ -698,6 +739,25 @@ Content-Length: 0`;
   themeSelect.addEventListener('change', () => {
     applyTheme(themeSelect.value);
   });
+
+  function applyLanguage() {
+    if (window.SbcI18n) {
+      window.SbcI18n.applyDom(document);
+    }
+    updateHeaderFileInfo();
+    updateRawStats();
+    renderAll();
+    rawViewer.renderNow();
+  }
+
+  if (langToggleBtn && window.SbcI18n) {
+    langToggleBtn.addEventListener('click', () => {
+      const next = window.SbcI18n.getLang() === 'en' ? 'zh-Hant' : 'en';
+      window.SbcI18n.setLang(next);
+      applyLanguage();
+    });
+  }
+  applyLanguage();
 
   // Filters
   document.querySelectorAll('.filter-pills .pill').forEach((btn) => {
@@ -759,8 +819,8 @@ Content-Length: 0`;
     try {
       await navigator.clipboard.writeText(msg.rawText);
       const old = copySipBtn.textContent;
-      copySipBtn.textContent = '✓ 已复制';
-      setTimeout(() => { copySipBtn.textContent = old; }, 1200);
+      copySipBtn.textContent = t('copiedSip');
+      setTimeout(() => { copySipBtn.textContent = t('copySip'); }, 1200);
     } catch {
       // Fallback ignored
     }

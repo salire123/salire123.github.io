@@ -436,31 +436,31 @@
 
   function classifyInternalEvent(body) {
     if (/Route found\s*\(/i.test(body)) {
-      return { type: 'route', level: 'info', label: '路由匹配', detail: body };
+      return { type: 'route', level: 'info', labelKey: 'event.routeMatch', label: '路由匹配', detail: body };
     }
     if (/GetTrunkGroupId-\s*TrunkGroup:/i.test(body)) {
-      return { type: 'trunk', level: 'info', label: 'Trunk 路由', detail: body };
+      return { type: 'trunk', level: 'info', labelKey: 'event.trunkRoute', label: 'Trunk 路由', detail: body };
     }
     if (/NewCallState_(?:IP2Tel|Tel2IP)/i.test(body)) {
-      return { type: 'route', level: 'info', label: '网关呼叫方向', detail: body };
+      return { type: 'route', level: 'info', labelKey: 'event.gwDirection', label: '閘道呼叫方向', detail: body };
     }
     if (/SBCRoutesIterator:\s*Failed|No Next route found/i.test(body)) {
-      return { type: 'route-fail', level: 'warn', label: '路由结束/未匹配', detail: body };
+      return { type: 'route-fail', level: 'warn', labelKey: 'event.routeFail', label: '路由結束/未匹配', detail: body };
     }
     if (/Classification Succeeded/i.test(body)) {
-      return { type: 'classify', level: 'info', label: '源分类', detail: body };
+      return { type: 'classify', level: 'info', labelKey: 'event.classify', label: '來源分類', detail: body };
     }
     if (/OutboundManipulate|InboundManipulate|PhoneNumber::(?:RemovePrefix|AddPrefix)|NumberMapMngr/i.test(body)) {
-      return { type: 'manip', level: 'info', label: '号码/主机变换', detail: body };
+      return { type: 'manip', level: 'info', labelKey: 'event.manip', label: '號碼/主機變換', detail: body };
     }
     if (/Near NAT translation/i.test(body)) {
-      return { type: 'nat', level: 'info', label: 'NAT 转换', detail: body };
+      return { type: 'nat', level: 'info', labelKey: 'event.nat', label: 'NAT 轉換', detail: body };
     }
     if (/OPEN_STREAM|StopSBCSession|DTMF transcoding|DSPUsage|OpenChannel:on Trunk|OPEN_VOICE|RTCP CLOSE report/i.test(body)) {
-      return { type: 'media', level: 'info', label: '媒体/通道', detail: body };
+      return { type: 'media', level: 'info', labelKey: 'event.media', label: '媒體/通道', detail: body };
     }
     if ((/!!\s*\[ERROR\]|TransactionFail|Invalid RTCP|Error|Failed|Reject|Forbidden|Timeout/i.test(body)) && !/Stop search as no matching GRUU|Failed getting ActiveLocalIceCredentials/i.test(body)) {
-      return { type: 'warn', level: 'warn', label: '告警/异常', detail: body };
+      return { type: 'warn', level: 'warn', labelKey: 'event.warn', label: '告警/異常', detail: body };
     }
     return null;
   }
@@ -766,6 +766,7 @@
             sess.events.push({
               type: 'warn',
               level: 'warn',
+              labelKey: 'event.syslogWarn',
               label: 'Syslog 告警',
               detail: trimmedContent,
               time,
@@ -846,20 +847,20 @@
       return { type: 'warn', level: 'warn', label: `Ribbon ${level}`, detail: body };
     }
     if (/Using table\s+.+\s+to route call|First route response:|Requesting call route/i.test(body)) {
-      return { type: 'route', level: 'info', label: '路由匹配', detail: body };
+      return { type: 'route', level: 'info', labelKey: 'event.routeMatch', label: '路由匹配', detail: body };
     }
     if (/Transformation table\(.+\)\s+is a\s+(SUCCESS|FAILURE)|Regex replacement output/i.test(body)) {
       const isFail = /FAILURE/i.test(body);
-      return { type: 'manip', level: isFail ? 'info' : 'info', label: '号码变换', detail: body };
+      return { type: 'manip', level: isFail ? 'info' : 'info', labelKey: 'event.manipNum', label: '號碼變換', detail: body };
     }
     if (/HandleCCSetup:Destination from initInvite/i.test(body)) {
-      return { type: 'route', level: 'info', label: '目标地址', detail: body };
+      return { type: 'route', level: 'info', labelKey: 'event.targetAddr', label: '目標位址', detail: body };
     }
     if (/SelectLocalIP:.*Using NAT/i.test(body)) {
-      return { type: 'nat', level: 'info', label: 'NAT 映射', detail: body };
+      return { type: 'nat', level: 'info', labelKey: 'event.natMap', label: 'NAT 映射', detail: body };
     }
     if (/ProcessRTPProxyPayload|ManageLicense/i.test(body)) {
-      return { type: 'media', level: 'info', label: '媒体/资源', detail: body };
+      return { type: 'media', level: 'info', labelKey: 'event.mediaRes', label: '媒體/資源', detail: body };
     }
     return null;
   }
@@ -1305,6 +1306,8 @@
       // Determine status
       let statusCategory = 'other';
       let statusLabel = primaryMethod;
+      let statusKey = '';
+      let statusArgs = null;
       let durationSec = null;
 
       if (sess.cdrs.length > 0) {
@@ -1314,10 +1317,13 @@
         const cat = cdr.TrmReasonCategory || '';
         if (cat === 'NORMAL_CALL_CLEAR' || (dur > 0)) {
           statusCategory = 'connected';
+          statusKey = 'status.connected';
+          statusArgs = { dur };
           statusLabel = `已接通 · ${dur}s`;
         } else if (cat === 'NO_ANSWER' || cdr.SIPTrmReason === 'CANCEL') {
           statusCategory = 'cancelled';
-          statusLabel = '未接听 / CANCEL';
+          statusKey = 'status.cancelled';
+          statusLabel = '未接聽 / CANCEL';
         } else if (cat) {
           statusCategory = 'failed';
           statusLabel = cat;
@@ -1341,7 +1347,8 @@
           statusLabel = `${errResp.statusCode} ${errResp.statusReason}`.trim();
         } else {
           statusCategory = 'ongoing';
-          statusLabel = '进行中 / 未完成';
+          statusKey = 'status.ongoing';
+          statusLabel = '進行中 / 未完成';
         }
       } else if (primaryMethod === 'OPTIONS') {
         const ok = sess.sipMessages.some((m) => !m.isRequest && m.statusCode === 200);
@@ -1353,7 +1360,17 @@
         const unauth = sess.sipMessages.some((m) => !m.isRequest && (m.statusCode === 401 || m.statusCode === 407));
         const err = sess.sipMessages.find((m) => !m.isRequest && m.statusCode >= 400 && m.statusCode !== 401 && m.statusCode !== 407);
         statusCategory = ok ? 'connected' : (err ? 'failed' : 'other');
-        statusLabel = ok ? '200 注册成功' : (err ? `${err.statusCode}` : (unauth ? '401/407 鉴权' : 'REGISTER'));
+        if (ok) {
+          statusKey = 'status.regOk';
+          statusLabel = '200 註冊成功';
+        } else if (err) {
+          statusLabel = `${err.statusCode}`;
+        } else if (unauth) {
+          statusKey = 'status.regAuth';
+          statusLabel = '401/407 鑑權';
+        } else {
+          statusLabel = 'REGISTER';
+        }
       } else if (primaryMethod === 'REFER' || primaryMethod === 'SUBSCRIBE' || primaryMethod === 'NOTIFY') {
         const ok = sess.sipMessages.find((m) => !m.isRequest && m.statusCode >= 200 && m.statusCode < 300);
         const err = sess.sipMessages.find((m) => !m.isRequest && m.statusCode >= 400);
@@ -1460,6 +1477,8 @@
         callee: shortCallee,
         statusCategory,
         statusLabel,
+        statusKey,
+        statusArgs,
         durationSec,
         routeSummary,
         participants,

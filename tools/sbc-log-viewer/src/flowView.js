@@ -1,6 +1,14 @@
 (function (root) {
   'use strict';
 
+  function t(key, vars) {
+    return root.SbcI18n ? root.SbcI18n.t(key, vars) : key;
+  }
+
+  function eventLabel(ev) {
+    return ev && ev.labelKey ? t(ev.labelKey) : (ev ? ev.label : '');
+  }
+
   function escapeHtml(str) {
     if (str === null || str === undefined) return '';
     return String(str)
@@ -100,7 +108,7 @@
     if (!session) {
       container.innerHTML = `
         <div class="empty-state">
-          <p class="muted-text">选择左侧会话后，在此显示 SIP 呼叫流程图</p>
+          <p class="muted-text">${escapeHtml(t('ladderEmpty'))}</p>
         </div>`;
       return;
     }
@@ -171,7 +179,7 @@
               </div>
               <div class="seq-arrow-area">
                 <div class="seq-event-pill ${isWarn ? 'warn' : ''}" style="left:${sbcCenterPct}%" title="${escapeHtml(item.ev.detail)}">
-                  ⚙ ${escapeHtml(item.ev.label)}: ${escapeHtml(item.ev.detail)}
+                  ⚙ ${escapeHtml(eventLabel(item.ev))}: ${escapeHtml(item.ev.detail)}
                 </div>
               </div>
             </div>`;
@@ -230,12 +238,12 @@
     container.innerHTML = `
       <div class="seq-wrapper" style="width:100%; min-width:${minWidth}px;">
         <div class="seq-header">
-          <div class="seq-time-col">时间 / 间隔</div>
+          <div class="seq-time-col">${escapeHtml(t('seqTimeCol'))}</div>
           ${headerHtml}
         </div>
         <div class="seq-body">
           <div class="seq-lifelines">${lifelinesHtml}</div>
-          ${rowsHtml || '<div class="empty-state"><p class="muted-text">此会话暂无 SIP 消息</p></div>'}
+          ${rowsHtml || `<div class="empty-state"><p class="muted-text">${escapeHtml(t('seqEmptyMsgs'))}</p></div>`}
         </div>
       </div>`;
 
@@ -256,28 +264,28 @@
 
   function renderTrunkDetail(msg) {
     const dirText = msg.direction === 'out'
-      ? `SBC/GW 发送 PSTN 信令 → ${msg.remoteAddr} (${msg.sipInterfaceName} · ${msg.transport})`
-      : `SBC/GW 收到 PSTN 信令 ← ${msg.remoteAddr} (${msg.sipInterfaceName} · ${msg.transport})`;
+      ? t('trunkDirOut', { remote: msg.remoteAddr, ifName: msg.sipInterfaceName, transport: msg.transport })
+      : t('trunkDirIn', { remote: msg.remoteAddr, ifName: msg.sipInterfaceName, transport: msg.transport });
 
     return `
       <div class="detail-banner">
         <div>
           <div class="detail-startline" style="color:${getMsgColor(msg)}">PSTN / Trunk: ${escapeHtml(msg.summaryLabel)}</div>
-          <div class="muted-text" style="margin-top:3px;">${escapeHtml(msg.timestamp)} · ${escapeHtml(dirText)} · RAW 第 ${msg.startLine + 1} 行</div>
+          <div class="muted-text" style="margin-top:3px;">${escapeHtml(msg.timestamp)} · ${escapeHtml(dirText)} · ${escapeHtml(t('rawLineSingle', { line: msg.startLine + 1 }))}</div>
         </div>
       </div>
       <div class="detail-grid">
         <div class="card">
-          <div class="card-title">Trunk / ISDN 信令参数</div>
+          <div class="card-title">${escapeHtml(t('trunkCardTitle'))}</div>
           <table class="kv-table">
-            <tr><th>信令事件</th><td>${escapeHtml(msg.trunkEvent)}</td></tr>
-            <tr><th>Trunk / B-Channel</th><td>Trunk ${escapeHtml(msg.trunkId)} · BChannel ${escapeHtml(msg.bChannel || '-')}${msg.trunkGroupId ? ` · TrunkGroup ${escapeHtml(msg.trunkGroupId)}` : ''}</td></tr>
-            <tr><th>主叫 / 被叫号码</th><td>${escapeHtml(msg.srcPn || '-')} → ${escapeHtml(msg.dstPn || '-')}</td></tr>
-            <tr><th>原因码 (Cause)</th><td>${escapeHtml(msg.cause || msg.retCause || msg.reason || '-')}</td></tr>
+            <tr><th>${escapeHtml(t('trunkEventLabel'))}</th><td>${escapeHtml(msg.trunkEvent)}</td></tr>
+            <tr><th>${escapeHtml(t('trunkChannelLabel'))}</th><td>Trunk ${escapeHtml(msg.trunkId)} · BChannel ${escapeHtml(msg.bChannel || '-')}${msg.trunkGroupId ? ` · TrunkGroup ${escapeHtml(msg.trunkGroupId)}` : ''}</td></tr>
+            <tr><th>${escapeHtml(t('trunkPartiesLabel'))}</th><td>${escapeHtml(msg.srcPn || '-')} → ${escapeHtml(msg.dstPn || '-')}</td></tr>
+            <tr><th>${escapeHtml(t('trunkCauseLabel'))}</th><td>${escapeHtml(msg.cause || msg.retCause || msg.reason || '-')}</td></tr>
           </table>
         </div>
         <div class="card">
-          <div class="card-title">原始日志行</div>
+          <div class="card-title">${escapeHtml(t('rawLogLineTitle'))}</div>
           <pre class="raw-sip-pre">${escapeHtml(msg.rawText)}</pre>
         </div>
       </div>`;
@@ -285,15 +293,15 @@
 
   function renderSipTab(msg) {
     if (!msg) {
-      return '<div class="empty-state"><p class="muted-text">点击上方时序图中的任意 SIP 或 Trunk 消息查看详细信息</p></div>';
+      return `<div class="empty-state"><p class="muted-text">${escapeHtml(t('detailSelectPrompt'))}</p></div>`;
     }
     if (msg.isTrunk) {
       return renderTrunkDetail(msg);
     }
 
     const dirText = msg.direction === 'in'
-      ? `收到来自 ${msg.remoteAddr} → 接口 #${msg.sipInterfaceId} (${msg.sipInterfaceName} / ${msg.transport})`
-      : `发送至 ${msg.remoteAddr} ← 接口 #${msg.sipInterfaceId} (${msg.sipInterfaceName} / ${msg.transport})`;
+      ? t('sipDirIn', { remote: msg.remoteAddr, ifId: msg.sipInterfaceId, ifName: msg.sipInterfaceName, transport: msg.transport })
+      : t('sipDirOut', { remote: msg.remoteAddr, ifId: msg.sipInterfaceId, ifName: msg.sipInterfaceName, transport: msg.transport });
 
     const headerRows = msg.headers
       .map((h) => `<tr><th>${escapeHtml(h.name)}</th><td>${escapeHtml(h.value)}</td></tr>`)
@@ -308,11 +316,11 @@
             .join('');
           return `
             <div class="card">
-              <div class="card-title">媒体流 (${escapeHtml(m.type.toUpperCase())})</div>
+              <div class="card-title">${escapeHtml(t('mediaStreamTitle', { type: m.type.toUpperCase() }))}</div>
               <table class="kv-table">
-                <tr><th>媒体地址</th><td>${escapeHtml(m.connectionIp || msg.sdp.connectionIp)}:${escapeHtml(m.port)}</td></tr>
-                <tr><th>传输协议</th><td>${escapeHtml(m.proto)} ${m.direction ? `(${escapeHtml(m.direction)})` : ''}</td></tr>
-                <tr><th>编码格式</th><td>${codecs || '-'}</td></tr>
+                <tr><th>${escapeHtml(t('mediaAddrLabel'))}</th><td>${escapeHtml(m.connectionIp || msg.sdp.connectionIp)}:${escapeHtml(m.port)}</td></tr>
+                <tr><th>${escapeHtml(t('mediaProtoLabel'))}</th><td>${escapeHtml(m.proto)} ${m.direction ? `(${escapeHtml(m.direction)})` : ''}</td></tr>
+                <tr><th>${escapeHtml(t('mediaCodecLabel'))}</th><td>${codecs || '-'}</td></tr>
               </table>
             </div>`;
         })
@@ -320,9 +328,9 @@
 
       const secInfo = msg.sdp.crypto.length > 0 || msg.sdp.iceUfrag
         ? `<div class="card">
-            <div class="card-title">SRTP 加密 &amp; ICE 信息</div>
+            <div class="card-title">${escapeHtml(t('secInfoTitle'))}</div>
             <table class="kv-table">
-              <tr><th>ICE</th><td>${msg.sdp.iceLite ? 'ice-lite · ' : ''}ufrag=${escapeHtml(msg.sdp.iceUfrag || '-')} · 候选地址 ${msg.sdp.candidatesCount} 条</td></tr>
+              <tr><th>ICE</th><td>${msg.sdp.iceLite ? 'ice-lite · ' : ''}ufrag=${escapeHtml(msg.sdp.iceUfrag || '-')} · ${escapeHtml(t('iceCandidates', { n: msg.sdp.candidatesCount }))}</td></tr>
               <tr><th>SRTP Crypto</th><td>${msg.sdp.crypto.map((c) => escapeHtml(c)).join('<br/>') || '-'}</td></tr>
             </table>
           </div>`
@@ -335,7 +343,7 @@
       <div class="detail-banner">
         <div>
           <div class="detail-startline" style="color:${getMsgColor(msg)}">${escapeHtml(msg.firstLine)}</div>
-          <div class="muted-text" style="margin-top:3px;">${escapeHtml(msg.timestamp)} · ${escapeHtml(dirText)} · RAW 第 ${msg.startLine + 1}-${msg.endLine + 1} 行</div>
+          <div class="muted-text" style="margin-top:3px;">${escapeHtml(msg.timestamp)} · ${escapeHtml(dirText)} · ${escapeHtml(t('rawLineRange', { start: msg.startLine + 1, end: msg.endLine + 1 }))}</div>
         </div>
       </div>
       ${sdpHtml}
@@ -345,40 +353,43 @@
           <table class="kv-table">${headerRows}</table>
         </div>
         <div class="card">
-          <div class="card-title">SIP 报文原文</div>
+          <div class="card-title">${escapeHtml(t('sipRawTitle'))}</div>
           <pre class="raw-sip-pre">${escapeHtml(msg.rawText)}</pre>
         </div>
       </div>`;
   }
 
   function renderCdrTab(session) {
-    if (!session) return '<div class="empty-state"><p class="muted-text">未选择会话</p></div>';
+    if (!session) return `<div class="empty-state"><p class="muted-text">${escapeHtml(t('noSessionSelected'))}</p></div>`;
 
     if (session.cdrs.length === 0 && session.mediaReports.length === 0) {
-      return '<div class="empty-state"><p class="muted-text">当前会话无 CALL_END / MEDIA_END 话单统计记录（如 OPTIONS 或未结束通话）</p></div>';
+      return `<div class="empty-state"><p class="muted-text">${escapeHtml(t('noCdrRecords'))}</p></div>`;
     }
 
     const cdrHtml = session.cdrs
       .map((c, idx) => {
         const trunkRow = (c.Trunk || c.TrunkGroup || c.BChannel)
-          ? `<tr><th>Trunk / 通道</th><td>Trunk ${escapeHtml(c.Trunk || '0')} · BChannel ${escapeHtml(c.BChannel || '-')} · TrunkGroup ${escapeHtml(c.TrunkGroup || '-')} (${escapeHtml(c.EPTyp || 'ISDN')})</td></tr>`
-          : `<tr><th>IP Group / 接口</th><td>${escapeHtml(c.IPGroup || '-')} / ${escapeHtml(c.SIPInterfaceId || '-')}</td></tr>`;
+          ? `<tr><th>${escapeHtml(t('cdrTrunkLabel'))}</th><td>Trunk ${escapeHtml(c.Trunk || '0')} · BChannel ${escapeHtml(c.BChannel || '-')} · TrunkGroup ${escapeHtml(c.TrunkGroup || '-')} (${escapeHtml(c.EPTyp || 'ISDN')})</td></tr>`
+          : `<tr><th>${escapeHtml(t('cdrIpGroupLabel'))}</th><td>${escapeHtml(c.IPGroup || '-')} / ${escapeHtml(c.SIPInterfaceId || '-')}</td></tr>`;
         const gwMediaRow = c.isGatewayCdr && c.Coder
-          ? `<tr><th>网关媒体 (RTP)</th><td>${escapeHtml(c.Coder)} (${escapeHtml(c.Intrv)}ms) · ${escapeHtml(c.LocalRtpIp)}:${escapeHtml(c.LocalRtpPort)} ↔ ${escapeHtml(c.RemoteRtpIp)}:${escapeHtml(c.RemoteRtpPort)} · In/Out ${escapeHtml(c.InPackets)}/${escapeHtml(c.OutPackets)}</td></tr>`
+          ? `<tr><th>${escapeHtml(t('cdrGwMediaLabel'))}</th><td>${escapeHtml(c.Coder)} (${escapeHtml(c.Intrv)}ms) · ${escapeHtml(c.LocalRtpIp)}:${escapeHtml(c.LocalRtpPort)} ↔ ${escapeHtml(c.RemoteRtpIp)}:${escapeHtml(c.RemoteRtpPort)} · In/Out ${escapeHtml(c.InPackets)}/${escapeHtml(c.OutPackets)}</td></tr>`
           : '';
+        const cardTitle = c.isGatewayCdr
+          ? t('cdrCardGwTitle', { leg: c.LegId || String(idx + 1), orig: c.Orig || '-' })
+          : t('cdrCardTitle', { leg: c.LegId || String(idx + 1), orig: c.Orig || '-' });
         return `
         <div class="card">
-          <div class="card-title">${c.isGatewayCdr ? '网关 CDR 话单' : 'CDR 话单'} Leg #${escapeHtml(c.LegId || String(idx + 1))} (${escapeHtml(c.Orig || '-')})</div>
+          <div class="card-title">${escapeHtml(cardTitle)}</div>
           <table class="kv-table">
             <tr><th>Call-ID</th><td>${escapeHtml(c.SIPCallId)}</td></tr>
-            <tr><th>源 → 目的</th><td>${escapeHtml(c.SourceIp)}:${escapeHtml(c.SourcePort || '-')} → ${escapeHtml(c.DestIp)}:${escapeHtml(c.DestPort || '-')} (${escapeHtml(c.TransportType || c.EPTyp || '-')})</td></tr>
-            <tr><th>主叫 / 被叫</th><td>${escapeHtml(c.Caller || '-')} / ${escapeHtml(c.DstURI || '-')}</td></tr>
+            <tr><th>${escapeHtml(t('cdrSrcDstLabel'))}</th><td>${escapeHtml(c.SourceIp)}:${escapeHtml(c.SourcePort || '-')} → ${escapeHtml(c.DestIp)}:${escapeHtml(c.DestPort || '-')} (${escapeHtml(c.TransportType || c.EPTyp || '-')})</td></tr>
+            <tr><th>${escapeHtml(t('cdrPartiesLabel'))}</th><td>${escapeHtml(c.Caller || '-')} / ${escapeHtml(c.DstURI || '-')}</td></tr>
             ${trunkRow}
             ${gwMediaRow}
-            <tr><th>建立 / 接通时间</th><td>${escapeHtml(c.SetupTime || '-')} / ${escapeHtml(c.ConnectTime || '未接通')}</td></tr>
-            <tr><th>释放时间 / 时长</th><td>${escapeHtml(c.ReleaseTime || '-')} · <strong>${escapeHtml(c.Duration)} 秒</strong></td></tr>
-            <tr><th>挂断原因</th><td>${escapeHtml(c.TrmReasonCategory)} (${escapeHtml(c.TrmReason)}) · ${escapeHtml(c.SIPTrmReason)} ${escapeHtml(c.SIPTermDesc)}</td></tr>
-            <tr><th>变换前 SrcURI</th><td>${escapeHtml(c.SrcURIBeforeMap || '-')} → ${escapeHtml(c.SrcURI || '-')}</td></tr>
+            <tr><th>${escapeHtml(t('cdrSetupConnLabel'))}</th><td>${escapeHtml(c.SetupTime || '-')} / ${escapeHtml(c.ConnectTime || t('cdrNotConnected'))}</td></tr>
+            <tr><th>${escapeHtml(t('cdrRelDurLabel'))}</th><td>${escapeHtml(c.ReleaseTime || '-')} · <strong>${escapeHtml(t('cdrDurationSec', { sec: c.Duration }))}</strong></td></tr>
+            <tr><th>${escapeHtml(t('cdrTermReasonLabel'))}</th><td>${escapeHtml(c.TrmReasonCategory)} (${escapeHtml(c.TrmReason)}) · ${escapeHtml(c.SIPTrmReason)} ${escapeHtml(c.SIPTermDesc)}</td></tr>
+            <tr><th>${escapeHtml(t('cdrBeforeMapLabel'))}</th><td>${escapeHtml(c.SrcURIBeforeMap || '-')} → ${escapeHtml(c.SrcURI || '-')}</td></tr>
           </table>
         </div>`;
       })
@@ -387,14 +398,14 @@
     const mediaHtml = session.mediaReports
       .map((m, idx) => `
         <div class="card">
-          <div class="card-title">媒体质量报告 Leg #${escapeHtml(m.LegId || String(idx + 1))} (CID ${escapeHtml(m.Cid)})</div>
+          <div class="card-title">${escapeHtml(t('mediaReportTitle', { leg: m.LegId || String(idx + 1), cid: m.Cid }))}</div>
           <table class="kv-table">
-            <tr><th>编码 / 转码</th><td>${escapeHtml(m.Coder)} (${escapeHtml(m.Intrv)}ms) · ${escapeHtml(m.CoderTranscoding)}</td></tr>
-            <tr><th>本端 RTP</th><td>${escapeHtml(m.LocalRtpIp)}:${escapeHtml(m.LocalRtpPort)}</td></tr>
-            <tr><th>远端 / Latched RTP</th><td>${escapeHtml(m.RemoteRtpIp)}:${escapeHtml(m.RemoteRtpPort)}${m.LatchedRtpIp ? ` (Latched: ${escapeHtml(m.LatchedRtpIp)}:${escapeHtml(m.LatchedRtpPort)})` : ''}</td></tr>
-            <tr><th>收发包数 (In / Out)</th><td>${escapeHtml(m.InPackets)} / ${escapeHtml(m.OutPackets)}</td></tr>
-            <tr><th>丢包 (Local / Remote)</th><td>${escapeHtml(m.LocalPackLoss)} / ${escapeHtml(m.RemotePackLoss)}</td></tr>
-            <tr><th>延迟 / 抖动</th><td>Delay: ${escapeHtml(m.RTPdelay)} ms · Jitter: ${escapeHtml(m.RTPjitter)} ms</td></tr>
+            <tr><th>${escapeHtml(t('mediaTranscodeLabel'))}</th><td>${escapeHtml(m.Coder)} (${escapeHtml(m.Intrv)}ms) · ${escapeHtml(m.CoderTranscoding)}</td></tr>
+            <tr><th>${escapeHtml(t('mediaLocalRtpLabel'))}</th><td>${escapeHtml(m.LocalRtpIp)}:${escapeHtml(m.LocalRtpPort)}</td></tr>
+            <tr><th>${escapeHtml(t('mediaRemoteRtpLabel'))}</th><td>${escapeHtml(m.RemoteRtpIp)}:${escapeHtml(m.RemoteRtpPort)}${m.LatchedRtpIp ? ` (Latched: ${escapeHtml(m.LatchedRtpIp)}:${escapeHtml(m.LatchedRtpPort)})` : ''}</td></tr>
+            <tr><th>${escapeHtml(t('mediaPacketsLabel'))}</th><td>${escapeHtml(m.InPackets)} / ${escapeHtml(m.OutPackets)}</td></tr>
+            <tr><th>${escapeHtml(t('mediaLossLabel'))}</th><td>${escapeHtml(m.LocalPackLoss)} / ${escapeHtml(m.RemotePackLoss)}</td></tr>
+            <tr><th>${escapeHtml(t('mediaDelayJitterLabel'))}</th><td>Delay: ${escapeHtml(m.RTPdelay)} ms · Jitter: ${escapeHtml(m.RTPjitter)} ms</td></tr>
           </table>
         </div>`)
       .join('');
@@ -405,7 +416,7 @@
   function renderEventsTab(session, onSelectLine) {
     if (!session || session.events.length === 0) {
       return {
-        html: '<div class="empty-state"><p class="muted-text">暂无提取到的 SBC 内部关键事件</p></div>',
+        html: `<div class="empty-state"><p class="muted-text">${escapeHtml(t('eventsEmpty'))}</p></div>`,
         bind: () => {},
       };
     }
@@ -415,7 +426,7 @@
         (ev) => `
         <div class="event-row-item" data-line="${ev.lineIndex}">
           <span class="muted-text" style="font-family:var(--font-mono);white-space:nowrap;">${escapeHtml(ev.time)}</span>
-          <span class="event-tag ${ev.level === 'warn' ? 'warn' : ''}">${escapeHtml(ev.label)}</span>
+          <span class="event-tag ${ev.level === 'warn' ? 'warn' : ''}">${escapeHtml(eventLabel(ev))}</span>
           <span style="font-family:var(--font-mono);word-break:break-all;flex:1;">${escapeHtml(ev.detail)}</span>
           <span class="muted-text">#${ev.lineIndex + 1}</span>
         </div>`

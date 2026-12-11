@@ -1,25 +1,25 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="endfield-dark">
+<html lang="zh-Hant" data-theme="endfield-dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SBC 日志分析器 (AudioCodes / Ribbon)</title>
+  <title>SBC 日誌分析器 (AudioCodes / Ribbon)</title>
   <link rel="stylesheet" href="src/styles.css" />
 </head>
 <body>
   <div id="app" class="app-shell">
-    <!-- 顶部全局工具栏 -->
+    <!-- 頂部全域工具列 -->
     <header class="topbar">
       <div class="topbar-left">
-        <a href="/tools/" class="btn btn-secondary" title="返回實用網頁工具箱" style="text-decoration:none;margin-right:10px;">← 工具箱</a>
+        <a href="/tools/" class="btn btn-secondary back-tools-btn" data-i18n="backTools" data-i18n-title="backToolsTitle" title="返回實用網頁工具箱">← 工具箱</a>
         <div class="brand">
           <span class="brand-badge">SBC</span>
           <div class="brand-text">
             <div class="brand-title-row">
-              <span class="brand-title">SBC 日志分析器</span>
+              <span class="brand-title" data-i18n="brandTitle">SBC 日誌分析器</span>
               <span id="vendorBadge" class="vendor-badge hidden"></span>
             </div>
-            <span id="fileMeta" class="brand-subtitle">未加载日志文件（支持 AudioCodes / Ribbon 日志拖放或点击打开）</span>
+            <span id="fileMeta" class="brand-subtitle" data-i18n="fileMetaEmpty">未載入日誌檔案（支援 AudioCodes / Ribbon 日誌拖放或點擊開啟）</span>
           </div>
         </div>
       </div>
@@ -27,122 +27,123 @@
       <div class="topbar-center">
         <div class="file-actions">
           <label class="btn btn-primary" for="fileInput">
-            <span>📂 打开日志</span>
+            <span data-i18n="openLog">📂 開啟日誌</span>
           </label>
           <input id="fileInput" type="file" accept=".txt,.log,.syslog,text/plain" hidden />
-          <button id="loadAcSampleBtn" class="btn btn-secondary" title="加载 AudioCodes 示例日志">
-            ⚡ 示例: AudioCodes
+          <button id="loadAcSampleBtn" class="btn btn-secondary" data-i18n="demoAc" data-i18n-title="demoAcTitle" title="載入 AudioCodes 範例日誌">
+            ⚡ 範例: AudioCodes
           </button>
-          <button id="loadRibbonSampleBtn" class="btn btn-secondary" title="加载 Ribbon SBC 示例日志">
-            ⚡ 示例: Ribbon
+          <button id="loadRibbonSampleBtn" class="btn btn-secondary" data-i18n="demoRibbon" data-i18n-title="demoRibbonTitle" title="載入 Ribbon SBC 範例日誌">
+            ⚡ 範例: Ribbon
           </button>
         </div>
       </div>
 
       <div class="topbar-right">
-        <div class="segmented" role="group" aria-label="视图模式">
-          <button class="seg-btn active" data-layout="split">FLOW + RAW</button>
-          <button class="seg-btn" data-layout="flow">仅 FLOW</button>
-          <button class="seg-btn" data-layout="raw">仅 RAW</button>
+        <div class="segmented" role="group" data-i18n-aria="layoutAria" aria-label="檢視模式">
+          <button class="seg-btn active" data-layout="split" data-i18n="layoutSplit">FLOW + RAW</button>
+          <button class="seg-btn" data-layout="flow" data-i18n="layoutFlow">僅 FLOW</button>
+          <button class="seg-btn" data-layout="raw" data-i18n="layoutRaw">僅 RAW</button>
         </div>
-        <select id="themeSelect" class="theme-select" title="切换界面主题" aria-label="切换界面主题">
-          <option value="endfield-dark">⚡ 终末地 · 工业暗黑</option>
-          <option value="endfield-light">🟨 终末地 · 协议纯白</option>
-          <option value="ba-style">💠 碧蓝档案 · BA Style</option>
-          <option value="dark">🌙 深邃夜空</option>
-          <option value="midnight">💻 极客终端</option>
-          <option value="ocean">🌊 海洋蓝调</option>
-          <option value="light">☀️ 明亮办公</option>
-          <option value="warm">📜 护眼暖纸</option>
+        <button id="langToggleBtn" class="btn btn-secondary btn-lang" data-i18n="langSwitch" data-i18n-title="langSwitchTitle" title="Switch to English">EN</button>
+        <select id="themeSelect" class="theme-select" data-i18n-title="themeTitle" data-i18n-aria="themeTitle" title="切換介面主題" aria-label="切換介面主題">
+          <option value="endfield-dark" data-i18n="themeEndfieldDark">⚡ 終末地 · 工業暗黑</option>
+          <option value="endfield-light" data-i18n="themeEndfieldLight">🟨 終末地 · 協議純白</option>
+          <option value="ba-style" data-i18n="themeBaStyle">💠 碧藍檔案 · BA Style</option>
+          <option value="dark" data-i18n="themeDark">🌙 深邃夜空</option>
+          <option value="midnight" data-i18n="themeMidnight">💻 極客終端</option>
+          <option value="ocean" data-i18n="themeOcean">🌊 海洋藍調</option>
+          <option value="light" data-i18n="themeLight">☀️ 明亮辦公</option>
+          <option value="warm" data-i18n="themeWarm">📜 護眼暖紙</option>
         </select>
       </div>
     </header>
 
-    <!-- 主工作区：左侧 FLOW + 右侧 RAW -->
+    <!-- 主工作區：左側 FLOW + 右側 RAW -->
     <main id="workspace" class="workspace layout-split">
-      <!-- FLOW 区域 -->
+      <!-- FLOW 區域 -->
       <section id="flowSection" class="flow-section">
-        <!-- FLOW 顶部过滤条 -->
+        <!-- FLOW 頂部過濾列 -->
         <div class="flow-toolbar">
           <div class="search-box">
             <span class="search-icon">🔍</span>
-            <input id="sessionSearch" type="text" placeholder="搜索号码 / Call-ID / SID / IP / 接口..." />
-            <button id="clearSessionSearch" class="clear-btn hidden" title="清除搜索">✕</button>
+            <input id="sessionSearch" type="text" data-i18n-placeholder="searchPlaceholder" placeholder="搜尋號碼 / Call-ID / SID / IP / 介面..." />
+            <button id="clearSessionSearch" class="clear-btn hidden" data-i18n-title="clearSearchTitle" title="清除搜尋">✕</button>
           </div>
           <div class="filter-pills">
-            <button class="pill" data-filter="all">全部 <span id="countAll" class="pill-count">0</span></button>
-            <button class="pill active" data-filter="calls">Call <span id="countCalls" class="pill-count">0</span></button>
-            <button class="pill" data-filter="redirects">Redirects <span id="countRedirects" class="pill-count">0</span></button>
-            <button class="pill" data-filter="refer">Refer <span id="countRefer" class="pill-count">0</span></button>
-            <button class="pill" data-filter="register">Registers <span id="countReg" class="pill-count">0</span></button>
-            <button class="pill" data-filter="options">Options <span id="countOptions" class="pill-count">0</span></button>
-            <button class="pill" data-filter="subscribe">Subscribes <span id="countSub" class="pill-count">0</span></button>
-            <button class="pill" data-filter="trunk">Trunk <span id="countTrunk" class="pill-count">0</span></button>
-            <button class="pill" data-filter="failed">异常/告警 <span id="countFail" class="pill-count">0</span></button>
+            <button class="pill" data-filter="all"><span data-i18n="filterAll">全部</span> <span id="countAll" class="pill-count">0</span></button>
+            <button class="pill active" data-filter="calls"><span data-i18n="filterCalls">Call</span> <span id="countCalls" class="pill-count">0</span></button>
+            <button class="pill" data-filter="redirects"><span data-i18n="filterRedirects">Redirects</span> <span id="countRedirects" class="pill-count">0</span></button>
+            <button class="pill" data-filter="refer"><span data-i18n="filterRefer">Refer</span> <span id="countRefer" class="pill-count">0</span></button>
+            <button class="pill" data-filter="register"><span data-i18n="filterReg">Registers</span> <span id="countReg" class="pill-count">0</span></button>
+            <button class="pill" data-filter="options"><span data-i18n="filterOptions">Options</span> <span id="countOptions" class="pill-count">0</span></button>
+            <button class="pill" data-filter="subscribe"><span data-i18n="filterSub">Subscribes</span> <span id="countSub" class="pill-count">0</span></button>
+            <button class="pill" data-filter="trunk"><span data-i18n="filterTrunk">Trunk</span> <span id="countTrunk" class="pill-count">0</span></button>
+            <button class="pill" data-filter="failed"><span data-i18n="filterFail">異常/告警</span> <span id="countFail" class="pill-count">0</span></button>
           </div>
         </div>
 
-        <!-- FLOW 三栏主体：左(会话列表) + 右(上:时序图 / 下:详情) -->
+        <!-- FLOW 三欄主體：左(會話列表) + 右(上:時序圖 / 下:詳情) -->
         <div id="flowBody" class="flow-body">
-          <!-- 左栏：会话列表 -->
+          <!-- 左欄：會話列表 -->
           <aside id="sessionPane" class="session-pane">
             <div class="pane-header">
-              <span>会话列表</span>
-              <span id="visibleSessionCount" class="muted-text">0 条</span>
+              <span data-i18n="sessionsTitle">會話列表</span>
+              <span id="visibleSessionCount" class="muted-text">0 條</span>
             </div>
             <div id="sessionList" class="session-list">
               <div class="empty-state">
                 <div class="empty-icon">📄</div>
-                <p>请打开或拖入 AudioCodes / Ribbon SBC 日志文件</p>
-                <p class="muted-text">也可点击上方示例按钮快速体验</p>
+                <p data-i18n="emptySessionsLine1">請開啟或拖入 AudioCodes / Ribbon SBC 日誌檔案</p>
+                <p class="muted-text" data-i18n="emptySessionsLine2">也可點擊上方範例按鈕快速體驗</p>
               </div>
             </div>
           </aside>
 
-          <div id="splitterFlowCol" class="splitter splitter-v" title="拖动调整会话列表宽度"></div>
+          <div id="splitterFlowCol" class="splitter splitter-v" data-i18n-title="splitterFlowTitle" title="拖曳調整會話列表寬度"></div>
 
-          <!-- 右栏：上(Flow 时序图) + 下(消息与话单详情) -->
+          <!-- 右欄：上(Flow 時序圖) + 下(訊息與話單詳情) -->
           <div id="flowRight" class="flow-right">
-            <!-- 右上：SIP 时序图 -->
+            <!-- 右上：SIP 時序圖 -->
             <div id="ladderPane" class="ladder-pane">
               <div class="pane-header ladder-header">
                 <div class="ladder-title-group">
-                  <span class="pane-title">FLOW 时序图</span>
-                  <span id="ladderSubtitle" class="muted-text">请选择左侧会话</span>
+                  <span class="pane-title" data-i18n="ladderTitle">FLOW 時序圖</span>
+                  <span id="ladderSubtitle" class="muted-text">請選擇左側會話</span>
                 </div>
                 <div class="ladder-controls">
                   <label class="checkbox-toggle small">
                     <input id="mergeIpCols" type="checkbox" checked />
-                    <span>合并同 IP 端口列</span>
+                    <span data-i18n="mergeIpCols">合併同 IP 埠口列</span>
                   </label>
                   <label class="checkbox-toggle small">
                     <input id="showInlineEvents" type="checkbox" checked />
-                    <span>显示路由/媒体事件</span>
+                    <span data-i18n="showInlineEvents">顯示路由/媒體事件</span>
                   </label>
                 </div>
               </div>
               <div id="ladderContainer" class="ladder-container">
                 <div class="empty-state">
-                  <p class="muted-text">选择左侧会话后，在此显示 SIP 呼叫流程图</p>
+                  <p class="muted-text" data-i18n="ladderEmpty">選擇左側會話後，在此顯示 SIP 呼叫流程圖</p>
                 </div>
               </div>
             </div>
 
-            <div id="splitterLadderRow" class="splitter splitter-h" title="拖动调整时序图与详情高度"></div>
+            <div id="splitterLadderRow" class="splitter splitter-h" data-i18n-title="splitterLadderTitle" title="拖曳調整時序圖與詳情高度"></div>
 
-            <!-- 右下：详情检查器 -->
+            <!-- 右下：詳情檢查器 -->
             <div id="detailPane" class="detail-pane">
               <div class="detail-tabs">
-                <button class="tab-btn active" data-tab="sip">SIP / Trunk 详情</button>
-                <button class="tab-btn" data-tab="cdr">CDR 话单 &amp; 媒体质量</button>
-                <button class="tab-btn" data-tab="events">SBC 内部事件 <span id="eventsBadge" class="badge-mini">0</span></button>
+                <button class="tab-btn active" data-tab="sip" data-i18n="tabSip">SIP / Trunk 詳情</button>
+                <button class="tab-btn" data-tab="cdr" data-i18n="tabCdr">CDR 話單 &amp; 媒體品質</button>
+                <button class="tab-btn" data-tab="events"><span data-i18n="tabEvents">SBC 內部事件</span> <span id="eventsBadge" class="badge-mini">0</span></button>
                 <div class="detail-tabs-spacer"></div>
-                <button id="jumpRawBtn" class="btn btn-xs btn-secondary hidden" title="在右侧 RAW 面板中定位">定位到 RAW ↗</button>
-                <button id="copySipBtn" class="btn btn-xs btn-secondary hidden" title="复制当前 SIP 消息原文">复制 SIP</button>
+                <button id="jumpRawBtn" class="btn btn-xs btn-secondary hidden" data-i18n="jumpRaw" data-i18n-title="jumpRawTitle" title="在右側 RAW 面板中定位">定位到 RAW ↗</button>
+                <button id="copySipBtn" class="btn btn-xs btn-secondary hidden" data-i18n="copySip" data-i18n-title="copySipTitle" title="複製目前 SIP 訊息原文">複製 SIP</button>
               </div>
               <div id="detailContent" class="detail-content">
                 <div class="empty-state">
-                  <p class="muted-text">点击时序图中的任意 SIP 消息查看 Header 与 SDP 详情</p>
+                  <p class="muted-text" data-i18n="detailEmpty">點擊時序圖中的任意 SIP 訊息查看 Header 與 SDP 詳情</p>
                 </div>
               </div>
             </div>
@@ -150,25 +151,25 @@
         </div>
       </section>
 
-      <div id="splitterMain" class="splitter splitter-v" title="拖动调整 FLOW 与 RAW 宽度"></div>
+      <div id="splitterMain" class="splitter splitter-v" data-i18n-title="splitterMainTitle" title="拖曳調整 FLOW 與 RAW 寬度"></div>
 
-      <!-- RAW 区域 -->
+      <!-- RAW 區域 -->
       <section id="rawSection" class="raw-section">
         <div class="raw-toolbar">
           <div class="raw-title-group">
-            <span class="pane-title">RAW 原始日志</span>
+            <span class="pane-title" data-i18n="rawTitle">RAW 原始日誌</span>
             <span id="rawStats" class="muted-text">0 行</span>
           </div>
           <div class="raw-controls">
-            <label class="checkbox-toggle small" title="仅显示当前选中会话 (SID) 的原始日志行">
+            <label class="checkbox-toggle small" data-i18n-title="rawOnlySidTitle" title="僅顯示目前選中會話 (SID) 的原始日誌列">
               <input id="rawOnlySession" type="checkbox" />
-              <span>仅看当前 SID</span>
+              <span data-i18n="rawOnlySid">僅看當前 SID</span>
             </label>
             <div class="raw-search-box">
-              <input id="rawSearch" type="text" placeholder="RAW 搜索关键字..." />
+              <input id="rawSearch" type="text" data-i18n-placeholder="rawSearchPlaceholder" placeholder="RAW 搜尋關鍵字..." />
               <span id="rawMatchInfo" class="match-info"></span>
-              <button id="rawPrevMatch" class="btn btn-xs btn-icon" title="上一个匹配">▲</button>
-              <button id="rawNextMatch" class="btn btn-xs btn-icon" title="下一个匹配">▼</button>
+              <button id="rawPrevMatch" class="btn btn-xs btn-icon" data-i18n-title="rawPrevTitle" title="上一個匹配">▲</button>
+              <button id="rawNextMatch" class="btn btn-xs btn-icon" data-i18n-title="rawNextTitle" title="下一個匹配">▼</button>
             </div>
           </div>
         </div>
@@ -180,16 +181,17 @@
       </section>
     </main>
 
-    <!-- 拖放文件提示遮罩 -->
+    <!-- 拖放檔案提示遮罩 -->
     <div id="dropOverlay" class="drop-overlay hidden">
       <div class="drop-card">
         <div class="drop-icon">📥</div>
-        <h3>释放鼠标以加载 AudioCodes SBC 日志</h3>
-        <p>所有解析均在本地浏览器中完成，不会上传至外部服务器</p>
+        <h3 data-i18n="dropTitle">放開滑鼠以載入 AudioCodes / Ribbon SBC 日誌</h3>
+        <p data-i18n="dropSubtitle">所有解析均在本地瀏覽器中完成，不會上傳至外部伺服器</p>
       </div>
     </div>
   </div>
 
+  <script src="src/i18n.js"></script>
   <script src="src/parser.js"></script>
   <script src="src/flowView.js"></script>
   <script src="src/rawView.js"></script>

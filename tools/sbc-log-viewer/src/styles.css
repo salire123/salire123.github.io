@@ -1,5 +1,5 @@
 :root {
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang SC", "Microsoft JhengHei", "Microsoft YaHei", sans-serif;
   --font-mono: "Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace;
   --on-accent: #ffffff;
 }
@@ -259,6 +259,8 @@ html[data-theme="ba-style"] {
   font-weight: 500;
   cursor: pointer;
   outline: none;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .theme-select:hover, .theme-select:focus {
@@ -300,27 +302,59 @@ html, body {
 
 /* Topbar */
 .topbar {
-  height: 50px;
   min-height: 50px;
+  height: auto;
   background: var(--bg-panel);
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 14px;
-  gap: 12px;
+  padding: 6px 14px;
+  gap: 10px;
 }
 
 .topbar-left, .topbar-center, .topbar-right {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+}
+
+.topbar-left {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.topbar-center, .topbar-right {
+  flex-shrink: 0;
+}
+
+.file-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.back-tools-btn {
+  text-decoration: none;
+}
+
+@media (max-width: 1220px) {
+  .topbar {
+    flex-wrap: wrap;
+  }
+  .topbar-center {
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+  }
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 
 .brand-badge {
@@ -331,12 +365,14 @@ html, body {
   letter-spacing: 0.6px;
   padding: 5px 8px;
   border-radius: 6px;
+  flex-shrink: 0;
 }
 
 .brand-text {
   display: flex;
   flex-direction: column;
   line-height: 1.2;
+  min-width: 0;
 }
 
 .brand-title-row {
@@ -348,6 +384,7 @@ html, body {
 .brand-title {
   font-weight: 700;
   font-size: 14px;
+  white-space: nowrap;
 }
 
 .vendor-badge {
@@ -356,6 +393,8 @@ html, body {
   padding: 2px 8px;
   border-radius: 999px;
   letter-spacing: 0.3px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .vendor-audiocodes {
@@ -379,6 +418,9 @@ html, body {
 .brand-subtitle {
   font-size: 11px;
   color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Buttons & inputs */
@@ -387,7 +429,7 @@ html, body {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  padding: 6px 12px;
+  padding: 6px 11px;
   border-radius: 6px;
   border: 1px solid var(--border);
   background: var(--bg-elevated);
@@ -396,6 +438,8 @@ html, body {
   font-weight: 500;
   cursor: pointer;
   user-select: none;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: background 0.15s, border-color 0.15s;
 }
 
@@ -431,6 +475,7 @@ html, body {
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 2px;
+  flex-shrink: 0;
 }
 
 .seg-btn {
@@ -442,6 +487,8 @@ html, body {
   font-weight: 600;
   border-radius: 4px;
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .seg-btn.active {

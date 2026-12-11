@@ -153,29 +153,32 @@
     }
 
     _formatLineContent(lineObj) {
+      const t = (key) => (root.SbcI18n ? root.SbcI18n.t(key) : key);
       let html = escapeHtml(lineObj.raw);
       if (lineObj.sid) {
         if (lineObj.sid.startsWith('GCID:')) {
           const cidNum = escapeHtml(lineObj.sid.slice(5));
           const safeSid = escapeHtml(lineObj.sid);
+          const jumpCallTitle = escapeHtml(t('rawJumpCallTitle'));
           html = html
             .replace(
               `[CID:${cidNum}]`,
-              `<span class="raw-sid-link" data-sid="${safeSid}" title="点击跳转到此通话">${`[CID:${cidNum}]`}</span>`
+              `<span class="raw-sid-link" data-sid="${safeSid}" title="${jumpCallTitle}">${`[CID:${cidNum}]`}</span>`
             )
             .replace(
               `GCID=${cidNum}`,
-              `<span class="raw-sid-link" data-sid="${safeSid}" title="点击跳转到此通话">${`GCID=${cidNum}`}</span>`
+              `<span class="raw-sid-link" data-sid="${safeSid}" title="${jumpCallTitle}">${`GCID=${cidNum}`}</span>`
             )
             .replace(
               `GCID: ${cidNum}`,
-              `<span class="raw-sid-link" data-sid="${safeSid}" title="点击跳转到此通话">${`GCID: ${cidNum}`}</span>`
+              `<span class="raw-sid-link" data-sid="${safeSid}" title="${jumpCallTitle}">${`GCID: ${cidNum}`}</span>`
             );
         } else {
           const token = `[SID=${escapeHtml(lineObj.sid)}]`;
+          const jumpSessTitle = escapeHtml(t('rawJumpSessionTitle'));
           html = html.replace(
             token,
-            `<span class="raw-sid-link" data-sid="${escapeHtml(lineObj.sid)}" title="点击跳转到此会话">${token}</span>`
+            `<span class="raw-sid-link" data-sid="${escapeHtml(lineObj.sid)}" title="${jumpSessTitle}">${token}</span>`
           );
         }
       }

@@ -348,8 +348,22 @@
     sessionListEl.querySelectorAll('.session-card[data-sid]').forEach((card) => {
       card.addEventListener('click', () => {
         selectSession(card.getAttribute('data-sid'), { scrollRaw: true });
+        if (window.innerWidth <= 900) {
+          const ladderEl = $('ladderPane');
+          if (ladderEl) ladderEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
       });
     });
+  }
+
+  function jumpToRawSection(sid, startLine, endLine) {
+    if (state.layout === 'flow') setLayout('split');
+    rawViewer.setSelection(sid, startLine, endLine);
+    rawViewer.scrollToOriginalLine(startLine);
+    if (window.innerWidth <= 900) {
+      const rawEl = $('rawSection');
+      if (rawEl) rawEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 
   function renderLadderAndDetail() {
@@ -371,9 +385,7 @@
       showInlineEvents: state.showInlineEvents,
       onSelectMsg: (msgId) => selectMessage(msgId, { scrollRaw: true }),
       onSelectEvent: (lineIndex) => {
-        if (state.layout === 'flow') setLayout('split');
-        rawViewer.setSelection(sess.sid, lineIndex, lineIndex);
-        rawViewer.scrollToOriginalLine(lineIndex);
+        jumpToRawSection(sess.sid, lineIndex, lineIndex);
       },
     });
 
@@ -383,9 +395,7 @@
 
     window.SbcFlowView.renderDetail(detailContent, sess, msg, state.detailTab, {
       onJumpLine: (lineIndex) => {
-        if (state.layout === 'flow') setLayout('split');
-        rawViewer.setSelection(sess.sid, lineIndex, lineIndex);
-        rawViewer.scrollToOriginalLine(lineIndex);
+        jumpToRawSection(sess.sid, lineIndex, lineIndex);
       },
     });
   }
@@ -807,9 +817,7 @@ Content-Length: 0`;
     const sess = getSelectedSession();
     const msg = getSelectedMessage(sess);
     if (!msg) return;
-    if (state.layout === 'flow') setLayout('split');
-    rawViewer.setSelection(sess.sid, msg.startLine, msg.endLine);
-    rawViewer.scrollToOriginalLine(msg.startLine);
+    jumpToRawSection(sess.sid, msg.startLine, msg.endLine);
   });
 
   copySipBtn.addEventListener('click', async () => {
@@ -896,6 +904,16 @@ Content-Length: 0`;
   setupVerticalSplitter($('splitterMain'), $('flowSection'), 340, 0.85);
   setupVerticalSplitter($('splitterFlowCol'), $('sessionPane'), 180, 0.55);
   setupHorizontalSplitter($('splitterLadderRow'), $('ladderPane'), 140, 0.8);
+
+  let lastCompact = window.innerWidth <= 768;
+  window.addEventListener('resize', () => {
+    rawViewer.renderNow();
+    const nowCompact = window.innerWidth <= 768;
+    if (nowCompact !== lastCompact) {
+      lastCompact = nowCompact;
+      renderLadderAndDetail();
+    }
+  });
 
   // Auto-load local sample log if present via HTTP (omitted on GitHub Pages)
   if (location.protocol.startsWith('http')) {

@@ -234,7 +234,8 @@
       })
       .join('');
 
-    const minWidth = 116 + colCount * 165;
+    const isCompact = typeof window !== 'undefined' && window.innerWidth <= 768;
+    const minWidth = (isCompact ? 84 : 116) + colCount * (isCompact ? 120 : 165);
     container.innerHTML = `
       <div class="seq-wrapper" style="width:100%; min-width:${minWidth}px;">
         <div class="seq-header">

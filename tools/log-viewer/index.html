@@ -2,7 +2,7 @@
 <html lang="zh-Hant" data-lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>TOOL-01 // Log File Reader — Simon Li</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -290,8 +290,36 @@
     }
 
     @media (max-width: 720px) {
+      .topbar {
+        height: auto;
+        min-height: 54px;
+        padding: 8px 12px;
+        gap: 8px;
+      }
+      .topbar-left {
+        min-width: 0;
+        flex: 1;
+        gap: 8px;
+      }
+      .back-link {
+        white-space: nowrap;
+        flex-shrink: 0;
+        padding: 5px 8px;
+      }
+      .tool-title {
+        font-size: 0.86rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .topbar-right { flex-shrink: 0; }
+      .btn-sm { white-space: nowrap; }
       .workspace { padding: 14px; }
-      .log-row { grid-template-columns: 44px 1fr; font-size: 0.74rem; }
+      .dropzone { padding: 18px 14px; }
+      .search-group { min-width: 0; width: 100%; }
+      .search-input { min-width: 0; width: 100%; }
+      .log-terminal { min-height: 300px; max-height: 60vh; }
+      .log-row { grid-template-columns: 44px 1fr; font-size: 0.74rem; padding: 3px 8px; }
     }
   </style>
 </head>

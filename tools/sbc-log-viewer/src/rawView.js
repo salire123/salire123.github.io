@@ -30,10 +30,15 @@
       this.searchQuery = '';
       this.matchDisplayPositions = [];
       this.activeMatchIdx = -1;
+      this.maxLayerWidth = 0;
 
       this._rafPending = false;
       this.viewport.addEventListener('scroll', () => this._scheduleRender());
-      window.addEventListener('resize', () => this._scheduleRender());
+      window.addEventListener('resize', () => {
+        this.maxLayerWidth = 0;
+        this.spacer.style.minWidth = '100%';
+        this._scheduleRender();
+      });
 
       this.layer.addEventListener('click', (e) => {
         const sidEl = e.target.closest('.raw-sid-link');
@@ -84,6 +89,8 @@
         }
       }
       this.spacer.style.height = `${this.displayIndices.length * ROW_HEIGHT}px`;
+      this.maxLayerWidth = 0;
+      this.spacer.style.minWidth = '100%';
       this.renderNow();
     }
 
@@ -222,6 +229,12 @@
 
       this.layer.style.transform = `translateY(${startPos * ROW_HEIGHT}px)`;
       this.layer.innerHTML = fragments.join('');
+
+      const w = this.layer.scrollWidth;
+      if (w > this.viewport.clientWidth && w > this.maxLayerWidth) {
+        this.maxLayerWidth = w;
+        this.spacer.style.minWidth = `${w}px`;
+      }
     }
   }
 

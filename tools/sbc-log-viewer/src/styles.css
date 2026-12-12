@@ -1681,6 +1681,7 @@ html[data-theme="ba-style"] input[type="checkbox"] {
 
 .raw-spacer {
   position: relative;
+  width: 100%;
   min-width: 100%;
 }
 
@@ -1688,7 +1689,8 @@ html[data-theme="ba-style"] input[type="checkbox"] {
   position: absolute;
   top: 0;
   left: 0;
-  right: 0;
+  min-width: 100%;
+  width: max-content;
 }
 
 .raw-line {
@@ -1696,6 +1698,7 @@ html[data-theme="ba-style"] input[type="checkbox"] {
   line-height: 20px;
   display: flex;
   align-items: center;
+  min-width: 100%;
   white-space: pre;
   padding-right: 16px;
   border-left: 3px solid transparent;

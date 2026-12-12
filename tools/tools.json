@@ -30,8 +30,23 @@
     }
   },
   {
-    "id": "custom-webapp-slot",
+    "id": "kmb-eta",
     "code": "TOOL-03",
+    "status": "ready",
+    "url": "/tools/kmb-eta/",
+    "tags": ["KMB / LWB", "Open Data API", "Leaflet Map", "Live ETA"],
+    "title": {
+      "zh-Hant": "九巴 / 龍運實時到站查詢 (KMB ETA)",
+      "en": "KMB & LWB Live Bus ETA Viewer"
+    },
+    "desc": {
+      "zh-Hant": "直連香港政府開放數據 KMB/LWB RESTful API 的純前端即時到站查詢工具，支援 Leaflet 互動路線地圖（Esri / OSM 圖磚）、路線與車站搜尋、GPS 附近車站定位、30 秒自動更新與即時 JSON 檢視。",
+      "en": "Browser-native live bus ETA viewer calling Hong Kong's KMB/LWB Open Data API directly with an interactive Leaflet route map (Esri / OSM tiles), route/stop search, nearby stop geolocation, 30s auto-refresh, and JSON inspection."
+    }
+  },
+  {
+    "id": "custom-webapp-slot",
+    "code": "TOOL-04",
     "status": "slot",
     "url": "",
     "tags": ["Extensible", "./tools/{name}/"],

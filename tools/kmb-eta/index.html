@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="endfield-dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>九巴 / 龍運實時到站查詢 (KMB &amp; LWB ETA)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23141414'/%3E%3Cpolygon points='12,12 52,12 52,24 24,24 24,40 52,40 52,52 12,52' fill='%23fffa00'/%3E%3Crect x='36' y='28' width='16' height='8' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="src/styles.css?v=20261212" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- 頂部導覽列 -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <a href="/tools/" class="btn btn-secondary back-tools-btn" data-i18n="backTools" data-i18n-title="backToolsTitle" title="返回實用網頁工具箱">← 工具箱</a>
+        <div class="brand">
+          <span class="brand-badge">KMB</span>
+          <div class="brand-text">
+            <div class="brand-title-row">
+              <span class="brand-title" data-i18n="brandTitle">九巴 / 龍運實時到站</span>
+              <span id="apiStatusBadge" class="vendor-badge vendor-idle" data-i18n="statusConnecting">連線中…</span>
+            </div>
+            <span id="syncMeta" class="brand-subtitle" data-i18n="syncMetaInit">正在載入路線與站點資料…</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="refreshEtaBtn" class="btn btn-primary" data-i18n="refreshEta" data-i18n-title="refreshEtaTitle" title="立即向 API 刷新目前路線與站點 ETA">↻ 刷新</button>
+        <button id="autoRefreshBtn" class="btn btn-secondary active-toggle" data-i18n="autoRefreshOn" data-i18n-title="autoRefreshTitle" title="切換每 30 秒自動刷新 ETA">⏱ 30s</button>
+        <button id="nearbyBtn" class="btn btn-secondary" data-i18n="nearbyBtn" data-i18n-title="nearbyBtnTitle" title="使用瀏覽器定位搜尋附近巴士站">📍 附近</button>
+        <button id="syncDirectoryBtn" class="btn btn-secondary" data-i18n="syncDirBtn" data-i18n-title="syncDirTitle" title="強制重新下載全港路線與巴士站清單">🔄 同步</button>
+
+        <div class="topbar-divider" aria-hidden="true"></div>
+
+        <div class="segmented layout-switch" role="group" data-i18n-aria="layoutAria" aria-label="檢視模式">
+          <button class="seg-btn active" data-layout="split" data-i18n="layoutSplit">雙欄</button>
+          <button class="seg-btn" data-layout="board" data-i18n="layoutBoard">看板</button>
+          <button class="seg-btn" data-layout="map" data-i18n="layoutMap">地圖</button>
+        </div>
+
+        <button id="langToggleBtn" class="btn btn-secondary btn-lang" data-i18n="langSwitch" data-i18n-title="langSwitchTitle" title="Switch to English">EN</button>
+
+        <select id="themeSelect" class="theme-select" data-i18n-title="themeTitle" data-i18n-aria="themeTitle" title="切換介面主題" aria-label="切換介面主題">
+          <option value="endfield-dark" data-i18n="themeEndfieldDark">⚡ 終末地 · 工業暗黑</option>
+          <option value="endfield-light" data-i18n="themeEndfieldLight">🟨 終末地 · 協議純白</option>
+          <option value="ba-style" data-i18n="themeBaStyle">💠 碧藍檔案 · BA Style</option>
+          <option value="dark" data-i18n="themeDark">🌙 深邃夜空</option>
+          <option value="midnight" data-i18n="themeMidnight">💻 極客終端</option>
+          <option value="ocean" data-i18n="themeOcean">🌊 海洋藍調</option>
+          <option value="light" data-i18n="themeLight">☀️ 明亮辦公</option>
+          <option value="warm" data-i18n="themeWarm">📜 護眼暖紙</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- 三欄主體：左(路線/車站目錄) + 中(即時到站看板) + 右(互動地圖 / API JSON) -->
+    <main id="workspace" class="workspace layout-split">
+      <section id="boardSection" class="board-section">
+        <!-- 左欄：搜尋與路線目錄 -->
+        <aside id="directoryPane" class="directory-pane">
+          <div class="dir-search-area">
+            <div class="search-box">
+              <span class="search-icon">🔍</span>
+              <input id="mainSearch" type="text" data-i18n-placeholder="searchPlaceholder" placeholder="路線號 (1A, 968)、終點或站名..." />
+              <button id="clearMainSearch" class="clear-btn hidden" data-i18n-title="clearSearchTitle" title="清除搜尋">✕</button>
+            </div>
+            <div class="filter-pills">
+              <button class="pill active" data-filter="all"><span data-i18n="filterAll">全部</span> <span id="countAll" class="pill-count">0</span></button>
+              <button class="pill" data-filter="fav"><span data-i18n="filterFav">★ 收藏</span> <span id="countFav" class="pill-count">0</span></button>
+              <button class="pill" data-filter="stops"><span data-i18n="filterStops">巴士站</span> <span id="countStops" class="pill-count">0</span></button>
+              <button class="pill" data-filter="overnight"><span data-i18n="filterOvernight">通宵 N</span> <span id="countOvernight" class="pill-count">0</span></button>
+              <button class="pill" data-filter="airport"><span data-i18n="filterAirport">機場</span> <span id="countAirport" class="pill-count">0</span></button>
+              <button class="pill" data-filter="cross"><span data-i18n="filterCross">過海</span> <span id="countCross" class="pill-count">0</span></button>
+              <button class="pill" data-filter="nearby"><span data-i18n="filterNearby">📍 附近</span> <span id="countNearby" class="pill-count">0</span></button>
+            </div>
+          </div>
+
+          <div class="pane-subheader">
+            <span id="listPaneTitle" data-i18n="listTitleRoutes">路線列表</span>
+            <span id="visibleListCount" class="muted-text">0</span>
+          </div>
+
+          <div id="itemList" class="directory-list">
+            <div class="empty-state">
+              <div class="empty-icon">🚌</div>
+              <p data-i18n="loadingDirectory">正在下載九巴/龍運路線與站點目錄…</p>
+              <p class="muted-text" data-i18n="loadingSub">首次載入約 1.4 MB，之後會快取於本地瀏覽器</p>
+            </div>
+          </div>
+        </aside>
+
+        <div id="splitterDir" class="splitter splitter-v" data-i18n-title="splitterListTitle" title="拖曳調整目錄寬度"></div>
+
+        <!-- 中欄：路線站序 & 到站看板 -->
+        <section id="transitPane" class="transit-pane">
+          <!-- 路線頂部摘要卡 -->
+          <div class="route-hero">
+            <div class="route-hero-top">
+              <div class="route-hero-id">
+                <span id="heroRouteBadge" class="hero-route-badge">--</span>
+                <div class="route-hero-titles">
+                  <div id="routeHeaderTitle" class="route-hero-name" data-i18n="stopsTitle">沿線站序 &amp; 即時 ETA</div>
+                  <div id="routeHeaderSub" class="route-hero-sub" data-i18n="stopsSubtitleEmpty">請於左側選擇路線或巴士站</div>
+                </div>
+              </div>
+              <div class="route-hero-actions">
+                <button id="flipBoundBtn" class="btn btn-xs btn-secondary hidden" data-i18n="flipBound" data-i18n-title="flipBoundTitle" title="切換對向車程 (往/返)">⇄ 換向</button>
+                <button id="favRouteBtn" class="btn btn-xs btn-secondary hidden" data-i18n-title="favToggleTitle" title="加入或移除收藏">☆</button>
+              </div>
+            </div>
+
+            <!-- 看板分頁切換 -->
+            <div class="transit-tabs-row">
+              <div class="transit-tabs">
+                <button class="tab-btn active" data-tab="sequence" data-i18n="tabSequence">沿線站序</button>
+                <button class="tab-btn" data-tab="stop-eta"><span data-i18n="tabStopEta">同站所有路線</span> <span id="stopEtaBadge" class="badge-mini">0</span></button>
+                <button class="tab-btn" data-tab="schema" data-i18n="tabSchema">API 參考</button>
+              </div>
+              <label class="checkbox-toggle small">
+                <input id="showStopIdsChk" type="checkbox" />
+                <span data-i18n="showStopIds">ID</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 選中站點即時 ETA 置頂面板（固定清晰顯示未來 3 班車） -->
+          <div id="selectedStopDock" class="selected-stop-dock hidden"></div>
+
+          <!-- 看板主要捲動內容（站序時間軸 / 同站路線 / API Schema） -->
+          <div id="transitContent" class="transit-content">
+            <div class="empty-state">
+              <p class="muted-text" data-i18n="stopsEmpty">選擇左側路線後，將在此顯示沿途所有車站及下一班車倒數時間</p>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <div id="splitterMain" class="splitter splitter-v" data-i18n-title="splitterMainTitle" title="拖曳調整看板與地圖寬度"></div>
+
+      <!-- 右側全高地圖 / JSON 畫布 -->
+      <section id="canvasSection" class="canvas-section">
+        <div class="canvas-toolbar">
+          <div class="canvas-toolbar-left">
+            <div class="segmented side-mode-switch" role="group" aria-label="Right Panel Mode">
+              <button class="seg-btn active" data-side-mode="map" data-i18n="sideModeMap">🗺 地圖</button>
+              <button class="seg-btn" data-side-mode="json" data-i18n="sideModeJson">{ } JSON</button>
+            </div>
+            <span id="sidePanelMeta" class="muted-text">0</span>
+          </div>
+
+          <div id="mapControls" class="canvas-controls">
+            <select id="mapTileSelect" class="theme-select compact-select" data-i18n-title="mapTileTitle" title="選擇地圖圖磚來源">
+              <option value="auto" data-i18n="tileAuto">🎨 自動主題 (Esri)</option>
+              <option value="esri-dark" data-i18n="tileEsriDark">🌑 Esri 暗黑</option>
+              <option value="esri-street" data-i18n="tileEsriStreet">🏙 Esri 街道</option>
+              <option value="esri-light" data-i18n="tileEsriLight">☀️ Esri 淺色</option>
+              <option value="osm" data-i18n="tileOsm">🗺 OSM 標準</option>
+            </select>
+            <button id="fitRouteMapBtn" class="btn btn-xs btn-secondary" data-i18n="fitRouteMap" data-i18n-title="fitRouteMapTitle" title="縮放地圖以顯示全線車站">⌖ 全線</button>
+            <a id="openGoogleMapBtn" class="btn btn-xs btn-secondary hidden" href="#" target="_blank" rel="noopener noreferrer" data-i18n="openGmapBtn" data-i18n-title="openGmapTitle" title="在 Google 地圖開啟目前車站">Google 地圖 ↗</a>
+          </div>
+
+          <div id="jsonControls" class="canvas-controls hidden">
+            <select id="jsonSourceSelect" class="theme-select compact-select" data-i18n-title="jsonSourceTitle" title="選擇要檢視的 API 回應">
+              <option value="routeEta" data-i18n="srcRouteEta">Route ETA</option>
+              <option value="routeStop" data-i18n="srcRouteStop">Route-Stop</option>
+              <option value="stopEta" data-i18n="srcStopEta">Stop ETA</option>
+              <option value="stopInfo" data-i18n="srcStopInfo">Stop Info</option>
+              <option value="routeInfo" data-i18n="srcRouteInfo">Route Info</option>
+            </select>
+            <div class="raw-search-box">
+              <input id="rawSearch" type="text" data-i18n-placeholder="rawSearchPlaceholder" placeholder="搜尋 JSON..." />
+              <span id="rawMatchInfo" class="match-info"></span>
+              <button id="rawPrevMatch" class="btn btn-xs btn-icon" data-i18n-title="rawPrevTitle" title="上一個匹配">▲</button>
+              <button id="rawNextMatch" class="btn btn-xs btn-icon" data-i18n-title="rawNextTitle" title="下一個匹配">▼</button>
+            </div>
+            <button id="copyJsonBtn" class="btn btn-xs btn-secondary" data-i18n="copyJson" data-i18n-title="copyJsonTitle" title="複製目前 JSON">複製</button>
+          </div>
+        </div>
+
+        <div id="mapPanelBody" class="map-panel-body">
+          <div id="leafletMap" class="leaflet-map-canvas"></div>
+        </div>
+
+        <div id="jsonPanelBody" class="json-panel-body hidden">
+          <div id="jsonEndpointBar" class="json-endpoint-bar">
+            <span class="endpoint-method">GET</span>
+            <span id="jsonEndpointUrl" class="endpoint-url">https://data.etabus.gov.hk/v1/transport/kmb/</span>
+            <button id="copyEndpointBtn" class="btn btn-xs btn-secondary hidden" data-i18n="copyUrl" data-i18n-title="copyUrlTitle" title="複製目前呼叫的 API URL">複製 URL</button>
+          </div>
+          <div id="rawViewport" class="raw-viewport" tabindex="0">
+            <div id="rawSpacer" class="raw-spacer">
+              <div id="rawLinesLayer" class="raw-lines-layer"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="src/i18n.js?v=20261212"></script>
+  <script src="src/api.js?v=20261212"></script>
+  <script src="src/mapView.js?v=20261212"></script>
+  <script src="src/jsonView.js?v=20261212"></script>
+  <script src="src/app.js?v=20261212"></script>
+</body>
+</html>

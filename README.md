@@ -11,6 +11,7 @@
 - **實用網頁工具箱（`/tools/`）**：由 `/tools/tools.json` 驅動的純瀏覽器端工具清單，所有資料處理皆於本地瀏覽器執行，不會上傳檔案至伺服器：
   - **TOOL-01 — Log 檔案檢視與篩選工具（`/tools/log-viewer/`）**：支援拖曳載入 `.log` / `.txt`、依 `ERROR` / `WARN` / `INFO` 篩選、關鍵字與 Regex 搜尋及篩選結果匯出。
   - **TOOL-02 — SBC 日誌分析器（`/tools/sbc-log-viewer/`）**：支援 AudioCodes 與 Ribbon SBC Syslog 自動辨識、互動式 SIP 梯形時序圖（Ladder Diagram）、`FLOW + RAW` 分割檢視、SIP / CDR / Events 詳情檢視、多主題切換與繁英雙語介面。
+  - **TOOL-03 — 九巴 / 龍運實時到站查詢（`/tools/kmb-eta/`）**：直連香港開放數據 KMB / LWB RESTful API，支援路線與站點搜尋、沿線站序即時倒數、同站多線轉乘 ETA、GPS 附近車站定位、Leaflet 互動路線地圖（Esri 暗黑/街道/淺色與 OpenStreetMap 圖磚）、多主題切換與即時 API JSON 原文檢視。
 
 ## 目錄結構
 
@@ -34,14 +35,23 @@
     ├── tools.json                      # WebApp 工具箱清單
     ├── log-viewer/                     # TOOL-01：純本地 Log 檔案檢視與篩選器
     │   └── index.html
-    └── sbc-log-viewer/                 # TOOL-02：AudioCodes / Ribbon SBC 日誌分析器
+    ├── sbc-log-viewer/                 # TOOL-02：AudioCodes / Ribbon SBC 日誌分析器
+    │   ├── index.html
+    │   └── src/
+    │       ├── app.js
+    │       ├── flowView.js
+    │       ├── i18n.js
+    │       ├── parser.js
+    │       ├── rawView.js
+    │       └── styles.css
+    └── kmb-eta/                        # TOOL-03：九巴 / 龍運實時到站查詢 (KMB & LWB ETA)
         ├── index.html
         └── src/
+            ├── api.js
             ├── app.js
-            ├── flowView.js
             ├── i18n.js
-            ├── parser.js
-            ├── rawView.js
+            ├── jsonView.js
+            ├── mapView.js
             └── styles.css
 ```
 

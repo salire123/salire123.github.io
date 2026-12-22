@@ -475,7 +475,7 @@
       state.blogPosts = FALLBACK_BLOG_POSTS;
     }
     renderBlogSection(getDict());
-    checkBlogRoute();
+    checkBlogRoute(true);
   }
 
   function renderBlogSection(dict) {
@@ -570,6 +570,44 @@
     });
   }
 
+  const VIEW_EXIT_MS = 170;
+  let blogViewToken = 0;
+
+  function swapBlogViews(hideEl, showEl, options) {
+    const token = ++blogViewToken;
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const instant = !!(options && options.instant) || reduced;
+
+    hideEl.classList.remove("blog-view-enter", "blog-view-exit");
+    showEl.classList.remove("blog-view-enter", "blog-view-exit");
+
+    if (instant || hideEl.classList.contains("is-hidden")) {
+      hideEl.classList.add("is-hidden");
+      if (showEl.classList.contains("is-hidden")) {
+        showEl.classList.remove("is-hidden");
+        if (!reduced && !instant) {
+          void showEl.offsetWidth;
+          showEl.classList.add("blog-view-enter");
+          showEl.addEventListener("animationend", () => showEl.classList.remove("blog-view-enter"), { once: true });
+        }
+      }
+      if (options && options.onSwapped) options.onSwapped();
+      return;
+    }
+
+    hideEl.classList.add("blog-view-exit");
+    window.setTimeout(() => {
+      if (token !== blogViewToken) return;
+      hideEl.classList.remove("blog-view-exit");
+      hideEl.classList.add("is-hidden");
+      showEl.classList.remove("is-hidden");
+      void showEl.offsetWidth;
+      showEl.classList.add("blog-view-enter");
+      showEl.addEventListener("animationend", () => showEl.classList.remove("blog-view-enter"), { once: true });
+      if (options && options.onSwapped) options.onSwapped();
+    }, VIEW_EXIT_MS);
+  }
+
   async function openBlogPost(slug, opts) {
     const listView = document.getElementById("blog-list-view");
     const readerView = document.getElementById("blog-reader-view");
@@ -584,6 +622,7 @@
     if (!post) return;
 
     const dict = getDict();
+    const isSameOpenPost = state.activeBlogSlug === slug && !readerView.classList.contains("is-hidden");
     state.activeBlogSlug = slug;
 
     const mdFile = (post.files && post.files[state.lang]) || (state.lang === "en" ? "en.md" : "zh.md");
@@ -596,15 +635,18 @@
     if (dateEl) dateEl.textContent = post.date || "";
     if (fileEl) fileEl.textContent = `.${basePath}${mdFile}`;
 
-    contentEl.innerHTML = `<p class="mono-tag">${escapeHtml(dict.blog.loading)}</p>`;
-    listView.classList.add("is-hidden");
-    readerView.classList.remove("is-hidden");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-
     if (opts && opts.updateUrl) {
       const url = new URL(window.location.href);
       url.searchParams.set("post", slug);
       window.history.pushState({ slug }, "", url.toString());
+    }
+
+    if (!isSameOpenPost) {
+      contentEl.innerHTML = `<p class="mono-tag">${escapeHtml(dict.blog.loading)}</p>`;
+      swapBlogViews(listView, readerView, {
+        instant: opts && opts.instant,
+        onSwapped: () => window.scrollTo({ top: 0, behavior: "smooth" })
+      });
     }
 
     try {
@@ -615,24 +657,24 @@
       }
       if (!res.ok) throw new Error("Markdown not found");
       const mdText = await res.text();
+      if (state.activeBlogSlug !== slug) return;
       if (window.MarkdownRenderer) {
         contentEl.innerHTML = window.MarkdownRenderer.render(mdText, basePath);
       } else {
         contentEl.textContent = mdText;
       }
     } catch (_) {
+      if (state.activeBlogSlug !== slug) return;
       contentEl.innerHTML = `<blockquote>${escapeHtml(dict.blog.loadError)}</blockquote>`;
     }
   }
 
-  function closeBlogReader(updateUrl) {
+  function closeBlogReader(updateUrl, opts) {
     const listView = document.getElementById("blog-list-view");
     const readerView = document.getElementById("blog-reader-view");
     if (!listView || !readerView) return;
 
     state.activeBlogSlug = null;
-    readerView.classList.add("is-hidden");
-    listView.classList.remove("is-hidden");
     document.title = getDict().meta.blogTitle || getDict().meta.title;
 
     if (updateUrl) {
@@ -640,21 +682,34 @@
       url.searchParams.delete("post");
       window.history.pushState({}, "", url.pathname + (url.search ? url.search : ""));
     }
+
+    if (!readerView.classList.contains("is-hidden")) {
+      swapBlogViews(readerView, listView, {
+        instant: opts && opts.instant,
+        onSwapped: () => {
+          if (window.scrollY > 240) {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        }
+      });
+    } else {
+      listView.classList.remove("is-hidden");
+    }
   }
 
-  function checkBlogRoute() {
+  function checkBlogRoute(isInitial) {
     const params = new URLSearchParams(window.location.search);
     const postParam = params.get("post");
     if (postParam) {
-      openBlogPost(postParam, { updateUrl: false });
+      openBlogPost(postParam, { updateUrl: false, instant: !!isInitial });
       return;
     }
     const hash = window.location.hash || "";
     if (hash.startsWith("#post/")) {
-      openBlogPost(decodeURIComponent(hash.slice("#post/".length)), { updateUrl: false });
+      openBlogPost(decodeURIComponent(hash.slice("#post/".length)), { updateUrl: false, instant: !!isInitial });
       return;
     }
-    closeBlogReader(false);
+    closeBlogReader(false, { instant: !!isInitial });
   }
 
   function initBlogControls() {
@@ -671,7 +726,7 @@
       backBtn.addEventListener("click", () => closeBlogReader(true));
     }
 
-    window.addEventListener("popstate", checkBlogRoute);
+    window.addEventListener("popstate", () => checkBlogRoute(false));
   }
 
   /* --------------------------------------------------------------------------
@@ -793,7 +848,7 @@
     if (!overlay || !bar || !pct) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reducedMotion) {
+    if (reducedMotion || window.__EF_TX_HANDOFF__) {
       overlay.classList.add("is-done");
       return;
     }

@@ -1,0 +1,295 @@
+/* ==========================================================================
+   ENDFIELD-INSPIRED TACTICAL PAGE TRANSITION
+   Shared across /, /blog/, /tools/, and standalone /tools/* apps
+   ========================================================================== */
+
+:root {
+  --ef-tx-yellow: #fffa00;
+  --ef-tx-obsidian: #0d0d0f;
+  --ef-tx-surface: #16161a;
+  --ef-tx-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ef-tx-ease-in: cubic-bezier(0.64, 0, 0.78, 0);
+}
+
+/* Pre-paint backdrop prevents white flash while destination page initializes */
+html.ef-tx-entering::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background-color: var(--ef-tx-obsidian);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 56px 56px;
+  pointer-events: none;
+}
+
+/* Root overlay container */
+.ef-page-tx {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  pointer-events: none;
+  visibility: hidden;
+  overflow: hidden;
+}
+
+.ef-page-tx.is-active {
+  visibility: visible;
+  pointer-events: all;
+}
+
+/* Full-screen sliding obsidian shutter */
+.ef-tx-panel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--ef-tx-obsidian);
+  background-image:
+    radial-gradient(circle at 50% 48%, rgba(255, 250, 0, 0.06), transparent 52%),
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: auto, 56px 56px, 56px 56px;
+  will-change: transform;
+  transform: translateX(calc(100% + 40px));
+}
+
+.ef-page-tx[data-dir="backward"] .ef-tx-panel {
+  transform: translateX(calc(-100% - 40px));
+}
+
+/* Diagonal hazard + yellow accent rails along both vertical edges */
+.ef-tx-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 18px;
+  pointer-events: none;
+  display: flex;
+}
+
+.ef-tx-edge-left {
+  left: -18px;
+  flex-direction: row;
+}
+
+.ef-tx-edge-right {
+  right: -18px;
+  flex-direction: row-reverse;
+}
+
+.ef-tx-edge-hazard {
+  width: 14px;
+  height: 100%;
+  background: repeating-linear-gradient(
+    -55deg,
+    var(--ef-tx-yellow),
+    var(--ef-tx-yellow) 10px,
+    #141414 10px,
+    #141414 20px
+  );
+}
+
+.ef-tx-edge-line {
+  width: 4px;
+  height: 100%;
+  background: var(--ef-tx-yellow);
+  box-shadow: 0 0 18px rgba(255, 250, 0, 0.55);
+}
+
+/* Animation states */
+.ef-page-tx.is-covering .ef-tx-panel {
+  transition: transform 0.28s var(--ef-tx-ease);
+  transform: translateX(0);
+}
+
+.ef-page-tx.is-covered .ef-tx-panel {
+  transition: none;
+  transform: translateX(0);
+}
+
+.ef-page-tx.is-revealing .ef-tx-panel {
+  transition: transform 0.38s var(--ef-tx-ease);
+  transform: translateX(calc(-100% - 40px));
+}
+
+.ef-page-tx[data-dir="backward"].is-revealing .ef-tx-panel {
+  transform: translateX(calc(100% + 40px));
+}
+
+/* Centered Telemetry Readout */
+.ef-tx-hud {
+  position: relative;
+  width: min(380px, 84vw);
+  padding: 24px 28px;
+  background: rgba(22, 22, 26, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f5f5f5;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.2s var(--ef-tx-ease), transform 0.24s var(--ef-tx-ease);
+}
+
+.ef-page-tx.is-covering .ef-tx-hud,
+.ef-page-tx.is-covered .ef-tx-hud {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.05s;
+}
+
+.ef-page-tx.is-covered .ef-tx-hud {
+  transition: none;
+}
+
+.ef-page-tx.is-revealing .ef-tx-hud {
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.14s ease, transform 0.18s ease;
+  transition-delay: 0s;
+}
+
+/* Corner reticles */
+.ef-tx-reticle {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border: 0 solid var(--ef-tx-yellow);
+  pointer-events: none;
+}
+.ef-tx-reticle.tl { top: -1px; left: -1px; border-top-width: 2px; border-left-width: 2px; }
+.ef-tx-reticle.tr { top: -1px; right: -1px; border-top-width: 2px; border-right-width: 2px; }
+.ef-tx-reticle.bl { bottom: -1px; left: -1px; border-bottom-width: 2px; border-left-width: 2px; }
+.ef-tx-reticle.br { bottom: -1px; right: -1px; border-bottom-width: 2px; border-right-width: 2px; }
+
+.ef-tx-eyebrow {
+  font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.5);
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+
+.ef-tx-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.ef-tx-tri {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  background: var(--ef-tx-yellow);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.ef-tx-code {
+  font-family: "Chakra Petch", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 1.28rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #ffffff;
+  text-transform: uppercase;
+  line-height: 1.15;
+}
+
+.ef-tx-label {
+  font-family: "JetBrains Mono", "Noto Sans TC", Consolas, monospace;
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  color: var(--ef-tx-yellow);
+  margin: 0 0 16px 25px;
+  text-transform: uppercase;
+}
+
+.ef-tx-track {
+  width: 100%;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.ef-tx-bar {
+  height: 100%;
+  width: 0%;
+  background: var(--ef-tx-yellow);
+  box-shadow: 0 0 10px rgba(255, 250, 0, 0.45);
+  transition: width 0.24s var(--ef-tx-ease);
+}
+
+.ef-page-tx.is-covering .ef-tx-bar {
+  width: 72%;
+}
+
+.ef-page-tx.is-covered .ef-tx-bar {
+  width: 76%;
+  transition: none;
+}
+
+.ef-page-tx.is-filling .ef-tx-bar,
+.ef-page-tx.is-revealing .ef-tx-bar {
+  width: 100%;
+  transition: width 0.12s linear;
+}
+
+/* Subtle content glide-in after shutter reveals (removed on animationend) */
+.ef-content-enter-forward {
+  animation: efContentEnterForward 0.44s var(--ef-tx-ease) both;
+}
+
+.ef-content-enter-backward {
+  animation: efContentEnterBackward 0.44s var(--ef-tx-ease) both;
+}
+
+.ef-content-fade {
+  animation: efContentFade 0.34s var(--ef-tx-ease) both;
+}
+
+@keyframes efContentEnterForward {
+  from {
+    opacity: 0.35;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes efContentEnterBackward {
+  from {
+    opacity: 0.35;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes efContentFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  html.ef-tx-entering::before,
+  .ef-page-tx {
+    display: none !important;
+  }
+  .ef-content-enter-forward,
+  .ef-content-enter-backward,
+  .ef-content-fade {
+    animation: none !important;
+  }
+}

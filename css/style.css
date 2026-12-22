@@ -1875,6 +1875,38 @@ img {
   display: none !important;
 }
 
+/* Smooth in-page view switching (blog list <-> article reader) */
+.blog-view-enter {
+  animation: efBlogViewEnter 0.34s var(--ease-tactical) both;
+}
+
+.blog-view-exit {
+  animation: efBlogViewExit 0.17s ease-in both;
+  pointer-events: none;
+}
+
+@keyframes efBlogViewEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes efBlogViewExit {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
 /* ==========================================================================
    SECTION 06: FIELD BLOG / MARKDOWN POSTS
    ========================================================================== */
@@ -2659,6 +2691,10 @@ img {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+  .blog-view-enter,
+  .blog-view-exit {
+    animation: none;
   }
   .avatar-scanline,
   .pulse-dot {

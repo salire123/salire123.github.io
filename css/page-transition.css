@@ -1,14 +1,15 @@
 /* ==========================================================================
-   ENDFIELD-INSPIRED TACTICAL PAGE TRANSITION
-   Shared across /, /blog/, /tools/, and standalone /tools/* apps
+   ENDFIELD-INSPIRED TACTICAL PAGE & LANGUAGE TRANSITIONS
+   Compositor-only (translate3d / scaleX / opacity) for 60/120fps smoothness.
+   Shared across /, /blog/, /tools/, and standalone /tools/* apps.
    ========================================================================== */
 
 :root {
   --ef-tx-yellow: #fffa00;
   --ef-tx-obsidian: #0d0d0f;
-  --ef-tx-surface: #16161a;
+  --ef-tx-surface: #151519;
   --ef-tx-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --ef-tx-ease-in: cubic-bezier(0.64, 0, 0.78, 0);
+  --ef-tx-ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Pre-paint backdrop prevents white flash while destination page initializes */
@@ -21,18 +22,18 @@ html.ef-tx-entering::before {
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 56px 56px;
+  background-size: 64px 64px;
   pointer-events: none;
 }
 
-/* Root overlay container */
+/* Root overlay container — strict containment isolates layout/paint */
 .ef-page-tx {
   position: fixed;
   inset: 0;
   z-index: 10000;
   pointer-events: none;
   visibility: hidden;
-  overflow: hidden;
+  contain: strict;
 }
 
 .ef-page-tx.is-active {
@@ -40,7 +41,7 @@ html.ef-tx-entering::before {
   pointer-events: all;
 }
 
-/* Full-screen sliding obsidian shutter */
+/* Full-screen sliding obsidian shutter (single cached GPU texture) */
 .ef-tx-panel {
   position: absolute;
   inset: 0;
@@ -49,40 +50,41 @@ html.ef-tx-entering::before {
   justify-content: center;
   background-color: var(--ef-tx-obsidian);
   background-image:
-    radial-gradient(circle at 50% 48%, rgba(255, 250, 0, 0.06), transparent 52%),
     linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: auto, 56px 56px, 56px 56px;
+  background-size: 64px 64px;
+  contain: layout paint style;
   will-change: transform;
-  transform: translateX(calc(100% + 40px));
+  backface-visibility: hidden;
+  transform: translate3d(100%, 0, 0);
 }
 
 .ef-page-tx[data-dir="backward"] .ef-tx-panel {
-  transform: translateX(calc(-100% - 40px));
+  transform: translate3d(-100%, 0, 0);
 }
 
-/* Diagonal hazard + yellow accent rails along both vertical edges */
+/* Flush interior hazard + yellow accent rails (no negative overhangs or blur shaders) */
 .ef-tx-edge {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 18px;
+  width: 22px;
   pointer-events: none;
   display: flex;
 }
 
 .ef-tx-edge-left {
-  left: -18px;
+  left: 0;
   flex-direction: row;
 }
 
 .ef-tx-edge-right {
-  right: -18px;
+  right: 0;
   flex-direction: row-reverse;
 }
 
 .ef-tx-edge-hazard {
-  width: 14px;
+  width: 12px;
   height: 100%;
   background: repeating-linear-gradient(
     -55deg,
@@ -94,30 +96,36 @@ html.ef-tx-entering::before {
 }
 
 .ef-tx-edge-line {
-  width: 4px;
+  width: 3px;
   height: 100%;
   background: var(--ef-tx-yellow);
-  box-shadow: 0 0 18px rgba(255, 250, 0, 0.55);
 }
 
-/* Animation states */
+/* Zero-cost soft halo strip next to the yellow rail (replaces GPU box-shadow blur) */
+.ef-tx-edge-glow {
+  width: 7px;
+  height: 100%;
+  background: rgba(255, 250, 0, 0.16);
+}
+
+/* Shutter transform states (GPU compositor only) */
 .ef-page-tx.is-covering .ef-tx-panel {
-  transition: transform 0.28s var(--ef-tx-ease);
-  transform: translateX(0);
+  transition: transform 0.24s var(--ef-tx-ease-snap);
+  transform: translate3d(0, 0, 0);
 }
 
 .ef-page-tx.is-covered .ef-tx-panel {
   transition: none;
-  transform: translateX(0);
+  transform: translate3d(0, 0, 0);
 }
 
 .ef-page-tx.is-revealing .ef-tx-panel {
-  transition: transform 0.38s var(--ef-tx-ease);
-  transform: translateX(calc(-100% - 40px));
+  transition: transform 0.30s var(--ef-tx-ease);
+  transform: translate3d(-100%, 0, 0);
 }
 
 .ef-page-tx[data-dir="backward"].is-revealing .ef-tx-panel {
-  transform: translateX(calc(100% + 40px));
+  transform: translate3d(100%, 0, 0);
 }
 
 /* Centered Telemetry Readout */
@@ -125,19 +133,20 @@ html.ef-tx-entering::before {
   position: relative;
   width: min(380px, 84vw);
   padding: 24px 28px;
-  background: rgba(22, 22, 26, 0.92);
+  background: var(--ef-tx-surface);
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: #f5f5f5;
   opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 0.2s var(--ef-tx-ease), transform 0.24s var(--ef-tx-ease);
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  transform: translate3d(0, 8px, 0);
+  transition: opacity 0.16s var(--ef-tx-ease), transform 0.2s var(--ef-tx-ease);
 }
 
 .ef-page-tx.is-covering .ef-tx-hud,
 .ef-page-tx.is-covered .ef-tx-hud {
   opacity: 1;
-  transform: translateY(0);
-  transition-delay: 0.05s;
+  transform: translate3d(0, 0, 0);
 }
 
 .ef-page-tx.is-covered .ef-tx-hud {
@@ -146,9 +155,8 @@ html.ef-tx-entering::before {
 
 .ef-page-tx.is-revealing .ef-tx-hud {
   opacity: 0;
-  transform: translateY(-6px);
-  transition: opacity 0.14s ease, transform 0.18s ease;
-  transition-delay: 0s;
+  transform: translate3d(0, -6px, 0);
+  transition: opacity 0.12s linear, transform 0.16s ease;
 }
 
 /* Corner reticles */
@@ -214,82 +222,165 @@ html.ef-tx-entering::before {
   overflow: hidden;
 }
 
+/* Progress bar animated purely via scaleX (GPU compositor — zero layout/paint) */
 .ef-tx-bar {
   height: 100%;
-  width: 0%;
+  width: 100%;
   background: var(--ef-tx-yellow);
-  box-shadow: 0 0 10px rgba(255, 250, 0, 0.45);
-  transition: width 0.24s var(--ef-tx-ease);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+  transition: transform 0.22s var(--ef-tx-ease);
 }
 
 .ef-page-tx.is-covering .ef-tx-bar {
-  width: 72%;
+  transform: scaleX(0.72);
 }
 
 .ef-page-tx.is-covered .ef-tx-bar {
-  width: 76%;
+  transform: scaleX(0.76);
   transition: none;
 }
 
 .ef-page-tx.is-filling .ef-tx-bar,
 .ef-page-tx.is-revealing .ef-tx-bar {
-  width: 100%;
-  transition: width 0.12s linear;
+  transform: scaleX(1);
+  transition: transform 0.09s linear;
 }
 
-/* Subtle content glide-in after shutter reveals (removed on animationend) */
-.ef-content-enter-forward {
-  animation: efContentEnterForward 0.44s var(--ef-tx-ease) both;
+/* Lightweight entrance for direct subpage loads (tiny header only, never giant <main>) */
+.ef-subpage-enter {
+  animation: efSubpageEnter 0.34s var(--ef-tx-ease) both;
 }
 
-.ef-content-enter-backward {
-  animation: efContentEnterBackward 0.44s var(--ef-tx-ease) both;
-}
-
-.ef-content-fade {
-  animation: efContentFade 0.34s var(--ef-tx-ease) both;
-}
-
-@keyframes efContentEnterForward {
-  from {
-    opacity: 0.35;
-    transform: translateX(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes efContentEnterBackward {
-  from {
-    opacity: 0.35;
-    transform: translateX(-20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes efContentFade {
+@keyframes efSubpageEnter {
   from {
     opacity: 0;
+    transform: translate3d(0, 12px, 0);
   }
   to {
     opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
+}
+
+/* ==========================================================================
+   LANGUAGE SWITCH ANIMATION (Top scan beam + HUD pill + crisp opacity swap)
+   ========================================================================== */
+.ef-lang-beam {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 10001;
+  background: var(--ef-tx-yellow);
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.ef-lang-beam.is-running {
+  opacity: 1;
+  transform: scaleX(1);
+  transition: transform 0.24s var(--ef-tx-ease-snap), opacity 0.14s ease 0.22s;
+}
+
+.ef-lang-beam.is-fading {
+  opacity: 0;
+  transform: scaleX(1);
+  transition: opacity 0.16s ease;
+}
+
+.ef-lang-pill {
+  position: fixed;
+  top: 82px;
+  left: 50%;
+  z-index: 10001;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  background: #111114;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-left: 3px solid var(--ef-tx-yellow);
+  color: #f5f5f5;
+  font-family: "JetBrains Mono", "Noto Sans TC", Consolas, monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  transform: translate3d(-50%, -10px, 0);
+  transition: opacity 0.16s ease, transform 0.22s var(--ef-tx-ease), visibility 0s linear 0.18s;
+}
+
+.ef-lang-pill.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(-50%, 0, 0);
+  transition: opacity 0.14s ease, transform 0.22s var(--ef-tx-ease-snap), visibility 0s linear 0s;
+}
+
+.ef-lang-pill-tri {
+  width: 8px;
+  height: 9px;
+  flex-shrink: 0;
+  background: var(--ef-tx-yellow);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.ef-lang-pill-tag {
+  color: rgba(255, 255, 255, 0.52);
+}
+
+.ef-lang-pill-val {
+  color: var(--ef-tx-yellow);
+}
+
+/* Pure opacity dip on content during text swap (zero transform / layout cost) */
+.ef-lang-target-out {
+  opacity: 0.18 !important;
+  transition: opacity 0.1s ease-in !important;
+}
+
+.ef-lang-target-in {
+  opacity: 1 !important;
+  transition: opacity 0.22s var(--ef-tx-ease) !important;
+}
+
+/* Toggle button crisp click pulse */
+.ef-lang-btn-pulse {
+  animation: efLangBtnPulse 0.28s var(--ef-tx-ease-snap);
+}
+
+@keyframes efLangBtnPulse {
+  0% { transform: scale(1); }
+  45% { transform: scale(0.92); }
+  100% { transform: scale(1); }
 }
 
 /* Respect Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   html.ef-tx-entering::before,
-  .ef-page-tx {
+  .ef-page-tx,
+  .ef-lang-beam,
+  .ef-lang-pill {
     display: none !important;
   }
-  .ef-content-enter-forward,
-  .ef-content-enter-backward,
-  .ef-content-fade {
+  .ef-subpage-enter,
+  .ef-lang-btn-pulse {
     animation: none !important;
+  }
+  .ef-lang-target-out,
+  .ef-lang-target-in {
+    opacity: 1 !important;
+    transition: none !important;
   }
 }

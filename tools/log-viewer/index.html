@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23141414'/%3E%3Cpolygon points='12,12 52,12 52,24 24,24 24,40 52,40 52,52 12,52' fill='%23fffa00'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="/css/page-transition.css?v=1" />
-  <script src="/js/page-transition.js?v=1"></script>
+  <link rel="stylesheet" href="/css/page-transition.css?v=2" />
+  <script src="/js/page-transition.js?v=3"></script>
   <style>
     :root {
       --ef-yellow: #fffa00;
@@ -620,10 +620,21 @@
         reader.readAsText(file);
       });
 
+      let pendingLang = null;
       els.langBtn.addEventListener("click", () => {
-        lang = lang === "zh-Hant" ? "en" : "zh-Hant";
-        try { localStorage.setItem("simon_portfolio_lang", lang); } catch (_) {}
-        applyLang();
+        const nextLang = (pendingLang || lang) === "zh-Hant" ? "en" : "zh-Hant";
+        pendingLang = nextLang;
+        const runSwap = () => {
+          pendingLang = null;
+          lang = nextLang;
+          try { localStorage.setItem("simon_portfolio_lang", lang); } catch (_) {}
+          applyLang();
+        };
+        if (window.EFPageTransition && typeof window.EFPageTransition.switchLang === "function") {
+          window.EFPageTransition.switchLang(nextLang, runSwap, els.langBtn);
+        } else {
+          runSwap();
+        }
       });
 
       applyLang();

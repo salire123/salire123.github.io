@@ -1114,10 +1114,20 @@
 
   themeSelect.addEventListener('change', () => applyTheme(themeSelect.value));
 
+  let pendingLang = null;
   langToggleBtn.addEventListener('click', () => {
-    const next = getLang() === 'en' ? 'zh-Hant' : 'en';
-    window.KmbI18n.setLang(next);
-    applyLanguage();
+    const next = (pendingLang || getLang()) === 'en' ? 'zh-Hant' : 'en';
+    pendingLang = next;
+    const runSwap = () => {
+      pendingLang = null;
+      window.KmbI18n.setLang(next);
+      applyLanguage();
+    };
+    if (window.EFPageTransition && typeof window.EFPageTransition.switchLang === 'function') {
+      window.EFPageTransition.switchLang(next, runSwap, langToggleBtn);
+    } else {
+      runSwap();
+    }
   });
 
   // Topbar actions

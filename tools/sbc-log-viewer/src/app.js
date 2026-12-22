@@ -761,10 +761,20 @@ Content-Length: 0`;
   }
 
   if (langToggleBtn && window.SbcI18n) {
+    let pendingLang = null;
     langToggleBtn.addEventListener('click', () => {
-      const next = window.SbcI18n.getLang() === 'en' ? 'zh-Hant' : 'en';
-      window.SbcI18n.setLang(next);
-      applyLanguage();
+      const next = (pendingLang || window.SbcI18n.getLang()) === 'en' ? 'zh-Hant' : 'en';
+      pendingLang = next;
+      const runSwap = () => {
+        pendingLang = null;
+        window.SbcI18n.setLang(next);
+        applyLanguage();
+      };
+      if (window.EFPageTransition && typeof window.EFPageTransition.switchLang === 'function') {
+        window.EFPageTransition.switchLang(next, runSwap, langToggleBtn);
+      } else {
+        runSwap();
+      }
     });
   }
   applyLanguage();

@@ -1,7 +1,7 @@
 /**
- * Endfield-inspired directional page transition controller.
+ * Endfield-inspired high-FPS directional page & language transition controller.
  * Load synchronously in <head> right after /css/page-transition.css so
- * incoming transitions paint an obsidian backdrop before first frame.
+ * incoming transitions paint an obsidian backdrop before frame 0.
  */
 (function () {
   "use strict";
@@ -9,9 +9,12 @@
   const TX_STORAGE_KEY = "ef_page_tx_v1";
   const LANG_STORAGE_KEY = "simon_portfolio_lang";
   const TX_MAX_AGE_MS = 4000;
-  const COVER_MS = 270;
-  const SETTLE_MS = 85;
-  const REVEAL_MS = 390;
+  const COVER_MS = 240;
+  const SETTLE_MS = 45;
+  const REVEAL_MS = 300;
+  const LANG_SWAP_MS = 100;
+  const LANG_IN_MS = 230;
+  const LANG_PILL_MS = 560;
 
   const ROUTES = [
     {
@@ -124,6 +127,10 @@
     document.documentElement.classList.remove("ef-tx-entering");
   }
 
+  function setBusy(busy) {
+    document.documentElement.classList.toggle("ef-tx-busy", !!busy);
+  }
+
   // Synchronous <head> check so incoming navigation paints covered on frame 0
   const reduced = prefersReducedMotion();
   const incomingTx = !reduced ? readPendingTx() : null;
@@ -131,20 +138,35 @@
 
   if (incomingTx) {
     document.documentElement.classList.add("ef-tx-entering");
-    // Skip home boot overlay when arriving via internal page navigation
     window.__EF_TX_HANDOFF__ = true;
-    safetyTimer = window.setTimeout(clearEnteringFlag, 2400);
+    safetyTimer = window.setTimeout(() => {
+      clearEnteringFlag();
+      setBusy(false);
+    }, 2400);
   }
 
   let overlayEl = null;
+  let panelEl = null;
   let codeEl = null;
   let labelEl = null;
+  let langBeamEl = null;
+  let langPillEl = null;
+  let langPillValEl = null;
   let isTransitioning = false;
   let revealTimers = [];
+  let langToken = 0;
+  let langTimers = [];
+  let activeBeamAnim = null;
 
   function clearRevealTimers() {
     while (revealTimers.length) {
       window.clearTimeout(revealTimers.pop());
+    }
+  }
+
+  function clearLangTimers() {
+    while (langTimers.length) {
+      window.clearTimeout(langTimers.pop());
     }
   }
 
@@ -161,10 +183,12 @@
         '<div class="ef-tx-edge ef-tx-edge-left">' +
           '<span class="ef-tx-edge-hazard"></span>' +
           '<span class="ef-tx-edge-line"></span>' +
+          '<span class="ef-tx-edge-glow"></span>' +
         '</div>' +
         '<div class="ef-tx-edge ef-tx-edge-right">' +
           '<span class="ef-tx-edge-hazard"></span>' +
           '<span class="ef-tx-edge-line"></span>' +
+          '<span class="ef-tx-edge-glow"></span>' +
         '</div>' +
         '<div class="ef-tx-hud">' +
           '<span class="ef-tx-reticle tl"></span>' +
@@ -183,9 +207,49 @@
 
     document.body.appendChild(el);
     overlayEl = el;
+    panelEl = el.querySelector(".ef-tx-panel");
     codeEl = el.querySelector(".ef-tx-code");
     labelEl = el.querySelector(".ef-tx-label");
     return el;
+  }
+
+  function ensureLangUi() {
+    if (!langBeamEl || !langBeamEl.isConnected) {
+      const beam = document.createElement("div");
+      beam.id = "ef-lang-beam";
+      beam.className = "ef-lang-beam";
+      beam.setAttribute("aria-hidden", "true");
+      document.body.appendChild(beam);
+      langBeamEl = beam;
+    }
+    if (!langPillEl || !langPillEl.isConnected) {
+      const pill = document.createElement("div");
+      pill.id = "ef-lang-pill";
+      pill.className = "ef-lang-pill";
+      pill.setAttribute("aria-hidden", "true");
+      pill.innerHTML =
+        '<span class="ef-lang-pill-tri"></span>' +
+        '<span class="ef-lang-pill-tag">LOCALE //</span>' +
+        '<span class="ef-lang-pill-val"></span>';
+      document.body.appendChild(pill);
+      langPillEl = pill;
+      langPillValEl = pill.querySelector(".ef-lang-pill-val");
+    }
+  }
+
+  function afterTransformEnd(target, fallbackMs, cb) {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      target.removeEventListener("transitionend", onEnd);
+      cb();
+    };
+    const onEnd = (e) => {
+      if (e.target === target && e.propertyName === "transform") finish();
+    };
+    target.addEventListener("transitionend", onEnd);
+    revealTimers.push(window.setTimeout(finish, fallbackMs));
   }
 
   function resetOverlay() {
@@ -195,39 +259,25 @@
       safetyTimer = null;
     }
     clearEnteringFlag();
+    setBusy(false);
     isTransitioning = false;
     if (overlayEl) {
       overlayEl.classList.remove("is-active", "is-covering", "is-covered", "is-filling", "is-revealing");
     }
   }
 
-  function triggerContentEnter(dir) {
+  function playDirectSubpageEnter() {
     if (prefersReducedMotion()) return;
-    const isToolPage = window.location.pathname.startsWith("/tools/") &&
-      window.location.pathname !== "/tools/" &&
-      window.location.pathname !== "/tools/index.html";
-
-    const target = isToolPage
-      ? document.getElementById("app") || document.querySelector("main")
-      : document.querySelector("main");
-    if (!target) return;
-
-    // Opacity-only fade on standalone tools avoids transform containing blocks for Leaflet/fixed overlays
-    const cls = isToolPage
-      ? "ef-content-fade"
-      : dir === "backward"
-      ? "ef-content-enter-backward"
-      : "ef-content-enter-forward";
-
-    target.classList.remove("ef-content-enter-forward", "ef-content-enter-backward", "ef-content-fade");
-    void target.offsetWidth;
-    target.classList.add(cls);
-
-    const cleanup = () => {
-      target.classList.remove(cls);
-    };
-    target.addEventListener("animationend", cleanup, { once: true });
-    window.setTimeout(cleanup, 650);
+    const pageType = (document.body && document.body.getAttribute("data-page")) || "";
+    if (pageType !== "blog" && pageType !== "tools") return;
+    const heroInner = document.querySelector(".subpage-hero .container");
+    if (!heroInner) return;
+    heroInner.classList.add("ef-subpage-enter");
+    heroInner.addEventListener(
+      "animationend",
+      () => heroInner.classList.remove("ef-subpage-enter"),
+      { once: true }
+    );
   }
 
   function playEnterAnimation(tx) {
@@ -235,6 +285,7 @@
     const dir = tx.dir === "backward" ? "backward" : "forward";
     const fallback = resolveRoute(window.location.pathname);
 
+    setBusy(true);
     el.setAttribute("data-dir", dir);
     if (codeEl) codeEl.textContent = tx.code || fallback.code;
     if (labelEl) labelEl.textContent = tx.label || fallback.label;
@@ -247,21 +298,19 @@
       safetyTimer = null;
     }
 
-    // Complete progress bar smoothly, then wipe shutter off screen
+    // Complete scaleX progress bar cleanly, then slide cached shutter off at 60/120fps
     window.requestAnimationFrame(() => {
       el.classList.add("is-filling");
       revealTimers.push(
         window.setTimeout(() => {
           el.classList.remove("is-covered");
           el.classList.add("is-revealing");
-          triggerContentEnter(dir);
 
-          revealTimers.push(
-            window.setTimeout(() => {
-              el.classList.remove("is-active", "is-filling", "is-revealing");
-              isTransitioning = false;
-            }, REVEAL_MS)
-          );
+          afterTransformEnd(panelEl, REVEAL_MS + 90, () => {
+            el.classList.remove("is-active", "is-filling", "is-revealing");
+            setBusy(false);
+            isTransitioning = false;
+          });
         }, SETTLE_MS)
       );
     });
@@ -290,7 +339,6 @@
 
     if (url.origin !== window.location.origin) return false;
 
-    // Ignore pure same-page hash jumps (treating /index.html as equivalent to /)
     const norm = (p) => (p.replace(/\/index\.html$/i, "/") || "/").replace(/\/+$/, "") || "/";
     if (norm(url.pathname) === norm(window.location.pathname) && url.search === window.location.search) {
       return false;
@@ -306,6 +354,7 @@
     }
     if (isTransitioning) return;
     isTransitioning = true;
+    setBusy(true);
 
     const currentInfo = resolveRoute(window.location.pathname);
     const linkText = anchorEl ? (anchorEl.textContent || "").trim().replace(/\s+/g, " ").slice(0, 32) : "";
@@ -321,10 +370,6 @@
     el.classList.remove("is-covered", "is-filling", "is-revealing");
     el.classList.add("is-active");
 
-    // Force reflow so browser registers offscreen start transform before sliding in
-    void el.offsetWidth;
-    el.classList.add("is-covering");
-
     writePendingTx({
       ts: Date.now(),
       dir,
@@ -332,27 +377,112 @@
       label: targetInfo.label
     });
 
-    // Close mobile drawer gracefully if open
     const drawer = document.getElementById("mobile-drawer");
     if (drawer) drawer.classList.remove("open");
 
-    window.setTimeout(() => {
-      window.location.assign(url.href);
-    }, COVER_MS);
+    // Double rAF guarantees frame 0 commits offscreen before GPU transform begins (no sync reflow)
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        el.classList.add("is-covering");
+        afterTransformEnd(panelEl, COVER_MS + 90, () => {
+          window.location.assign(url.href);
+        });
+      });
+    });
 
     // Safety unlock in case navigation is cancelled by the user or browser
     revealTimers.push(window.setTimeout(resetOverlay, 3500));
   }
 
+  function switchLang(nextLang, swapFn, triggerBtn) {
+    if (prefersReducedMotion()) {
+      if (typeof swapFn === "function") swapFn();
+      return;
+    }
+
+    const token = ++langToken;
+    clearLangTimers();
+    ensureLangUi();
+
+    const target = document.getElementById("app") || document.querySelector("main") || document.body;
+    const label = nextLang === "en" ? "ENGLISH" : "繁體中文";
+
+    if (triggerBtn) {
+      triggerBtn.classList.remove("ef-lang-btn-pulse");
+      window.requestAnimationFrame(() => {
+        triggerBtn.classList.add("ef-lang-btn-pulse");
+      });
+    }
+
+    // Drive scan beam on the compositor thread via WAAPI (instant start, clean cancel on rapid clicks)
+    if (activeBeamAnim) {
+      activeBeamAnim.cancel();
+      activeBeamAnim = null;
+    }
+    if (typeof langBeamEl.animate === "function") {
+      activeBeamAnim = langBeamEl.animate(
+        [
+          { transform: "scaleX(0)", opacity: 1, offset: 0 },
+          { transform: "scaleX(1)", opacity: 1, offset: 0.56 },
+          { transform: "scaleX(1)", opacity: 0, offset: 1 }
+        ],
+        { duration: 420, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "none" }
+      );
+      activeBeamAnim.onfinish = () => {
+        activeBeamAnim = null;
+      };
+    } else {
+      langBeamEl.classList.remove("is-running", "is-fading");
+      window.requestAnimationFrame(() => {
+        if (token !== langToken) return;
+        langBeamEl.classList.add("is-running");
+      });
+    }
+
+    if (langPillValEl) langPillValEl.textContent = label;
+    langPillEl.classList.add("is-visible");
+
+    // Pure opacity dip on main content (zero transform / layout cost)
+    target.classList.remove("ef-lang-target-in");
+    target.classList.add("ef-lang-target-out");
+
+    langTimers.push(
+      window.setTimeout(() => {
+        if (token !== langToken) return;
+        if (typeof swapFn === "function") swapFn();
+        target.classList.remove("ef-lang-target-out");
+        target.classList.add("ef-lang-target-in");
+
+        // Schedule cleanup strictly after adding ef-lang-target-in so rAF never races ahead
+        langTimers.push(
+          window.setTimeout(() => {
+            if (token !== langToken) return;
+            target.classList.remove("ef-lang-target-in");
+          }, LANG_IN_MS + 40)
+        );
+      }, LANG_SWAP_MS)
+    );
+
+    langTimers.push(
+      window.setTimeout(() => {
+        if (token !== langToken) return;
+        langPillEl.classList.remove("is-visible");
+        langBeamEl.classList.remove("is-running", "is-fading");
+      }, LANG_PILL_MS)
+    );
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
+    // Pre-mount shutter and lang UI offscreen so first click has zero DOM/texture stall
+    if (!reduced) {
+      ensureOverlay();
+      ensureLangUi();
+    }
+
     if (incomingTx) {
       playEnterAnimation(incomingTx);
     } else if (!reduced) {
-      // Subtle entrance for direct visits to subpages (/blog/, /tools/)
-      const pageType = (document.body && document.body.getAttribute("data-page")) || "";
-      if (pageType === "blog" || pageType === "tools") {
-        triggerContentEnter("forward");
-      }
+      playDirectSubpageEnter();
     }
 
     document.addEventListener("click", (event) => {
@@ -372,7 +502,6 @@
     }
   });
 
-  // Expose minimal API for programmatic navigation if needed
   window.EFPageTransition = {
     navigate(href, opts) {
       try {
@@ -386,6 +515,7 @@
         window.location.assign(href);
       }
     },
+    switchLang,
     reset: resetOverlay
   };
 })();

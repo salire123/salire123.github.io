@@ -922,6 +922,13 @@
     }
 
     function drawFrame() {
+      if (document.documentElement.classList.contains("ef-tx-busy")) {
+        if (!reducedMotion) {
+          window.requestAnimationFrame(drawFrame);
+        }
+        return;
+      }
+
       ctx.clearRect(0, 0, width, height);
 
       ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
@@ -1074,8 +1081,20 @@
   }
 
   function initSharedControls() {
-    const toggleLang = () => {
-      applyLanguage(state.lang === "zh-Hant" ? "en" : "zh-Hant");
+    let pendingLang = null;
+    const toggleLang = (e) => {
+      const nextLang = (pendingLang || state.lang) === "zh-Hant" ? "en" : "zh-Hant";
+      pendingLang = nextLang;
+      const btn = e && e.currentTarget ? e.currentTarget : null;
+      const runSwap = () => {
+        pendingLang = null;
+        applyLanguage(nextLang);
+      };
+      if (window.EFPageTransition && typeof window.EFPageTransition.switchLang === "function") {
+        window.EFPageTransition.switchLang(nextLang, runSwap, btn);
+      } else {
+        runSwap();
+      }
     };
 
     const langBtn = document.getElementById("lang-toggle");

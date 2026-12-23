@@ -1,5 +1,24 @@
 [
   {
+    "slug": "audiocodes-sbc-teams-direct-routing",
+    "code": "LOG-04",
+    "date": "2026-12-21",
+    "category": "cloud",
+    "tags": ["AudioCodes SBC", "Microsoft Teams", "SIP Trunk", "Direct Routing"],
+    "title": {
+      "zh-Hant": "AudioCodes SBC 对接 Microsoft Teams Direct Routing 配置指南（SIP Trunk）",
+      "en": "AudioCodes SBC to Microsoft Teams Direct Routing Setup Guide (SIP Trunk)"
+    },
+    "summary": {
+      "zh-Hant": "整理 SIP 中继 → AudioCodes Mediant SBC → Microsoft Teams Direct Routing 的核心配置步骤、参数表、PowerShell 命令与 32 张参考截图。",
+      "en": "Step-by-step setup guide with configuration tables, PowerShell commands, and 32 reference screenshots for SIP Trunk → AudioCodes Mediant SBC → Microsoft Teams Direct Routing."
+    },
+    "files": {
+      "zh-Hant": "zh.md",
+      "en": "en.md"
+    }
+  },
+  {
     "slug": "test-first-blog",
     "code": "LOG-01",
     "date": "2026-12-09",

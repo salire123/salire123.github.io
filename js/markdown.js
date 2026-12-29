@@ -15,21 +15,26 @@ window.MarkdownRenderer = (function () {
       .replace(/'/g, "&#39;");
   }
 
-  function resolveUrl(rawUrl, basePath) {
+  function resolveUrl(rawUrl, basePath, allowDataImage) {
     const trimmed = String(rawUrl || "").trim();
     if (!trimmed) return "#";
-    // Disallow javascript: / vbscript: / data:text/html
-    if (/^(javascript|vbscript):/i.test(trimmed)) return "#";
-    if (/^(https?:|mailto:|tel:|#|\/|data:image\/)/i.test(trimmed)) {
+    const schemeCheck = trimmed.replace(/[\u0000-\u0020\u007f]+/g, "");
+    // Disallow javascript: / vbscript: / unsafe data: URLs
+    if (/^(javascript|vbscript):/i.test(schemeCheck)) return "#";
+    if (/^data:/i.test(schemeCheck)) {
+      return allowDataImage && /^data:image\//i.test(schemeCheck) ? trimmed : "#";
+    }
+    if (/^(https?:|mailto:|tel:|#|\/)/i.test(trimmed)) {
       return trimmed;
     }
-    const cleanBase = basePath ? basePath.replace(/\/+$/, "") + "/" : "";
+    const cleanBase = basePath ? escapeHtml(basePath.replace(/\/+$/, "")) + "/" : "";
     const cleanPath = trimmed.replace(/^\.\//, "");
     return cleanBase + cleanPath;
   }
 
   function renderInline(text, basePath) {
     const codeTokens = [];
+    const urlTokens = [];
     let out = String(text);
 
     // Protect inline code spans first
@@ -41,20 +46,22 @@ window.MarkdownRenderer = (function () {
 
     out = escapeHtml(out);
 
-    // Images: ![alt](src)
+    // Images: ![alt](src) — tokenize resolved URLs to prevent double-escaping & emphasis corruption
     out = out.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/g, (_, alt, src, title) => {
-      const url = escapeHtml(resolveUrl(src, basePath));
-      const titleAttr = title ? ` title="${escapeHtml(title)}"` : "";
-      return `<figure class="md-figure"><img src="${url}" alt="${alt}" loading="lazy"${titleAttr} />${
+      const idx = urlTokens.length;
+      urlTokens.push(resolveUrl(src, basePath, true));
+      const titleAttr = title ? ` title="${title}"` : "";
+      return `<figure class="md-figure"><img src="\u0000URL${idx}\u0000" alt="${alt}" loading="lazy"${titleAttr} />${
         alt ? `<figcaption>${alt}</figcaption>` : ""
       }</figure>`;
     });
 
     // Links: [label](href)
     out = out.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, href) => {
-      const url = escapeHtml(resolveUrl(href, basePath));
+      const idx = urlTokens.length;
+      urlTokens.push(resolveUrl(href, basePath, false));
       const external = /^https?:/i.test(href) ? ' target="_blank" rel="noopener noreferrer"' : "";
-      return `<a href="${url}"${external}>${label}</a>`;
+      return `<a href="\u0000URL${idx}\u0000"${external}>${label}</a>`;
     });
 
     // Bold + Italic, Bold, Italic, Strikethrough
@@ -64,7 +71,8 @@ window.MarkdownRenderer = (function () {
     out = out.replace(/\*([^*]+)\*/g, "<em>$1</em>");
     out = out.replace(/~~([^~]+)~~/g, "<del>$1</del>");
 
-    // Restore inline code
+    // Restore protected URLs and inline code
+    out = out.replace(/\u0000URL(\d+)\u0000/g, (_, idx) => urlTokens[Number(idx)] || "#");
     out = out.replace(/\u0000CODE(\d+)\u0000/g, (_, idx) => codeTokens[Number(idx)] || "");
     return out;
   }
@@ -86,6 +94,7 @@ window.MarkdownRenderer = (function () {
     const lines = String(markdown || "").replace(/\r\n/g, "\n").split("\n");
     const html = [];
     let i = 0;
+    let headingCount = 0;
 
     while (i < lines.length) {
       const line = lines[i];
@@ -108,9 +117,9 @@ window.MarkdownRenderer = (function () {
         }
         i++; // skip closing fence
         html.push(
-          `<div class="md-code-block"><div class="md-code-head"><span>${escapeHtml(
+          `<div class="md-code-block"><div class="md-code-head"><span class="md-code-lang">${escapeHtml(
             lang.toUpperCase()
-          )}</span></div><pre><code>${escapeHtml(codeLines.join("\n"))}</code></pre></div>`
+          )}</span><button type="button" class="md-code-copy" data-copy-code>COPY</button></div><pre><code>${escapeHtml(codeLines.join("\n"))}</code></pre></div>`
         );
         continue;
       }
@@ -119,7 +128,15 @@ window.MarkdownRenderer = (function () {
       const headingMatch = line.match(/^(#{1,6})\s+(.+)$/);
       if (headingMatch) {
         const level = headingMatch[1].length;
-        html.push(`<h${level}>${renderInline(headingMatch[2].trim(), basePath)}</h${level}>`);
+        const inner = renderInline(headingMatch[2].trim(), basePath);
+        if (level === 2 || level === 3) {
+          const hid = `sec-${++headingCount}`;
+          html.push(
+            `<h${level} id="${hid}">${inner}<a class="md-heading-anchor" href="#${hid}" aria-label="Permalink">#</a></h${level}>`
+          );
+        } else {
+          html.push(`<h${level}>${inner}</h${level}>`);
+        }
         i++;
         continue;
       }

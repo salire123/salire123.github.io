@@ -194,12 +194,19 @@
       }
     });
 
-    // Update placeholder attributes
+    // Update placeholder and aria-label attributes
     document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
       const key = el.getAttribute("data-i18n-placeholder");
       const val = getNested(dict, key);
       if (typeof val === "string") {
         el.setAttribute("placeholder", val);
+      }
+    });
+    document.querySelectorAll("[data-i18n-aria-label]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-aria-label");
+      const val = getNested(dict, key);
+      if (typeof val === "string") {
+        el.setAttribute("aria-label", val);
       }
     });
 
@@ -237,13 +244,14 @@
     const statsEl = document.getElementById("operator-stats");
     if (statsEl) {
       statsEl.innerHTML = dict.operator.stats
-        .map((s) => {
+        .map((s, idx) => {
           const val =
             s.dynamicKey === "publicRepos" && state.liveGithub.publicRepos !== null
               ? `${state.liveGithub.publicRepos}`
               : s.value;
           return `
             <div class="stat-card">
+              <div class="stat-idx">${String(idx + 1).padStart(2, "0")}</div>
               <div class="stat-val">${escapeHtml(val)}</div>
               <div class="stat-label">${escapeHtml(s.label)}</div>
             </div>
@@ -572,6 +580,147 @@
 
   const VIEW_EXIT_MS = 170;
   let blogViewToken = 0;
+  let blogTocScrollHandler = null;
+
+  function teardownBlogToc() {
+    if (blogTocScrollHandler) {
+      window.removeEventListener("scroll", blogTocScrollHandler);
+      blogTocScrollHandler = null;
+    }
+    const shell = document.getElementById("blog-reader-shell");
+    const aside = document.getElementById("blog-toc-aside");
+    const nav = document.getElementById("blog-toc-nav");
+    const mobileWrap = document.getElementById("blog-toc-mobile");
+    const mobileList = document.getElementById("blog-toc-mobile-list");
+    const mobileToggle = document.getElementById("blog-toc-toggle");
+    if (shell) shell.classList.remove("no-toc");
+    if (aside) aside.classList.add("is-hidden");
+    if (nav) nav.innerHTML = "";
+    if (mobileWrap) mobileWrap.classList.add("is-hidden");
+    if (mobileList) {
+      mobileList.classList.add("is-hidden");
+      mobileList.innerHTML = "";
+    }
+    if (mobileToggle) mobileToggle.setAttribute("aria-expanded", "false");
+  }
+
+  function enhanceBlogReader(contentEl, dict) {
+    if (!contentEl) return;
+    teardownBlogToc();
+
+    const copyLabel = (dict.blog && dict.blog.copyCode) || "COPY";
+    const copiedLabel = (dict.blog && dict.blog.copiedCode) || "COPIED";
+
+    contentEl.querySelectorAll("[data-copy-code]").forEach((btn) => {
+      btn.textContent = copyLabel;
+      btn.addEventListener("click", async () => {
+        const block = btn.closest(".md-code-block");
+        const codeEl = block ? block.querySelector("pre code") : null;
+        if (!codeEl) return;
+        const text = codeEl.textContent || "";
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
+          btn.textContent = copiedLabel;
+          btn.classList.add("is-copied");
+          window.clearTimeout(btn._copyTimer);
+          btn._copyTimer = window.setTimeout(() => {
+            btn.textContent = copyLabel;
+            btn.classList.remove("is-copied");
+          }, 1800);
+        } catch (_) {
+          btn.textContent = copyLabel;
+        }
+      });
+    });
+
+    const shell = document.getElementById("blog-reader-shell");
+    const aside = document.getElementById("blog-toc-aside");
+    const nav = document.getElementById("blog-toc-nav");
+    const mobileWrap = document.getElementById("blog-toc-mobile");
+    const mobileList = document.getElementById("blog-toc-mobile-list");
+    const mobileToggle = document.getElementById("blog-toc-toggle");
+    if (!shell || !aside || !nav) return;
+
+    const headings = Array.from(contentEl.querySelectorAll("h2[id], h3[id]"));
+    if (headings.length < 2) {
+      shell.classList.add("no-toc");
+      return;
+    }
+
+    const items = headings.map((h) => {
+      const clone = h.cloneNode(true);
+      clone.querySelectorAll(".md-heading-anchor").forEach((a) => a.remove());
+      return {
+        id: h.id,
+        level: h.tagName === "H3" ? 3 : 2,
+        text: (clone.textContent || "").trim()
+      };
+    });
+
+    const tocHtml = items
+      .map(
+        (it) =>
+          `<a class="blog-toc-link is-level-${it.level}" href="#${escapeHtml(it.id)}" data-toc-target="${escapeHtml(
+            it.id
+          )}">${escapeHtml(it.text)}</a>`
+      )
+      .join("");
+
+    shell.classList.remove("no-toc");
+    aside.classList.remove("is-hidden");
+    nav.innerHTML = tocHtml;
+
+    if (mobileWrap && mobileList) {
+      mobileWrap.classList.remove("is-hidden");
+      mobileList.innerHTML = tocHtml;
+      mobileList.querySelectorAll("[data-toc-target]").forEach((link) => {
+        link.addEventListener("click", () => {
+          mobileList.classList.add("is-hidden");
+          if (mobileToggle) mobileToggle.setAttribute("aria-expanded", "false");
+        });
+      });
+    }
+
+    const allLinks = Array.from(document.querySelectorAll("#blog-toc-nav [data-toc-target], #blog-toc-mobile-list [data-toc-target]"));
+    const updateActive = () => {
+      let activeId = headings[0].id;
+      const atBottom =
+        window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      if (atBottom) {
+        activeId = headings[headings.length - 1].id;
+      } else {
+        for (let i = 0; i < headings.length; i++) {
+          if (headings[i].getBoundingClientRect().top <= 120) {
+            activeId = headings[i].id;
+          }
+        }
+      }
+      allLinks.forEach((a) => {
+        const isActive = a.getAttribute("data-toc-target") === activeId;
+        a.classList.toggle("is-active", isActive);
+        if (isActive) {
+          a.setAttribute("aria-current", "location");
+        } else {
+          a.removeAttribute("aria-current");
+        }
+      });
+    };
+
+    blogTocScrollHandler = updateActive;
+    window.addEventListener("scroll", blogTocScrollHandler, { passive: true });
+    updateActive();
+  }
 
   function swapBlogViews(hideEl, showEl, options) {
     const token = ++blogViewToken;
@@ -642,6 +791,7 @@
     }
 
     if (!isSameOpenPost) {
+      teardownBlogToc();
       contentEl.innerHTML = `<p class="mono-tag">${escapeHtml(dict.blog.loading)}</p>`;
       swapBlogViews(listView, readerView, {
         instant: opts && opts.instant,
@@ -660,11 +810,14 @@
       if (state.activeBlogSlug !== slug) return;
       if (window.MarkdownRenderer) {
         contentEl.innerHTML = window.MarkdownRenderer.render(mdText, basePath);
+        enhanceBlogReader(contentEl, dict);
       } else {
         contentEl.textContent = mdText;
+        teardownBlogToc();
       }
     } catch (_) {
       if (state.activeBlogSlug !== slug) return;
+      teardownBlogToc();
       contentEl.innerHTML = `<blockquote>${escapeHtml(dict.blog.loadError)}</blockquote>`;
     }
   }
@@ -674,6 +827,7 @@
     const readerView = document.getElementById("blog-reader-view");
     if (!listView || !readerView) return;
 
+    teardownBlogToc();
     state.activeBlogSlug = null;
     document.title = getDict().meta.blogTitle || getDict().meta.title;
 
@@ -698,15 +852,23 @@
   }
 
   function checkBlogRoute(isInitial) {
+    const readerView = document.getElementById("blog-reader-view");
+    const isReaderOpen = !!(readerView && !readerView.classList.contains("is-hidden"));
     const params = new URLSearchParams(window.location.search);
     const postParam = params.get("post");
     if (postParam) {
+      if (isReaderOpen && state.activeBlogSlug === postParam) return;
       openBlogPost(postParam, { updateUrl: false, instant: !!isInitial });
       return;
     }
     const hash = window.location.hash || "";
     if (hash.startsWith("#post/")) {
-      openBlogPost(decodeURIComponent(hash.slice("#post/".length)), { updateUrl: false, instant: !!isInitial });
+      const slug = decodeURIComponent(hash.slice("#post/".length));
+      if (isReaderOpen && state.activeBlogSlug === slug) return;
+      openBlogPost(slug, { updateUrl: false, instant: !!isInitial });
+      return;
+    }
+    if (/^#sec-\d+$/.test(hash) && isReaderOpen && state.activeBlogSlug) {
       return;
     }
     closeBlogReader(false, { instant: !!isInitial });
@@ -724,6 +886,16 @@
     const backBtn = document.getElementById("blog-back-btn");
     if (backBtn) {
       backBtn.addEventListener("click", () => closeBlogReader(true));
+    }
+
+    const tocToggle = document.getElementById("blog-toc-toggle");
+    const tocMobileList = document.getElementById("blog-toc-mobile-list");
+    if (tocToggle && tocMobileList) {
+      tocToggle.addEventListener("click", () => {
+        const willOpen = tocMobileList.classList.contains("is-hidden");
+        tocMobileList.classList.toggle("is-hidden", !willOpen);
+        tocToggle.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      });
     }
 
     window.addEventListener("popstate", () => checkBlogRoute(false));

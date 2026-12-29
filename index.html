@@ -16,12 +16,12 @@
   <!-- Fonts: Industrial geometric display + Monospace HUD + Crisp Traditional Chinese -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
 
   <!-- Minimal Inline SVG Favicon (Endfield Yellow/Black Emblem) -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23141414'/%3E%3Cpolygon points='12,12 52,12 52,24 24,24 24,40 52,40 52,52 12,52' fill='%23fffa00'/%3E%3Crect x='36' y='28' width='16' height='8' fill='%23ffffff'/%3E%3C/svg%3E" />
 
-  <link rel="stylesheet" href="/css/style.css?v=6" />
+  <link rel="stylesheet" href="/css/style.css?v=8" />
   <link rel="stylesheet" href="/css/page-transition.css?v=2" />
   <script src="/js/page-transition.js?v=3"></script>
 </head>
@@ -133,6 +133,7 @@
     <section id="home" class="section hero-section theme-dark">
       <canvas id="hero-canvas" class="hero-canvas" aria-hidden="true"></canvas>
       <div class="hero-grid-overlay" aria-hidden="true"></div>
+      <div class="ibm-grid-guides" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
       <div class="hero-watermark" aria-hidden="true">ENDFIELD // CLOUD.OPS</div>
 
       <!-- Subtle Corner Telemetry -->
@@ -255,56 +256,62 @@
          ========================================================= -->
     <section id="operator" class="section theme-light">
       <div class="container">
-        <div class="section-header reveal">
-          <div class="section-meta">
-            <span class="section-num" data-i18n="operator.index">02</span>
-            <span class="section-code" data-i18n="operator.code">OPERATOR // DOSSIER</span>
-          </div>
-          <h2 class="section-title" data-i18n="operator.title">個人檔案與學歷</h2>
-          <p class="section-lead" data-i18n="operator.lead"></p>
-        </div>
-
-        <!-- Metrics Strip -->
-        <div class="stats-grid reveal" id="operator-stats"></div>
-
-        <!-- Split Dossier -->
-        <div class="dossier-grid">
-          <!-- Left: Bio + Language Bars -->
-          <div class="dossier-col reveal">
-            <div class="dossier-panel">
-              <div class="panel-tag">
-                <svg class="ibm-icon ibm-icon--16" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12,4A5,5,0,1,1,7,9a5,5,0,0,1,5-5m0-2a7,7,0,1,0,7,7A7,7,0,0,0,12,2Z"/><path d="M22,30H20V25a5,5,0,0,0-5-5H9a5,5,0,0,0-5,5v5H2V25a7,7,0,0,1,7-7h6a7,7,0,0,1,7,7Z"/><rect x="22" y="4" width="10" height="2"/><rect x="22" y="9" width="10" height="2"/><rect x="22" y="14" width="7" height="2"/></svg>
-                <span>SUMMARY // BIO</span>
+        <div class="ibm-section-grid">
+          <div class="ibm-section-aside">
+            <div class="section-header reveal">
+              <div class="section-meta">
+                <span class="section-num" data-i18n="operator.index">02</span>
+                <span class="section-code" data-i18n="operator.code">OPERATOR // DOSSIER</span>
               </div>
-              <p class="bio-text" data-i18n="operator.bioP1"></p>
-              <p class="bio-text" data-i18n="operator.bioP2"></p>
-            </div>
-
-            <div class="dossier-panel">
-              <div class="panel-tag">
-                <svg class="ibm-icon ibm-icon--16" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M27.85,29H30L24,14H21.65l-6,15H17.8l1.6-4h6.85ZM20.2,23l2.62-6.56L25.45,23Z"/><path d="M18,7V5H11V2H9V5H2V7H12.74a14.71,14.71,0,0,1-3.19,6.18A13.5,13.5,0,0,1,7.26,9H5.16a16.47,16.47,0,0,0,3,5.58A16.84,16.84,0,0,1,3,18l.75,1.86A18.47,18.47,0,0,0,9.53,16a16.92,16.92,0,0,0,5.76,3.84L16,18a14.48,14.48,0,0,1-5.12-3.37A17.64,17.64,0,0,0,14.8,7Z"/></svg>
-                <span data-i18n="operator.langTitle">語言能力</span>
-              </div>
-              <div class="lang-bars" id="language-bars"></div>
+              <h2 class="section-title" data-i18n="operator.title">個人檔案與學歷</h2>
+              <p class="section-lead" data-i18n="operator.lead"></p>
             </div>
           </div>
 
-          <!-- Right: Education + Certifications -->
-          <div class="dossier-col reveal">
-            <div class="dossier-panel">
-              <div class="panel-tag">
-                <svg class="ibm-icon ibm-icon--16" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M26,30H24V27a5.0059,5.0059,0,0,0-5-5H13a5.0059,5.0059,0,0,0-5,5v3H6V27a7.0082,7.0082,0,0,1,7-7h6a7.0082,7.0082,0,0,1,7,7Z"/><path d="M5,6A1,1,0,0,0,4,7v9H6V7A1,1,0,0,0,5,6Z"/><path d="M4,2V4H9v7a7,7,0,0,0,14,0V4h5V2Zm7,2H21V7H11Zm5,12a5,5,0,0,1-5-5V9H21v2A5,5,0,0,1,16,16Z"/></svg>
-                <span data-i18n="operator.eduTitle">學歷背景</span>
-              </div>
-              <div class="edu-list" id="education-list"></div>
-            </div>
+          <div class="ibm-section-content">
+            <!-- Metrics Strip -->
+            <div class="stats-grid reveal" id="operator-stats"></div>
 
-            <div class="dossier-panel panel-dark-accent">
-              <div class="panel-tag tag-yellow">
-                <svg class="ibm-icon ibm-icon--16" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><polygon points="24 17 25.912 20.703 30 21.297 27 24 27.771 28 24 25.75 20.229 28 21 24 18 21.297 22.2 20.703 24 17"/><rect x="6" y="16" width="6" height="2"/><rect x="6" y="12" width="10" height="2"/><rect x="6" y="8" width="10" height="2"/><path d="M16,26H4V6H28V16h2V6a2,2,0,0,0-2-2H4A2,2,0,0,0,2,6V26a2,2,0,0,0,2,2H16Z"/></svg>
-                <span data-i18n="operator.certTitle">專業認證</span>
+            <!-- Split Dossier -->
+            <div class="dossier-grid">
+              <!-- Left: Bio + Language Bars -->
+              <div class="dossier-col reveal">
+                <div class="dossier-panel">
+                  <div class="panel-tag">
+                    <svg class="ibm-icon ibm-icon--16" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12,4A5,5,0,1,1,7,9a5,5,0,0,1,5-5m0-2a7,7,0,1,0,7,7A7,7,0,0,0,12,2Z"/><path d="M22,30H20V25a5,5,0,0,0-5-5H9a5,5,0,0,0-5,5v5H2V25a7,7,0,0,1,7-7h6a7,7,0,0,1,7,7Z"/><rect x="22" y="4" width="10" height="2"/><rect x="22" y="9" width="10" height="2"/><rect x="22" y="14" width="7" height="2"/></svg>
+                    <span>SUMMARY // BIO</span>
+                  </div>
+                  <p class="bio-text" data-i18n="operator.bioP1"></p>
+                  <p class="bio-text" data-i18n="operator.bioP2"></p>
+                </div>
+
+                <div class="dossier-panel">
+                  <div class="panel-tag">
+                    <svg class="ibm-icon ibm-icon--16" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M27.85,29H30L24,14H21.65l-6,15H17.8l1.6-4h6.85ZM20.2,23l2.62-6.56L25.45,23Z"/><path d="M18,7V5H11V2H9V5H2V7H12.74a14.71,14.71,0,0,1-3.19,6.18A13.5,13.5,0,0,1,7.26,9H5.16a16.47,16.47,0,0,0,3,5.58A16.84,16.84,0,0,1,3,18l.75,1.86A18.47,18.47,0,0,0,9.53,16a16.92,16.92,0,0,0,5.76,3.84L16,18a14.48,14.48,0,0,1-5.12-3.37A17.64,17.64,0,0,0,14.8,7Z"/></svg>
+                    <span data-i18n="operator.langTitle">語言能力</span>
+                  </div>
+                  <div class="lang-bars" id="language-bars"></div>
+                </div>
               </div>
-              <div class="cert-grid" id="cert-grid"></div>
+
+              <!-- Right: Education + Certifications -->
+              <div class="dossier-col reveal">
+                <div class="dossier-panel">
+                  <div class="panel-tag">
+                    <svg class="ibm-icon ibm-icon--16" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M26,30H24V27a5.0059,5.0059,0,0,0-5-5H13a5.0059,5.0059,0,0,0-5,5v3H6V27a7.0082,7.0082,0,0,1,7-7h6a7.0082,7.0082,0,0,1,7,7Z"/><path d="M5,6A1,1,0,0,0,4,7v9H6V7A1,1,0,0,0,5,6Z"/><path d="M4,2V4H9v7a7,7,0,0,0,14,0V4h5V2Zm7,2H21V7H11Zm5,12a5,5,0,0,1-5-5V9H21v2A5,5,0,0,1,16,16Z"/></svg>
+                    <span data-i18n="operator.eduTitle">學歷背景</span>
+                  </div>
+                  <div class="edu-list" id="education-list"></div>
+                </div>
+
+                <div class="dossier-panel panel-dark-accent">
+                  <div class="panel-tag tag-yellow">
+                    <svg class="ibm-icon ibm-icon--16" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><polygon points="24 17 25.912 20.703 30 21.297 27 24 27.771 28 24 25.75 20.229 28 21 24 18 21.297 22.2 20.703 24 17"/><rect x="6" y="16" width="6" height="2"/><rect x="6" y="12" width="10" height="2"/><rect x="6" y="8" width="10" height="2"/><path d="M16,26H4V6H28V16h2V6a2,2,0,0,0-2-2H4A2,2,0,0,0,2,6V26a2,2,0,0,0,2,2H16Z"/></svg>
+                    <span data-i18n="operator.certTitle">專業認證</span>
+                  </div>
+                  <div class="cert-grid" id="cert-grid"></div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -316,21 +323,27 @@
          ========================================================= -->
     <section id="experience" class="section theme-dark">
       <div class="container">
-        <div class="section-header reveal">
-          <div class="section-meta">
-            <span class="section-num" data-i18n="experience.index">03</span>
-            <span class="section-code" data-i18n="experience.code">MISSION // LOG</span>
+        <div class="ibm-section-grid">
+          <div class="ibm-section-aside">
+            <div class="section-header reveal">
+              <div class="section-meta">
+                <span class="section-num" data-i18n="experience.index">03</span>
+                <span class="section-code" data-i18n="experience.code">MISSION // LOG</span>
+              </div>
+              <h2 class="section-title" data-i18n="experience.title">工作經歷</h2>
+              <p class="section-lead" data-i18n="experience.subtitle"></p>
+            </div>
           </div>
-          <h2 class="section-title" data-i18n="experience.title">工作經歷</h2>
-          <p class="section-lead" data-i18n="experience.subtitle"></p>
-        </div>
 
-        <div class="mission-layout reveal">
-          <!-- Left Selector Rail -->
-          <div class="mission-tabs" id="mission-tabs" role="tablist" aria-label="Career Deployments"></div>
+          <div class="ibm-section-content">
+            <div class="mission-layout reveal">
+              <!-- Left Selector Rail -->
+              <div class="mission-tabs" id="mission-tabs" role="tablist" aria-label="Career Deployments"></div>
 
-          <!-- Right Active Deployment Viewport -->
-          <div class="mission-detail" id="mission-detail" role="tabpanel"></div>
+              <!-- Right Active Deployment Viewport -->
+              <div class="mission-detail" id="mission-detail" role="tabpanel"></div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -340,16 +353,22 @@
          ========================================================= -->
     <section id="skills" class="section theme-light section-grid-bg">
       <div class="container">
-        <div class="section-header reveal">
-          <div class="section-meta">
-            <span class="section-num" data-i18n="skills.index">04</span>
-            <span class="section-code" data-i18n="skills.code">TECHNICAL // ARSENAL</span>
+        <div class="ibm-section-grid">
+          <div class="ibm-section-aside">
+            <div class="section-header reveal">
+              <div class="section-meta">
+                <span class="section-num" data-i18n="skills.index">04</span>
+                <span class="section-code" data-i18n="skills.code">TECHNICAL // ARSENAL</span>
+              </div>
+              <h2 class="section-title" data-i18n="skills.title">核心技術矩陣</h2>
+              <p class="section-lead" data-i18n="skills.subtitle"></p>
+            </div>
           </div>
-          <h2 class="section-title" data-i18n="skills.title">核心技術矩陣</h2>
-          <p class="section-lead" data-i18n="skills.subtitle"></p>
-        </div>
 
-        <div class="skills-grid reveal" id="skills-grid"></div>
+          <div class="ibm-section-content">
+            <div class="skills-grid reveal" id="skills-grid"></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -358,37 +377,41 @@
          ========================================================= -->
     <section id="projects" class="section theme-dark">
       <div class="container">
-        <div class="section-header header-with-telemetry reveal">
-          <div>
-            <div class="section-meta">
-              <span class="section-num" data-i18n="projects.index">05</span>
-              <span class="section-code" data-i18n="projects.code">FIELD // ARCHIVE</span>
+        <div class="ibm-section-grid">
+          <div class="ibm-section-aside">
+            <div class="section-header reveal">
+              <div class="section-meta">
+                <span class="section-num" data-i18n="projects.index">05</span>
+                <span class="section-code" data-i18n="projects.code">FIELD // ARCHIVE</span>
+              </div>
+              <h2 class="section-title" data-i18n="projects.title">GitHub 開源與技術專案</h2>
+              <p class="section-lead" data-i18n="projects.subtitle"></p>
             </div>
-            <h2 class="section-title" data-i18n="projects.title">GitHub 開源與技術專案</h2>
-            <p class="section-lead" data-i18n="projects.subtitle"></p>
+
+            <div class="telemetry-box reveal">
+              <span class="mono-micro" data-i18n="projects.syncLabel">GITHUB API 狀態</span>
+              <div class="telemetry-status">
+                <span class="pulse-dot small" id="gh-sync-dot"></span>
+                <span id="gh-sync-text" data-i18n="projects.syncCached">已載入檔案快照</span>
+              </div>
+            </div>
           </div>
 
-          <div class="telemetry-box">
-            <span class="mono-micro" data-i18n="projects.syncLabel">GITHUB API 狀態</span>
-            <div class="telemetry-status">
-              <span class="pulse-dot small" id="gh-sync-dot"></span>
-              <span id="gh-sync-text" data-i18n="projects.syncCached">已載入檔案快照</span>
+          <div class="ibm-section-content">
+            <!-- Filter Bar -->
+            <div class="filter-bar reveal" id="project-filters" role="tablist" aria-label="Project Categories"></div>
+
+            <!-- Projects Grid -->
+            <div class="projects-grid reveal" id="projects-grid"></div>
+
+            <div class="projects-footer reveal">
+              <a href="https://github.com/salire123?tab=repositories" target="_blank" rel="noopener noreferrer" class="btn-tactical btn-yellow">
+                <span class="btn-tri"></span>
+                <span data-i18n="projects.viewAllGithub">瀏覽全部 GITHUB 專案</span>
+                <span class="btn-chev"></span>
+              </a>
             </div>
           </div>
-        </div>
-
-        <!-- Filter Bar -->
-        <div class="filter-bar reveal" id="project-filters" role="tablist" aria-label="Project Categories"></div>
-
-        <!-- Projects Grid -->
-        <div class="projects-grid reveal" id="projects-grid"></div>
-
-        <div class="projects-footer reveal">
-          <a href="https://github.com/salire123?tab=repositories" target="_blank" rel="noopener noreferrer" class="btn-tactical btn-yellow">
-            <span class="btn-tri"></span>
-            <span data-i18n="projects.viewAllGithub">瀏覽全部 GITHUB 專案</span>
-            <span class="btn-chev"></span>
-          </a>
         </div>
       </div>
     </section>
@@ -399,93 +422,99 @@
     <section id="contact" class="section theme-light contact-section">
       <div class="hazard-top-bar" aria-hidden="true"></div>
       <div class="container">
-        <div class="section-header reveal">
-          <div class="section-meta">
-            <span class="section-num" data-i18n="contact.index">06</span>
-            <span class="section-code" data-i18n="contact.code">COMMS // TERMINAL</span>
-          </div>
-          <h2 class="section-title" data-i18n="contact.title">建立通訊連線</h2>
-          <p class="section-lead" data-i18n="contact.lead"></p>
-        </div>
-
-        <div class="comms-grid reveal">
-          <!-- Email Card -->
-          <div class="comms-card">
-            <div class="comms-card-head">
-              <div class="comms-code">CH-01 // MAIL</div>
-              <div class="comms-icon-wrap">
-                <svg class="ibm-icon ibm-icon--24" viewBox="0 0 32 32" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M28,6H4A2,2,0,0,0,2,8V24a2,2,0,0,0,2,2H28a2,2,0,0,0,2-2V8A2,2,0,0,0,28,6ZM25.8,8,16,14.78,6.2,8ZM4,24V8.91l11.43,7.91a1,1,0,0,0,1.14,0L28,8.91V24Z"/></svg>
+        <div class="ibm-section-grid">
+          <div class="ibm-section-aside">
+            <div class="section-header reveal">
+              <div class="section-meta">
+                <span class="section-num" data-i18n="contact.index">06</span>
+                <span class="section-code" data-i18n="contact.code">COMMS // TERMINAL</span>
               </div>
-            </div>
-            <div class="comms-label" data-i18n="contact.emailLabel">電子郵件</div>
-            <div class="comms-value">simonli123hk@gmail.com</div>
-            <div class="comms-actions">
-              <button type="button" class="mini-btn copy-trigger" data-copy="simonli123hk@gmail.com">
-                <svg class="ibm-icon ibm-icon--16" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M28,10V28H10V10H28m0-2H10a2,2,0,0,0-2,2V28a2,2,0,0,0,2,2H28a2,2,0,0,0,2-2V10a2,2,0,0,0-2-2Z"/><path d="M4,18H2V4A2,2,0,0,1,4,2H18V4H4Z"/></svg>
-                <span data-i18n="contact.copyBtn">複製</span>
-              </button>
-              <a href="mailto:simonli123hk@gmail.com" class="mini-btn mini-btn-dark">
-                <svg class="ibm-icon ibm-icon--16" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M27.45,15.11l-22-11a1,1,0,0,0-1.08.12,1,1,0,0,0-.33,1L7,16,4,26.74A1,1,0,0,0,5,28a1,1,0,0,0,.45-.11l22-11a1,1,0,0,0,0-1.78Zm-20.9,10L8.76,17H18V15H8.76L6.55,6.89,24.76,16Z"/></svg>
-                <span data-i18n="contact.directMailBtn">發送電子郵件</span>
-              </a>
+              <h2 class="section-title" data-i18n="contact.title">建立通訊連線</h2>
+              <p class="section-lead" data-i18n="contact.lead"></p>
             </div>
           </div>
 
-          <!-- Phone Card -->
-          <div class="comms-card">
-            <div class="comms-card-head">
-              <div class="comms-code">CH-02 // VOICE</div>
-              <div class="comms-icon-wrap">
-                <svg class="ibm-icon ibm-icon--24" viewBox="0 0 32 32" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M26,29h-.17C6.18,27.87,3.39,11.29,3,6.23A3,3,0,0,1,5.76,3h5.51a2,2,0,0,1,1.86,1.26L14.65,8a2,2,0,0,1-.44,2.16l-2.13,2.15a9.37,9.37,0,0,0,7.58,7.6l2.17-2.15A2,2,0,0,1,24,17.35l3.77,1.51A2,2,0,0,1,29,20.72V26A3,3,0,0,1,26,29ZM6,5A1,1,0,0,0,5,6v.08C5.46,12,8.41,26,25.94,27A1,1,0,0,0,27,26.06V20.72l-3.77-1.51-2.87,2.85L19.88,22C11.18,20.91,10,12.21,10,12.12l-.06-.48,2.84-2.87L11.28,5Z"/></svg>
+          <div class="ibm-section-content">
+            <div class="comms-grid reveal">
+              <!-- Email Card -->
+              <div class="comms-card">
+                <div class="comms-card-head">
+                  <div class="comms-code">CH-01 // MAIL</div>
+                  <div class="comms-icon-wrap">
+                    <svg class="ibm-icon ibm-icon--24" viewBox="0 0 32 32" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M28,6H4A2,2,0,0,0,2,8V24a2,2,0,0,0,2,2H28a2,2,0,0,0,2-2V8A2,2,0,0,0,28,6ZM25.8,8,16,14.78,6.2,8ZM4,24V8.91l11.43,7.91a1,1,0,0,0,1.14,0L28,8.91V24Z"/></svg>
+                  </div>
+                </div>
+                <div class="comms-label" data-i18n="contact.emailLabel">電子郵件</div>
+                <div class="comms-value">simonli123hk@gmail.com</div>
+                <div class="comms-actions">
+                  <button type="button" class="mini-btn copy-trigger" data-copy="simonli123hk@gmail.com">
+                    <svg class="ibm-icon ibm-icon--16" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M28,10V28H10V10H28m0-2H10a2,2,0,0,0-2,2V28a2,2,0,0,0,2,2H28a2,2,0,0,0,2-2V10a2,2,0,0,0-2-2Z"/><path d="M4,18H2V4A2,2,0,0,1,4,2H18V4H4Z"/></svg>
+                    <span data-i18n="contact.copyBtn">複製</span>
+                  </button>
+                  <a href="mailto:simonli123hk@gmail.com" class="mini-btn mini-btn-dark">
+                    <svg class="ibm-icon ibm-icon--16" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M27.45,15.11l-22-11a1,1,0,0,0-1.08.12,1,1,0,0,0-.33,1L7,16,4,26.74A1,1,0,0,0,5,28a1,1,0,0,0,.45-.11l22-11a1,1,0,0,0,0-1.78Zm-20.9,10L8.76,17H18V15H8.76L6.55,6.89,24.76,16Z"/></svg>
+                    <span data-i18n="contact.directMailBtn">發送電子郵件</span>
+                  </a>
+                </div>
               </div>
-            </div>
-            <div class="comms-label" data-i18n="contact.phoneLabel">聯絡電話（香港）</div>
-            <div class="comms-value">+852 5535 2637</div>
-            <div class="comms-actions">
-              <button type="button" class="mini-btn copy-trigger" data-copy="+852 5535 2637">
-                <svg class="ibm-icon ibm-icon--16" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M28,10V28H10V10H28m0-2H10a2,2,0,0,0-2,2V28a2,2,0,0,0,2,2H28a2,2,0,0,0,2-2V10a2,2,0,0,0-2-2Z"/><path d="M4,18H2V4A2,2,0,0,1,4,2H18V4H4Z"/></svg>
-                <span data-i18n="contact.copyBtn">複製</span>
-              </button>
-              <a href="tel:+85255352637" class="mini-btn mini-btn-dark">
-                <svg class="ibm-icon ibm-icon--16" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M26,29h-.17C6.18,27.87,3.39,11.29,3,6.23A3,3,0,0,1,5.76,3h5.51a2,2,0,0,1,1.86,1.26L14.65,8a2,2,0,0,1-.44,2.16l-2.13,2.15a9.37,9.37,0,0,0,7.58,7.6l2.17-2.15A2,2,0,0,1,24,17.35l3.77,1.51A2,2,0,0,1,29,20.72V26A3,3,0,0,1,26,29ZM6,5A1,1,0,0,0,5,6v.08C5.46,12,8.41,26,25.94,27A1,1,0,0,0,27,26.06V20.72l-3.77-1.51-2.87,2.85L19.88,22C11.18,20.91,10,12.21,10,12.12l-.06-.48,2.84-2.87L11.28,5Z"/></svg>
-                <span>CALL // +852</span>
-              </a>
-            </div>
-          </div>
 
-          <!-- LinkedIn Card -->
-          <div class="comms-card">
-            <div class="comms-card-head">
-              <div class="comms-code">CH-03 // LINKEDIN</div>
-              <div class="comms-icon-wrap">
-                <svg class="ibm-icon ibm-icon--24" viewBox="0 0 32 32" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M26.2,4H5.8C4.8,4,4,4.8,4,5.7v20.5c0,0.9,0.8,1.7,1.8,1.7h20.4c1,0,1.8-0.8,1.8-1.7V5.7C28,4.8,27.2,4,26.2,4z M11.1,24.4H7.6V13h3.5V24.4z M9.4,11.4c-1.1,0-2.1-0.9-2.1-2.1c0-1.2,0.9-2.1,2.1-2.1c1.1,0,2.1,0.9,2.1,2.1S10.5,11.4,9.4,11.4z M24.5,24.3H21v-5.6c0-1.3,0-3.1-1.9-3.1c-1.9,0-2.1,1.5-2.1,2.9v5.7h-3.5V13h3.3v1.5h0.1c0.5-0.9,1.7-1.9,3.4-1.9c3.6,0,4.3,2.4,4.3,5.5V24.3z"/></svg>
+              <!-- Phone Card -->
+              <div class="comms-card">
+                <div class="comms-card-head">
+                  <div class="comms-code">CH-02 // VOICE</div>
+                  <div class="comms-icon-wrap">
+                    <svg class="ibm-icon ibm-icon--24" viewBox="0 0 32 32" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M26,29h-.17C6.18,27.87,3.39,11.29,3,6.23A3,3,0,0,1,5.76,3h5.51a2,2,0,0,1,1.86,1.26L14.65,8a2,2,0,0,1-.44,2.16l-2.13,2.15a9.37,9.37,0,0,0,7.58,7.6l2.17-2.15A2,2,0,0,1,24,17.35l3.77,1.51A2,2,0,0,1,29,20.72V26A3,3,0,0,1,26,29ZM6,5A1,1,0,0,0,5,6v.08C5.46,12,8.41,26,25.94,27A1,1,0,0,0,27,26.06V20.72l-3.77-1.51-2.87,2.85L19.88,22C11.18,20.91,10,12.21,10,12.12l-.06-.48,2.84-2.87L11.28,5Z"/></svg>
+                  </div>
+                </div>
+                <div class="comms-label" data-i18n="contact.phoneLabel">聯絡電話（香港）</div>
+                <div class="comms-value">+852 5535 2637</div>
+                <div class="comms-actions">
+                  <button type="button" class="mini-btn copy-trigger" data-copy="+852 5535 2637">
+                    <svg class="ibm-icon ibm-icon--16" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M28,10V28H10V10H28m0-2H10a2,2,0,0,0-2,2V28a2,2,0,0,0,2,2H28a2,2,0,0,0,2-2V10a2,2,0,0,0-2-2Z"/><path d="M4,18H2V4A2,2,0,0,1,4,2H18V4H4Z"/></svg>
+                    <span data-i18n="contact.copyBtn">複製</span>
+                  </button>
+                  <a href="tel:+85255352637" class="mini-btn mini-btn-dark">
+                    <svg class="ibm-icon ibm-icon--16" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M26,29h-.17C6.18,27.87,3.39,11.29,3,6.23A3,3,0,0,1,5.76,3h5.51a2,2,0,0,1,1.86,1.26L14.65,8a2,2,0,0,1-.44,2.16l-2.13,2.15a9.37,9.37,0,0,0,7.58,7.6l2.17-2.15A2,2,0,0,1,24,17.35l3.77,1.51A2,2,0,0,1,29,20.72V26A3,3,0,0,1,26,29ZM6,5A1,1,0,0,0,5,6v.08C5.46,12,8.41,26,25.94,27A1,1,0,0,0,27,26.06V20.72l-3.77-1.51-2.87,2.85L19.88,22C11.18,20.91,10,12.21,10,12.12l-.06-.48,2.84-2.87L11.28,5Z"/></svg>
+                    <span>CALL // +852</span>
+                  </a>
+                </div>
               </div>
-            </div>
-            <div class="comms-label" data-i18n="contact.linkedinLabel">LINKEDIN 檔案</div>
-            <div class="comms-value">in/chun-ming-li-12999921b</div>
-            <div class="comms-actions">
-              <a href="https://www.linkedin.com/in/chun-ming-li-12999921b/" target="_blank" rel="noopener noreferrer" class="mini-btn mini-btn-dark">
-                <span data-i18n="contact.openBtn">開啟連結</span>
-                <svg class="ibm-icon ibm-icon--16 ibm-icon--arrow-ne" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><polygon points="10 6 10 8 22.59 8 6 24.59 7.41 26 24 9.41 24 22 26 22 26 6 10 6"/></svg>
-              </a>
-            </div>
-          </div>
 
-          <!-- GitHub Card -->
-          <div class="comms-card">
-            <div class="comms-card-head">
-              <div class="comms-code">CH-04 // GITHUB</div>
-              <div class="comms-icon-wrap">
-                <svg class="ibm-icon ibm-icon--24" viewBox="0 0 32 32" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M16,2a14,14,0,0,0-4.43,27.28c.7.13,1-.3,1-.67s0-1.21,0-2.38c-3.89.84-4.71-1.88-4.71-1.88A3.71,3.71,0,0,0,6.24,22.3c-1.27-.86.1-.85.1-.85A2.94,2.94,0,0,1,8.48,22.9a3,3,0,0,0,4.08,1.16,2.93,2.93,0,0,1,.88-1.87c-3.1-.36-6.37-1.56-6.37-6.92a5.4,5.4,0,0,1,1.44-3.76,5,5,0,0,1,.14-3.7s1.17-.38,3.85,1.43a13.3,13.3,0,0,1,7,0c2.67-1.81,3.84-1.43,3.84-1.43a5,5,0,0,1,.14,3.7,5.4,5.4,0,0,1,1.44,3.76c0,5.38-3.27,6.56-6.39,6.91a3.33,3.33,0,0,1,.95,2.59c0,1.87,0,3.38,0,3.84s.25.81,1,.67A14,14,0,0,0,16,2Z"/></svg>
+              <!-- LinkedIn Card -->
+              <div class="comms-card">
+                <div class="comms-card-head">
+                  <div class="comms-code">CH-03 // LINKEDIN</div>
+                  <div class="comms-icon-wrap">
+                    <svg class="ibm-icon ibm-icon--24" viewBox="0 0 32 32" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M26.2,4H5.8C4.8,4,4,4.8,4,5.7v20.5c0,0.9,0.8,1.7,1.8,1.7h20.4c1,0,1.8-0.8,1.8-1.7V5.7C28,4.8,27.2,4,26.2,4z M11.1,24.4H7.6V13h3.5V24.4z M9.4,11.4c-1.1,0-2.1-0.9-2.1-2.1c0-1.2,0.9-2.1,2.1-2.1c1.1,0,2.1,0.9,2.1,2.1S10.5,11.4,9.4,11.4z M24.5,24.3H21v-5.6c0-1.3,0-3.1-1.9-3.1c-1.9,0-2.1,1.5-2.1,2.9v5.7h-3.5V13h3.3v1.5h0.1c0.5-0.9,1.7-1.9,3.4-1.9c3.6,0,4.3,2.4,4.3,5.5V24.3z"/></svg>
+                  </div>
+                </div>
+                <div class="comms-label" data-i18n="contact.linkedinLabel">LINKEDIN 檔案</div>
+                <div class="comms-value">in/chun-ming-li-12999921b</div>
+                <div class="comms-actions">
+                  <a href="https://www.linkedin.com/in/chun-ming-li-12999921b/" target="_blank" rel="noopener noreferrer" class="mini-btn mini-btn-dark">
+                    <span data-i18n="contact.openBtn">開啟連結</span>
+                    <svg class="ibm-icon ibm-icon--16 ibm-icon--arrow-ne" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><polygon points="10 6 10 8 22.59 8 6 24.59 7.41 26 24 9.41 24 22 26 22 26 6 10 6"/></svg>
+                  </a>
+                </div>
               </div>
-            </div>
-            <div class="comms-label" data-i18n="contact.githubLabel">GITHUB 主頁</div>
-            <div class="comms-value">github.com/salire123</div>
-            <div class="comms-actions">
-              <a href="https://github.com/salire123" target="_blank" rel="noopener noreferrer" class="mini-btn mini-btn-dark">
-                <span data-i18n="contact.openBtn">開啟連結</span>
-                <svg class="ibm-icon ibm-icon--16 ibm-icon--arrow-ne" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><polygon points="10 6 10 8 22.59 8 6 24.59 7.41 26 24 9.41 24 22 26 22 26 6 10 6"/></svg>
-              </a>
+
+              <!-- GitHub Card -->
+              <div class="comms-card">
+                <div class="comms-card-head">
+                  <div class="comms-code">CH-04 // GITHUB</div>
+                  <div class="comms-icon-wrap">
+                    <svg class="ibm-icon ibm-icon--24" viewBox="0 0 32 32" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M16,2a14,14,0,0,0-4.43,27.28c.7.13,1-.3,1-.67s0-1.21,0-2.38c-3.89.84-4.71-1.88-4.71-1.88A3.71,3.71,0,0,0,6.24,22.3c-1.27-.86.1-.85.1-.85A2.94,2.94,0,0,1,8.48,22.9a3,3,0,0,0,4.08,1.16,2.93,2.93,0,0,1,.88-1.87c-3.1-.36-6.37-1.56-6.37-6.92a5.4,5.4,0,0,1,1.44-3.76,5,5,0,0,1,.14-3.7s1.17-.38,3.85,1.43a13.3,13.3,0,0,1,7,0c2.67-1.81,3.84-1.43,3.84-1.43a5,5,0,0,1,.14,3.7,5.4,5.4,0,0,1,1.44,3.76c0,5.38-3.27,6.56-6.39,6.91a3.33,3.33,0,0,1,.95,2.59c0,1.87,0,3.38,0,3.84s.25.81,1,.67A14,14,0,0,0,16,2Z"/></svg>
+                  </div>
+                </div>
+                <div class="comms-label" data-i18n="contact.githubLabel">GITHUB 主頁</div>
+                <div class="comms-value">github.com/salire123</div>
+                <div class="comms-actions">
+                  <a href="https://github.com/salire123" target="_blank" rel="noopener noreferrer" class="mini-btn mini-btn-dark">
+                    <span data-i18n="contact.openBtn">開啟連結</span>
+                    <svg class="ibm-icon ibm-icon--16 ibm-icon--arrow-ne" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><polygon points="10 6 10 8 22.59 8 6 24.59 7.41 26 24 9.41 24 22 26 22 26 6 10 6"/></svg>
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -510,8 +539,8 @@
   <!-- Toast Notification -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="/js/i18n.js?v=5"></script>
+  <script src="/js/i18n.js?v=6"></script>
   <script src="/js/icons.js?v=1"></script>
-  <script src="/js/main.js?v=7"></script>
+  <script src="/js/main.js?v=8"></script>
 </body>
 </html>

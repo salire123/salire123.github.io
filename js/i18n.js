@@ -104,7 +104,7 @@ window.I18N_DATA = {
       index: "03",
       code: "MISSION // LOG",
       title: "工作經歷",
-      subtitle: "點選左側任務節點檢視各階段職責與成果摘要。",
+      subtitle: "選取部署紀錄以檢視各階段職責與成果摘要。",
       list: [
         {
           id: "dep-03",
@@ -316,6 +316,7 @@ window.I18N_DATA = {
       title: "技術網誌與筆記",
       subtitle: "以 Markdown 撰寫的繁英雙語技術紀錄，每篇文章存放於 ./blog/{title}/ 並搭配獨立 ./img/ 圖庫。",
       readArticle: "閱讀全文",
+      postCountUnit: "篇文章",
       onThisPage: "本頁目錄",
       copyCode: "複製",
       copiedCode: "已複製",
@@ -675,6 +676,7 @@ window.I18N_DATA = {
       title: "MARKDOWN BLOG",
       subtitle: "Bilingual technical write-ups authored in Markdown under ./blog/{title}/ with dedicated ./img/ asset folders.",
       readArticle: "READ ARTICLE",
+      postCountUnit: "POSTS",
       onThisPage: "ON THIS PAGE",
       copyCode: "COPY",
       copiedCode: "COPIED",

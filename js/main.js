@@ -274,7 +274,7 @@
           <div class="lang-bar-item">
             <div class="lang-bar-head">
               <span>${escapeHtml(item.name)}</span>
-              <span class="lang-level">${escapeHtml(item.level)}</span>
+              <span class="lang-level">${escapeHtml(item.level)} · ${Number(item.pct)}%</span>
             </div>
             <div class="lang-track">
               <div class="lang-fill" style="width: ${Number(item.pct)}%"></div>
@@ -528,6 +528,9 @@
       btn.addEventListener("click", () => {
         state.activeBlogFilter = btn.getAttribute("data-blog-filter");
         renderBlogSection(getDict());
+        if (state.activeBlogSlug) {
+          closeBlogReader(true);
+        }
       });
     });
 
@@ -551,6 +554,11 @@
         .toLowerCase();
       return hay.includes(q);
     });
+
+    const countEl = document.getElementById("blog-count");
+    if (countEl) {
+      countEl.textContent = `${String(filtered.length).padStart(2, "0")} ${dict.blog.postCountUnit || "POSTS"}`;
+    }
 
     if (!filtered.length) {
       gridEl.innerHTML = `<div class="dossier-panel">${escapeHtml(dict.blog.empty)}</div>`;

@@ -6,6 +6,13 @@
 window.MarkdownRenderer = (function () {
   "use strict";
 
+  function renderIcon(name, size, extraClass, fallback) {
+    if (window.IBMIcons && typeof window.IBMIcons.render === "function") {
+      return window.IBMIcons.render(name, size, extraClass);
+    }
+    return fallback || "";
+  }
+
   function escapeHtml(str) {
     return String(str)
       .replace(/&/g, "&amp;")
@@ -119,7 +126,14 @@ window.MarkdownRenderer = (function () {
         html.push(
           `<div class="md-code-block"><div class="md-code-head"><span class="md-code-lang">${escapeHtml(
             lang.toUpperCase()
-          )}</span><button type="button" class="md-code-copy" data-copy-code>COPY</button></div><pre><code>${escapeHtml(codeLines.join("\n"))}</code></pre></div>`
+          )}</span><button type="button" class="md-code-copy" data-copy-code>${renderIcon(
+            "copy",
+            16,
+            "",
+            ""
+          )}<span class="md-code-copy-label">COPY</span></button></div><pre><code>${escapeHtml(
+            codeLines.join("\n")
+          )}</code></pre></div>`
         );
         continue;
       }
@@ -132,7 +146,12 @@ window.MarkdownRenderer = (function () {
         if (level === 2 || level === 3) {
           const hid = `sec-${++headingCount}`;
           html.push(
-            `<h${level} id="${hid}">${inner}<a class="md-heading-anchor" href="#${hid}" aria-label="Permalink">#</a></h${level}>`
+            `<h${level} id="${hid}">${inner}<a class="md-heading-anchor" href="#${hid}" aria-label="Permalink">${renderIcon(
+              "link",
+              16,
+              "",
+              "#"
+            )}</a></h${level}>`
           );
         } else {
           html.push(`<h${level}>${inner}</h${level}>`);

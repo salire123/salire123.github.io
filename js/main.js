@@ -150,6 +150,12 @@
     return path.split(".").reduce((acc, key) => (acc && acc[key] !== undefined ? acc[key] : null), obj);
   }
 
+  function icon(name, size, extraClass) {
+    return window.IBMIcons && typeof window.IBMIcons.render === "function"
+      ? window.IBMIcons.render(name, size, extraClass)
+      : "";
+  }
+
   function escapeHtml(str) {
     return String(str)
       .replace(/&/g, "&amp;")
@@ -358,7 +364,7 @@
         <div>
           <div class="md-badges">
             <span class="md-status">${escapeHtml(active.code)} · ${escapeHtml(active.status)}</span>
-            <span class="md-period">${escapeHtml(active.period)} // ${escapeHtml(active.location)}</span>
+            <span class="md-period">${escapeHtml(active.period)} // <span class="md-loc">${icon("location", 16)}<span>${escapeHtml(active.location)}</span></span></span>
           </div>
           <h3 class="md-role">${escapeHtml(active.role)}</h3>
           <div class="md-company">${escapeHtml(active.company)}</div>
@@ -378,13 +384,24 @@
     const gridEl = document.getElementById("skills-grid");
     if (!gridEl) return;
 
+    const SKILL_ICONS = {
+      "CAT-01": "cloud",
+      "CAT-02": "headset",
+      "CAT-03": "code",
+      "CAT-04": "database"
+    };
+
     gridEl.innerHTML = dict.skills.categories
-      .map(
-        (cat) => `
+      .map((cat) => {
+        const ic = SKILL_ICONS[cat.id] || "terminal";
+        return `
         <article class="skill-card">
-          <div class="skill-top">
-            <span class="skill-id">${escapeHtml(cat.id)}</span>
-            <span class="skill-sub">${escapeHtml(cat.nameEn)}</span>
+          <div class="skill-head-row">
+            <div class="skill-icon-box">${icon(ic, 24)}</div>
+            <div class="skill-top-meta">
+              <span class="skill-id">${escapeHtml(cat.id)}</span>
+              <span class="skill-sub">${escapeHtml(cat.nameEn)}</span>
+            </div>
           </div>
           <h3 class="skill-name">${escapeHtml(cat.name)}</h3>
           <p class="skill-desc">${escapeHtml(cat.desc)}</p>
@@ -392,8 +409,8 @@
             ${cat.items.map((skill) => `<span class="skill-chip">${escapeHtml(skill)}</span>`).join("")}
           </div>
         </article>
-      `
-      )
+      `;
+      })
       .join("");
   }
 
@@ -433,7 +450,7 @@
       .map((proj) => {
         const liveStars = state.liveGithub.starsByRepo[proj.repo];
         const stars = typeof liveStars === "number" ? liveStars : proj.stars;
-        const starBadge = stars > 0 ? `<span class="proj-star">&#9733; ${stars}</span>` : "";
+        const starBadge = stars > 0 ? `<span class="proj-star">${icon("star-filled", 16)}<span>${stars}</span></span>` : "";
         const repoUrl = `https://github.com/${GITHUB_USER}/${encodeURIComponent(proj.repo)}`;
         return `
           <article class="project-card ${proj.featured ? "is-featured" : ""}">
@@ -446,7 +463,7 @@
                 </div>
               </div>
               <h3 class="proj-title">${escapeHtml(proj.title)}</h3>
-              <div class="proj-repo-name">${escapeHtml(GITHUB_USER)}/${escapeHtml(proj.repo)}</div>
+              <div class="proj-repo-name">${icon("branch", 16)}<span>${escapeHtml(GITHUB_USER)}/${escapeHtml(proj.repo)}</span></div>
               <p class="proj-desc">${escapeHtml(proj.desc)}</p>
             </div>
             <div class="proj-foot">
@@ -455,7 +472,7 @@
               </div>
               <a href="${repoUrl}" target="_blank" rel="noopener noreferrer" class="proj-link">
                 <span>${escapeHtml(dict.projects.viewRepo)}</span>
-                <span>&rarr;</span>
+                ${icon("arrow-up-right", 16, "ibm-icon--arrow-ne")}
               </a>
             </div>
           </article>
@@ -554,7 +571,7 @@
                 <span class="blog-date">${escapeHtml(post.date || "")}</span>
               </div>
               <h3 class="blog-card-title">${escapeHtml(title)}</h3>
-              <div class="blog-card-path">./blog/${escapeHtml(post.slug)}/${escapeHtml(mdFile)}</div>
+              <div class="blog-card-path">${icon("document", 16)}<span>./blog/${escapeHtml(post.slug)}/${escapeHtml(mdFile)}</span></div>
               <p class="blog-card-summary">${escapeHtml(summary)}</p>
             </div>
             <div class="blog-card-foot">
@@ -563,7 +580,7 @@
               </div>
               <button type="button" class="blog-read-btn" data-open-post="${escapeHtml(post.slug)}">
                 <span>${escapeHtml(dict.blog.readArticle)}</span>
-                <span>&rarr;</span>
+                ${icon("arrow-right", 16, "ibm-icon--arrow-right")}
               </button>
             </div>
           </article>
@@ -611,8 +628,25 @@
     const copyLabel = (dict.blog && dict.blog.copyCode) || "COPY";
     const copiedLabel = (dict.blog && dict.blog.copiedCode) || "COPIED";
 
+    const setCopyButton = (btn, iconName, label) => {
+      const labelEl = btn.querySelector(".md-code-copy-label");
+      if (labelEl) {
+        labelEl.textContent = label;
+        const svgEl = btn.querySelector(".ibm-icon");
+        const nextSvg = icon(iconName, 16);
+        if (svgEl && nextSvg) {
+          svgEl.outerHTML = nextSvg;
+        }
+      } else {
+        const nextSvg = icon(iconName, 16);
+        btn.innerHTML = nextSvg
+          ? `${nextSvg}<span class="md-code-copy-label">${escapeHtml(label)}</span>`
+          : escapeHtml(label);
+      }
+    };
+
     contentEl.querySelectorAll("[data-copy-code]").forEach((btn) => {
-      btn.textContent = copyLabel;
+      setCopyButton(btn, "copy", copyLabel);
       btn.addEventListener("click", async () => {
         const block = btn.closest(".md-code-block");
         const codeEl = block ? block.querySelector("pre code") : null;
@@ -631,15 +665,16 @@
             document.execCommand("copy");
             document.body.removeChild(ta);
           }
-          btn.textContent = copiedLabel;
+          setCopyButton(btn, "checkmark", copiedLabel);
           btn.classList.add("is-copied");
           window.clearTimeout(btn._copyTimer);
           btn._copyTimer = window.setTimeout(() => {
-            btn.textContent = copyLabel;
+            setCopyButton(btn, "copy", copyLabel);
             btn.classList.remove("is-copied");
           }, 1800);
         } catch (_) {
-          btn.textContent = copyLabel;
+          setCopyButton(btn, "copy", copyLabel);
+          btn.classList.remove("is-copied");
         }
       });
     });
@@ -876,10 +911,27 @@
 
   function initBlogControls() {
     const searchEl = document.getElementById("blog-search");
+    const clearBtn = document.getElementById("blog-search-clear");
+    const syncClearBtn = () => {
+      if (clearBtn && searchEl) {
+        clearBtn.classList.toggle("is-hidden", !(searchEl.value || "").length);
+      }
+    };
     if (searchEl) {
+      syncClearBtn();
       searchEl.addEventListener("input", (e) => {
         state.blogSearchQuery = e.target.value || "";
+        syncClearBtn();
         renderBlogSection(getDict());
+      });
+    }
+    if (clearBtn && searchEl) {
+      clearBtn.addEventListener("click", () => {
+        searchEl.value = "";
+        state.blogSearchQuery = "";
+        syncClearBtn();
+        renderBlogSection(getDict());
+        searchEl.focus();
       });
     }
 
@@ -922,11 +974,18 @@
 
     const list = state.toolsList.length ? state.toolsList : FALLBACK_TOOLS;
 
+    const TOOL_ICONS = {
+      "log-viewer": "document-view",
+      "sbc-log-viewer": "activity",
+      "kmb-eta": "bus"
+    };
+
     gridEl.innerHTML = list
       .map((tool) => {
         const title = (tool.title && (tool.title[state.lang] || tool.title["zh-Hant"] || tool.title.en)) || tool.id;
         const desc = (tool.desc && (tool.desc[state.lang] || tool.desc["zh-Hant"] || tool.desc.en)) || "";
         const status = tool.status || "planned";
+        const ic = TOOL_ICONS[tool.id] || (status === "slot" ? "add" : "terminal");
         const isReady = status === "ready" && tool.url;
         const statusText =
           status === "ready"
@@ -944,16 +1003,19 @@
         const actionHtml = isReady
           ? `<a href="${escapeHtml(toolHref)}" class="tool-launch-btn">
                <span>${escapeHtml(dict.tools.launchBtn)}</span>
-               <span>&rarr;</span>
+               ${icon("launch", 16, "ibm-icon--arrow-ne")}
              </a>`
           : `<div class="tool-slot-badge">${escapeHtml(statusText)} // ./tools/</div>`;
 
         return `
           <article class="tool-card is-${escapeHtml(status)}">
             <div>
-              <div class="tool-top">
-                <span class="tool-code">${escapeHtml(tool.code || "TOOL")}</span>
-                <span class="tool-status status-${escapeHtml(status)}">${escapeHtml(statusText)}</span>
+              <div class="tool-head-row">
+                <div class="tool-icon-box">${icon(ic, 24)}</div>
+                <div class="tool-top-meta">
+                  <span class="tool-code">${escapeHtml(tool.code || "TOOL")}</span>
+                  <span class="tool-status status-${escapeHtml(status)}">${escapeHtml(statusText)}</span>
+                </div>
               </div>
               <h3 class="tool-name">${escapeHtml(title)}</h3>
               <p class="tool-desc">${escapeHtml(desc)}</p>
@@ -1292,6 +1354,21 @@
             document.execCommand("copy");
             document.body.removeChild(ta);
           }
+          const svgEl = btn.querySelector(".ibm-icon");
+          const checkSvg = icon("checkmark", 16);
+          if (svgEl && checkSvg) {
+            svgEl.outerHTML = checkSvg;
+          }
+          btn.classList.add("is-copied");
+          window.clearTimeout(btn._copyTimer);
+          btn._copyTimer = window.setTimeout(() => {
+            const curSvg = btn.querySelector(".ibm-icon");
+            const copySvg = icon("copy", 16);
+            if (curSvg && copySvg) {
+              curSvg.outerHTML = copySvg;
+            }
+            btn.classList.remove("is-copied");
+          }, 1800);
           showToast(`${getDict().contact.copied}: ${value}`);
         } catch (_) {
           showToast(value);

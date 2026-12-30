@@ -2323,6 +2323,12 @@ section[id] {
   transition: border-color 0.2s var(--cds-ease-productive), box-shadow 0.2s var(--cds-ease-productive);
 }
 
+.blog-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
 .blog-search-clear {
   position: absolute;
   right: var(--cds-spacing-02);
@@ -2348,10 +2354,581 @@ section[id] {
   box-shadow: inset 0 -2px 0 var(--ef-black);
 }
 
+/* Reading Progress Hairline */
+.blog-read-progress {
+  position: fixed;
+  top: var(--nav-height);
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 990;
+  background: rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+.blog-read-progress-bar {
+  width: 100%;
+  height: 100%;
+  background: var(--ef-yellow);
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+}
+
+/* Compact Hero While Reading */
+body.is-blog-reading .subpage-hero {
+  padding-top: var(--cds-spacing-06);
+}
+
+body.is-blog-reading .subpage-hero .section-lead,
+body.is-blog-reading .subpage-hero .telemetry-box {
+  display: none;
+}
+
+body.is-blog-reading .subpage-hero .section-title {
+  font-size: var(--ibm-type-06);
+  line-height: var(--ibm-lh-06);
+  margin-bottom: 0;
+}
+
+body.is-blog-reading .subpage-hero .ibm-hero-tabs-bar {
+  margin-top: var(--cds-spacing-05);
+}
+
+body.is-blog-reading .subpage-section {
+  padding-top: var(--cds-spacing-07);
+}
+
+/* List View — 4-Col Sticky Aside */
+.blog-aside-head {
+  position: relative;
+  border-top: 2px solid var(--ibm-gray-100);
+  padding-top: var(--cds-spacing-05);
+  margin-bottom: var(--cds-spacing-06);
+}
+
+.blog-aside-head::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 32px;
+  height: 2px;
+  background: var(--ef-yellow);
+}
+
+.blog-aside-eyebrow {
+  color: var(--ibm-gray-70);
+}
+
+.blog-aside-count {
+  display: flex;
+  align-items: baseline;
+  gap: var(--cds-spacing-03);
+  margin-top: var(--cds-spacing-03);
+}
+
+.blog-count-num {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 3.2vw, 3rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ibm-gray-100);
+}
+
+.blog-count-unit {
+  color: var(--ibm-gray-70);
+  font-weight: 700;
+}
+
+.blog-index-aside .blog-search-wrap {
+  min-width: 0;
+  width: 100%;
+  margin-bottom: var(--cds-spacing-06);
+}
+
+.blog-index-aside .blog-search-icon {
+  left: 10px;
+}
+
+.blog-index-aside .blog-search-clear {
+  right: 4px;
+  width: 28px;
+  height: 28px;
+}
+
+.blog-index-aside .blog-search-input {
+  padding: var(--cds-spacing-04) 34px var(--cds-spacing-04) var(--cds-spacing-07);
+  font-size: 0.78rem;
+}
+
+.blog-aside-block {
+  border-top: 1px solid var(--ibm-gray-20);
+  padding-top: var(--cds-spacing-05);
+}
+
+.blog-aside-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cds-spacing-03);
+  margin-bottom: var(--cds-spacing-04);
+}
+
+.blog-aside-block-head .mono-micro {
+  color: var(--ibm-gray-70);
+  font-weight: 700;
+}
+
+.blog-tag-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cds-spacing-02);
+}
+
+.blog-tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cds-spacing-02);
+  font-family: var(--font-mono);
+  font-size: var(--ibm-type-01);
+  line-height: var(--ibm-lh-01);
+  padding: var(--cds-spacing-02) var(--cds-spacing-03);
+  background: var(--ibm-white);
+  border: 1px solid var(--ibm-gray-20);
+  color: var(--ibm-gray-100);
+  transition: background 120ms var(--ibm-ease-productive), border-color 120ms var(--ibm-ease-productive), color 120ms var(--ibm-ease-productive);
+}
+
+.blog-tag-chip:hover {
+  border-color: var(--ibm-gray-100);
+  background: var(--ibm-gray-10);
+}
+
+.blog-tag-chip.is-active {
+  background: var(--ibm-gray-100);
+  border-color: var(--ibm-gray-100);
+  color: var(--ef-yellow);
+}
+
+.blog-tag-count {
+  opacity: 0.6;
+  font-size: 0.68rem;
+}
+
+.blog-reset-btn {
+  font-family: var(--font-mono);
+  font-size: var(--ibm-type-01);
+  font-weight: 700;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--ibm-gray-100);
+  text-decoration: underline;
+  text-decoration-color: var(--ef-yellow-dim);
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+.blog-reset-btn:hover {
+  background: var(--ef-yellow);
+  text-decoration-color: var(--ibm-black);
+}
+
+/* List View — 12-Col Editorial Content */
+.blog-active-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--cds-spacing-03);
+  padding: var(--cds-spacing-03) var(--cds-spacing-05);
+  margin-bottom: var(--cds-spacing-05);
+  background: var(--ibm-white);
+  border: 1px solid var(--ibm-gray-20);
+  border-left: 3px solid var(--ef-yellow);
+  font-family: var(--font-mono);
+  font-size: var(--ibm-type-01);
+  color: var(--ibm-gray-100);
+}
+
+.blog-active-filter-chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--cds-spacing-02);
+}
+
+/* Featured Lead Card */
+.blog-featured-wrap {
+  margin-bottom: var(--cds-spacing-07);
+}
+
+.blog-featured-wrap:empty {
+  display: none;
+  margin-bottom: 0;
+}
+
+.blog-featured-card {
+  background: var(--ibm-gray-100);
+  color: var(--ibm-white);
+  border-top: 3px solid var(--ef-yellow);
+  clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 0 100%);
+  cursor: pointer;
+  transition: background 150ms var(--ibm-ease-productive);
+}
+
+.blog-featured-card:hover {
+  background: var(--ibm-gray-90);
+}
+
+.blog-featured-card:hover .blog-featured-title {
+  color: var(--ef-yellow);
+}
+
+.blog-featured-head {
+  padding: var(--cds-spacing-04) var(--cds-spacing-06);
+  border-bottom: 1px solid var(--ibm-gray-80);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--cds-spacing-03);
+}
+
+.blog-featured-meta-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--cds-spacing-03);
+}
+
+.blog-featured-badge {
+  background: var(--ef-yellow);
+  color: var(--ibm-black);
+  padding: var(--cds-spacing-01) var(--cds-spacing-03);
+  font-family: var(--font-mono);
+  font-size: var(--ibm-type-01);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.blog-featured-cat {
+  font-family: var(--font-mono);
+  font-size: var(--ibm-type-01);
+  color: var(--ibm-gray-30);
+  letter-spacing: 0.06em;
+}
+
+.blog-featured-card .blog-code {
+  background: var(--ibm-gray-90);
+  color: var(--ef-yellow);
+  border: 1px solid var(--ibm-gray-70);
+}
+
+.blog-featured-card .blog-date {
+  color: var(--ibm-gray-30);
+  font-family: var(--font-mono);
+  font-size: var(--ibm-type-01);
+}
+
+.blog-featured-body {
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(220px, 4fr);
+}
+
+.blog-featured-main {
+  padding: var(--cds-spacing-06);
+  min-width: 0;
+}
+
+.blog-featured-title {
+  margin: 0 0 var(--cds-spacing-04);
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--ibm-white);
+  transition: color 150ms var(--ibm-ease-productive);
+}
+
+.blog-title-trigger {
+  all: unset;
+  cursor: pointer;
+  display: inline;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+
+.blog-title-trigger:focus-visible {
+  outline: 2px solid var(--ef-yellow);
+  outline-offset: 2px;
+}
+
+.blog-featured-summary {
+  margin: 0 0 var(--cds-spacing-05);
+  max-width: 60ch;
+  font-size: var(--ibm-type-02);
+  line-height: var(--ibm-lh-04);
+  color: var(--ibm-gray-30);
+}
+
+.blog-featured-card .blog-tag {
+  background: var(--ibm-gray-90);
+  border-color: var(--ibm-gray-70);
+  color: var(--ibm-gray-10);
+}
+
+.blog-tag-btn {
+  cursor: pointer;
+  transition: border-color 120ms var(--ibm-ease-productive), color 120ms var(--ibm-ease-productive), background 120ms var(--ibm-ease-productive);
+}
+
+.blog-featured-card .blog-tag-btn:hover {
+  border-color: var(--ef-yellow);
+  color: var(--ef-yellow);
+}
+
+.blog-featured-side {
+  padding: var(--cds-spacing-06);
+  border-left: 1px solid var(--ibm-gray-80);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--cds-spacing-05);
+  min-width: 0;
+}
+
+.blog-featured-side-meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cds-spacing-03);
+}
+
+.blog-featured-path,
+.blog-featured-bilingual {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cds-spacing-02);
+  font-family: var(--font-mono);
+  font-size: var(--ibm-type-01);
+  line-height: 1.45;
+  color: var(--ibm-gray-30);
+  overflow-wrap: anywhere;
+}
+
+.blog-featured-cta {
+  width: 100%;
+  justify-content: space-between;
+  padding: var(--cds-spacing-04) var(--cds-spacing-05);
+  font-size: 0.85rem;
+}
+
+.blog-featured-cta:hover .ibm-icon--arrow-right {
+  transform: translateX(3px);
+}
+
+/* Editorial 4/12 Index Rows */
+.blog-index-header {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  column-gap: var(--cds-spacing-06);
+  padding: 0 var(--cds-spacing-06) var(--cds-spacing-03);
+  color: var(--ibm-gray-60);
+  border-bottom: 1px solid var(--ibm-gray-100);
+  font-weight: 700;
+}
+
+.blog-index-list {
+  background: var(--ibm-white);
+  border: 1px solid var(--ibm-gray-20);
+  border-top: 0;
+}
+
+.blog-index-list--standalone {
+  border-top: 1px solid var(--ibm-gray-20);
+}
+
+.blog-index-list:empty {
+  display: none;
+}
+
+.blog-index-row {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) auto;
+  column-gap: var(--cds-spacing-06);
+  align-items: start;
+  padding: var(--cds-spacing-06);
+  border-bottom: 1px solid var(--ibm-gray-20);
+  border-left: 3px solid transparent;
+  background: var(--ibm-white);
+  cursor: pointer;
+  transition: background 150ms var(--ibm-ease-productive), border-left-color 150ms var(--ibm-ease-productive);
+}
+
+.blog-index-row:last-child {
+  border-bottom: 0;
+}
+
+.blog-index-row:hover {
+  background: var(--ibm-gray-10);
+  border-left-color: var(--ef-yellow);
+}
+
+.blog-row-meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cds-spacing-02);
+  min-width: 0;
+}
+
+.blog-row-meta-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--cds-spacing-02);
+}
+
+.blog-row-cat {
+  font-family: var(--font-mono);
+  font-size: var(--ibm-type-01);
+  color: var(--ibm-gray-70);
+  letter-spacing: 0.06em;
+}
+
+.blog-row-path {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cds-spacing-02);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: var(--ibm-gray-60);
+  overflow-wrap: anywhere;
+  margin-top: var(--cds-spacing-02);
+}
+
+.blog-row-main {
+  min-width: 0;
+}
+
+.blog-row-title {
+  margin: 0 0 var(--cds-spacing-02);
+  font-family: var(--font-display);
+  font-size: var(--ibm-type-05);
+  line-height: var(--ibm-lh-05);
+  font-weight: 700;
+  color: var(--ibm-gray-100);
+}
+
+.blog-row-summary {
+  margin: 0 0 var(--cds-spacing-04);
+  max-width: 62ch;
+  font-size: var(--ibm-type-02);
+  line-height: var(--ibm-lh-03);
+  color: var(--ibm-gray-70);
+}
+
+.blog-index-row .blog-tag {
+  cursor: pointer;
+  transition: background 120ms var(--ibm-ease-productive), border-color 120ms var(--ibm-ease-productive), color 120ms var(--ibm-ease-productive);
+}
+
+.blog-index-row:hover .blog-tag {
+  background: var(--ibm-white);
+}
+
+.blog-index-row .blog-tag:hover {
+  border-color: var(--ibm-gray-100);
+  background: var(--ibm-gray-100);
+  color: var(--ef-yellow);
+}
+
+.blog-row-action {
+  display: flex;
+  align-items: center;
+  align-self: center;
+}
+
+.blog-row-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cds-spacing-03);
+  padding: var(--cds-spacing-03) var(--cds-spacing-04);
+  background: var(--ibm-gray-10);
+  border: 1px solid var(--ibm-gray-20);
+  color: var(--ibm-gray-100);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background 150ms var(--ibm-ease-productive), color 150ms var(--ibm-ease-productive), border-color 150ms var(--ibm-ease-productive);
+}
+
+.blog-index-row:hover .blog-row-btn,
+.blog-row-btn:hover {
+  background: var(--ibm-gray-100);
+  border-color: var(--ibm-gray-100);
+  color: var(--ef-yellow);
+}
+
+.blog-index-row:hover .blog-row-btn .ibm-icon--arrow-right,
+.blog-row-btn:hover .ibm-icon--arrow-right {
+  transform: translateX(3px);
+}
+
+/* Empty State Panel */
+.blog-empty-panel {
+  grid-column: 1 / -1;
+  background: var(--ibm-white);
+  border: 1px solid var(--ibm-gray-20);
+  border-top: 3px solid var(--ibm-gray-100);
+  padding: var(--cds-spacing-09) var(--cds-spacing-07);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--cds-spacing-04);
+}
+
+.blog-empty-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--ibm-type-05);
+  line-height: var(--ibm-lh-05);
+  font-weight: 700;
+  color: var(--ibm-gray-100);
+}
+
+.blog-empty-text {
+  margin: 0;
+  max-width: 48ch;
+  font-size: var(--ibm-type-02);
+  line-height: var(--ibm-lh-03);
+  color: var(--ibm-gray-70);
+}
+
+.blog-empty-panel .blog-reset-btn {
+  margin-top: var(--cds-spacing-02);
+  padding: var(--cds-spacing-03) var(--cds-spacing-05);
+  border: 1px solid var(--ibm-gray-100);
+  background: var(--ibm-gray-100);
+  color: var(--ef-yellow);
+  text-decoration: none;
+  letter-spacing: 0.06em;
+  transition: background 150ms var(--ibm-ease-productive), color 150ms var(--ibm-ease-productive);
+}
+
+.blog-empty-panel .blog-reset-btn:hover {
+  background: var(--ef-yellow);
+  color: var(--ibm-black);
+}
+
 .blog-reader-view {
-  background: var(--cds-layer-light-01);
-  border: 1px solid var(--cds-border-subtle-light);
-  border-top: 4px solid var(--ef-yellow);
+  background: var(--ibm-white);
+  border: 1px solid var(--ibm-gray-20);
+  border-top: 3px solid var(--ef-yellow);
 }
 
 .blog-reader-bar {
@@ -2363,6 +2940,96 @@ section[id] {
   justify-content: space-between;
   gap: var(--cds-spacing-04);
   flex-wrap: wrap;
+}
+
+.blog-reader-bar-right {
+  display: flex;
+  align-items: center;
+  gap: var(--cds-spacing-04);
+  flex-wrap: wrap;
+}
+
+.blog-reader-bar #blog-reader-code,
+.blog-reader-bar #blog-reader-category,
+.blog-reader-bar #blog-reader-date,
+.blog-reader-bar #blog-reader-readtime {
+  display: none;
+}
+
+.blog-reader-cat-badge {
+  color: var(--ibm-gray-30);
+}
+
+.blog-reader-readtime {
+  color: var(--ef-yellow);
+}
+
+.blog-copy-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cds-spacing-02);
+  padding: var(--cds-spacing-02) var(--cds-spacing-04);
+  background: transparent;
+  border: 1px solid var(--ibm-gray-70);
+  color: var(--ibm-gray-10);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  transition: background 150ms var(--ibm-ease-productive), border-color 150ms var(--ibm-ease-productive), color 150ms var(--ibm-ease-productive);
+}
+
+.blog-copy-link-btn:hover,
+.blog-copy-link-btn.is-copied {
+  background: var(--ef-yellow);
+  border-color: var(--ef-yellow);
+  color: var(--ibm-black);
+}
+
+.blog-article-header {
+  padding: var(--cds-spacing-08) var(--cds-spacing-09) var(--cds-spacing-07);
+  background: var(--ibm-white);
+  border-bottom: 1px solid var(--ibm-gray-20);
+}
+
+.blog-article-eyebrow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--cds-spacing-03);
+  font-family: var(--font-mono);
+  font-size: var(--ibm-type-01);
+  color: var(--ibm-gray-70);
+  margin-bottom: var(--cds-spacing-04);
+}
+
+.blog-article-cat {
+  font-weight: 700;
+  color: var(--ibm-gray-100);
+  letter-spacing: 0.06em;
+}
+
+.blog-article-readtime {
+  color: var(--ibm-gray-70);
+}
+
+.blog-article-title {
+  margin: 0 0 var(--cds-spacing-04);
+  font-family: var(--font-display);
+  font-size: calc(clamp(1.7rem, 3vw, 2.35rem) * var(--ibm-type-scale-factor));
+  line-height: 1.22;
+  font-weight: 700;
+  color: var(--ibm-gray-100);
+  max-width: 32ch;
+}
+
+.blog-article-summary {
+  margin: 0 0 var(--cds-spacing-05);
+  max-width: 68ch;
+  font-size: var(--ibm-type-03);
+  line-height: var(--ibm-lh-05);
+  color: var(--ibm-gray-70);
 }
 
 .blog-back-btn {
@@ -2384,37 +3051,152 @@ section[id] {
   filter: brightness(1.06);
 }
 
-/* Carbon Editorial Two-Column Reader Shell + Sticky "On This Page" TOC */
+/* IBM 16-Col 12/4 Editorial Reader Shell + Sticky "On This Page" TOC */
 .blog-reader-shell {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 248px;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
   align-items: start;
 }
 
-.blog-reader-shell.no-toc {
-  grid-template-columns: 1fr;
-}
-
 .blog-reader-body {
+  grid-column: 1 / span 12;
   padding: var(--cds-spacing-08) var(--cds-spacing-09);
   min-width: 0;
 }
 
+.blog-reader-shell.no-toc .blog-reader-body {
+  grid-column: 1 / -1;
+}
+
 .blog-toc-aside {
-  border-left: 1px solid var(--cds-border-subtle-light);
+  grid-column: 13 / span 4;
+  border-left: 1px solid var(--ibm-gray-20);
   padding: var(--cds-spacing-07) var(--cds-spacing-05);
   align-self: stretch;
-  background: var(--cds-layer-light-02);
+  background: var(--ibm-gray-10);
+  min-width: 0;
+}
+
+.blog-rail-actions {
+  flex-shrink: 0;
+  margin-top: var(--cds-spacing-06);
+  padding-top: var(--cds-spacing-05);
+  border-top: 1px solid var(--ibm-gray-20);
+}
+
+.blog-top-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cds-spacing-02);
+  padding: var(--cds-spacing-03) var(--cds-spacing-04);
+  background: var(--ibm-white);
+  border: 1px solid var(--ibm-gray-30);
+  color: var(--ibm-gray-100);
+  font-family: var(--font-mono);
+  font-size: var(--ibm-type-01);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  transition: background 150ms var(--ibm-ease-productive), border-color 150ms var(--ibm-ease-productive), color 150ms var(--ibm-ease-productive);
+}
+
+.blog-top-btn:hover {
+  background: var(--ibm-gray-100);
+  border-color: var(--ibm-gray-100);
+  color: var(--ef-yellow);
+}
+
+.ibm-icon--up {
+  transform: rotate(180deg);
+}
+
+/* Prev / Next Reader Pager */
+.blog-reader-pager {
+  margin-top: var(--cds-spacing-10);
+  padding-top: var(--cds-spacing-07);
+  border-top: 1px solid var(--ibm-gray-20);
+}
+
+.blog-reader-pager:empty {
+  display: none;
+}
+
+.blog-pager-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1px;
+  background: var(--ibm-gray-20);
+  border: 1px solid var(--ibm-gray-20);
+}
+
+.blog-pager-empty {
+  background: var(--ibm-white);
+}
+
+.blog-pager-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cds-spacing-02);
+  width: 100%;
+  text-align: left;
+  padding: var(--cds-spacing-05) var(--cds-spacing-06);
+  background: var(--ibm-white);
+  border: 0;
+  border-top: 2px solid transparent;
+  color: var(--ibm-gray-100);
+  transition: background 150ms var(--ibm-ease-productive), border-top-color 150ms var(--ibm-ease-productive);
+}
+
+.blog-pager-card:only-child {
+  grid-column: 1 / -1;
+}
+
+.blog-pager-card.is-next {
+  text-align: right;
+  align-items: flex-end;
+}
+
+.blog-pager-card:hover {
+  background: var(--ibm-gray-10);
+  border-top-color: var(--ef-yellow);
+}
+
+.blog-pager-dir {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cds-spacing-02);
+  font-family: var(--font-mono);
+  font-size: var(--ibm-type-01);
+  font-weight: 700;
+  color: var(--ibm-gray-70);
+}
+
+.blog-pager-title {
+  font-family: var(--font-display);
+  font-size: var(--ibm-type-03);
+  line-height: var(--ibm-lh-04);
+  font-weight: 700;
+  color: var(--ibm-gray-100);
+}
+
+.blog-pager-sub {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ibm-gray-60);
 }
 
 .blog-toc-sticky {
   position: sticky;
   top: calc(var(--nav-height) + var(--cds-spacing-06));
   max-height: calc(100vh - var(--nav-height) - var(--cds-spacing-09));
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .blog-toc-title {
+  flex-shrink: 0;
   font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 700;
@@ -2425,9 +3207,31 @@ section[id] {
 }
 
 .blog-toc-nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ibm-gray-30) transparent;
   display: flex;
   flex-direction: column;
   border-left: 1px solid var(--cds-border-subtle-light);
+}
+
+.blog-toc-nav::-webkit-scrollbar {
+  width: 4px;
+}
+
+.blog-toc-nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.blog-toc-nav::-webkit-scrollbar-thumb {
+  background: var(--ibm-gray-30);
+}
+
+.blog-toc-nav::-webkit-scrollbar-thumb:hover {
+  background: var(--ibm-gray-60);
 }
 
 .blog-toc-link {
@@ -2804,6 +3608,10 @@ section[id] {
   overflow-wrap: break-word;
 }
 
+.markdown-body > *:first-child {
+  margin-top: 0;
+}
+
 .markdown-body h1,
 .markdown-body h2,
 .markdown-body h3,
@@ -2995,6 +3803,32 @@ section[id] {
   overflow-x: auto;
   margin: var(--cds-spacing-06) 0;
   border-top: 1px solid var(--cds-border-subtle-light);
+  scrollbar-width: thin;
+  scrollbar-color: var(--ibm-gray-50) var(--ibm-gray-10);
+  background:
+    linear-gradient(to right, var(--ibm-white) 30%, rgba(255, 255, 255, 0)) left center,
+    linear-gradient(to left, var(--ibm-white) 30%, rgba(255, 255, 255, 0)) right center,
+    radial-gradient(farthest-side at 0 50%, rgba(22, 22, 22, 0.2), rgba(22, 22, 22, 0)) left center,
+    radial-gradient(farthest-side at 100% 50%, rgba(22, 22, 22, 0.2), rgba(22, 22, 22, 0)) right center;
+  background-repeat: no-repeat;
+  background-size: 40px 100%, 40px 100%, 14px 100%, 14px 100%;
+  background-attachment: local, local, scroll, scroll;
+}
+
+.md-table-wrap::-webkit-scrollbar {
+  height: 6px;
+}
+
+.md-table-wrap::-webkit-scrollbar-track {
+  background: var(--ibm-gray-10);
+}
+
+.md-table-wrap::-webkit-scrollbar-thumb {
+  background: var(--ibm-gray-50);
+}
+
+.md-table-wrap::-webkit-scrollbar-thumb:hover {
+  background: var(--ibm-gray-100);
 }
 
 .markdown-body table {
@@ -3490,8 +4324,20 @@ section[id] {
     grid-template-columns: 1fr;
   }
 
+  .blog-index-aside {
+    position: static;
+    background: var(--ibm-white);
+    border: 1px solid var(--ibm-gray-20);
+    padding: var(--cds-spacing-05);
+    margin-bottom: var(--cds-spacing-06);
+  }
+
   .blog-reader-shell {
     grid-template-columns: 1fr;
+  }
+
+  .blog-reader-body {
+    grid-column: 1 / -1;
   }
 
   .blog-toc-aside {
@@ -3500,6 +4346,34 @@ section[id] {
 
   .blog-toc-mobile {
     display: block;
+  }
+}
+
+@media (max-width: 900px) {
+  .blog-featured-body {
+    grid-template-columns: 1fr;
+  }
+
+  .blog-featured-side {
+    border-left: 0;
+    border-top: 1px solid var(--ibm-gray-80);
+  }
+
+  .blog-index-header {
+    display: none;
+  }
+
+  .blog-index-list {
+    border-top: 1px solid var(--ibm-gray-20);
+  }
+
+  .blog-index-row {
+    grid-template-columns: 1fr;
+    row-gap: var(--cds-spacing-04);
+  }
+
+  .blog-row-action {
+    align-self: flex-start;
   }
 }
 
@@ -3625,10 +4499,48 @@ section[id] {
 
   .blog-reader-bar {
     padding: var(--cds-spacing-04) var(--cds-spacing-05);
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cds-spacing-03);
   }
 
+  .blog-reader-bar-right {
+    flex-wrap: nowrap;
+    gap: var(--cds-spacing-03);
+  }
+
+  .blog-reader-bar .blog-modal-meta {
+    display: none;
+  }
+
+  .blog-back-btn {
+    white-space: nowrap;
+  }
+
+  .blog-article-header,
   .blog-reader-body {
     padding: var(--cds-spacing-06) var(--cds-spacing-05);
+  }
+
+  .blog-featured-head,
+  .blog-featured-main,
+  .blog-featured-side,
+  .blog-index-row {
+    padding: var(--cds-spacing-05);
+  }
+
+  .blog-pager-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .blog-pager-card.is-next {
+    text-align: left;
+    align-items: flex-start;
+  }
+
+  .blog-modal-file {
+    display: none;
   }
 
   .blog-search-wrap {
@@ -3685,7 +4597,17 @@ section[id] {
     animation: none;
   }
   .ibm-icon,
-  .blog-toc-chevron {
+  .blog-toc-chevron,
+  .blog-read-progress-bar,
+  .blog-featured-card,
+  .blog-featured-title,
+  .blog-index-row,
+  .blog-row-btn,
+  .blog-tag-chip,
+  .blog-tag-btn,
+  .blog-copy-link-btn,
+  .blog-top-btn,
+  .blog-pager-card {
     transition: none;
   }
 }

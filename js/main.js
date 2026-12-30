@@ -16,6 +16,7 @@
     activeMissionIndex: 0,
     activeProjectFilter: "all",
     activeBlogFilter: "all",
+    activeBlogTag: null,
     blogSearchQuery: "",
     activeBlogSlug: null,
     blogPosts: [],
@@ -503,10 +504,103 @@
     checkBlogRoute(true);
   }
 
+  function getCategoryLabel(categoryKey, dict) {
+    const filters = dict && dict.blog && Array.isArray(dict.blog.filters) ? dict.blog.filters : [];
+    const match = filters.find((f) => f.key === categoryKey);
+    if (match && match.label) return match.label;
+    return categoryKey ? String(categoryKey).toUpperCase() : "";
+  }
+
+  function estimateReadMinutes(mdText, dict) {
+    const cleaned = String(mdText || "")
+      .replace(/```/g, " ")
+      .replace(/\((?:https?:\/\/|\/|\.\/)[^)\s]*\)/g, " ");
+    const cjkMatches = cleaned.match(/[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/g);
+    const cjkCount = cjkMatches ? cjkMatches.length : 0;
+    const nonCjk = cleaned.replace(/[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/g, " ");
+    const latinMatches = nonCjk.match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g);
+    const latinCount = latinMatches ? latinMatches.length : 0;
+    const mins = Math.max(1, Math.ceil(cjkCount / 350 + latinCount / 200));
+    const b = (dict && dict.blog) || {};
+    const prefix = typeof b.readTimePrefix === "string" ? b.readTimePrefix : "";
+    const unit = typeof b.readTimeUnit === "string" ? b.readTimeUnit : " MIN READ";
+    return `${prefix}${mins}${unit}`;
+  }
+
+  async function copyTextToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+  }
+
+  function resetBlogFilters() {
+    state.activeBlogFilter = "all";
+    state.activeBlogTag = null;
+    state.blogSearchQuery = "";
+    const searchEl = document.getElementById("blog-search");
+    if (searchEl) searchEl.value = "";
+    const clearBtn = document.getElementById("blog-search-clear");
+    if (clearBtn) clearBtn.classList.add("is-hidden");
+    renderBlogSection(getDict());
+  }
+
+  function buildBlogIndexRowHtml(post, dict) {
+    const title = (post.title && (post.title[state.lang] || post.title["zh-Hant"] || post.title.en)) || post.slug;
+    const summary =
+      (post.summary && (post.summary[state.lang] || post.summary["zh-Hant"] || post.summary.en)) || "";
+    const mdFile = (post.files && post.files[state.lang]) || (state.lang === "en" ? "en.md" : "zh.md");
+    const catLabel = getCategoryLabel(post.category, dict);
+    return `
+      <article class="blog-index-row" data-card-slug="${escapeHtml(post.slug)}">
+        <div class="blog-row-meta">
+          <div class="blog-row-meta-top">
+            <span class="blog-code">${escapeHtml(post.code || "LOG")}</span>
+            ${catLabel ? `<span class="blog-row-cat">${escapeHtml(catLabel)}</span>` : ""}
+          </div>
+          <span class="blog-date">${escapeHtml(post.date || "")}</span>
+          <div class="blog-row-path">${icon("document", 16)}<span>./blog/${escapeHtml(post.slug)}/${escapeHtml(mdFile)}</span></div>
+        </div>
+        <div class="blog-row-main">
+          <h3 class="blog-row-title">
+            <button type="button" class="blog-title-trigger" data-open-post="${escapeHtml(post.slug)}">${escapeHtml(title)}</button>
+          </h3>
+          <p class="blog-row-summary">${escapeHtml(summary)}</p>
+          <div class="tag-row">
+            ${(post.tags || [])
+              .map(
+                (t) =>
+                  `<button type="button" class="blog-tag${state.activeBlogTag === t ? " is-active" : ""}" data-blog-tag="${escapeHtml(
+                    t
+                  )}">${escapeHtml(t)}</button>`
+              )
+              .join("")}
+          </div>
+        </div>
+        <div class="blog-row-action">
+          <button type="button" class="blog-row-btn" data-open-post="${escapeHtml(post.slug)}">
+            <span>${escapeHtml(dict.blog.readArticle)}</span>
+            ${icon("arrow-right", 16, "ibm-icon--arrow-right")}
+          </button>
+        </div>
+      </article>
+    `;
+  }
+
   function renderBlogSection(dict) {
     const filterEl = document.getElementById("blog-filters");
     const gridEl = document.getElementById("blog-grid");
     if (!filterEl || !gridEl) return;
+
+    const posts = state.blogPosts.length ? state.blogPosts : FALLBACK_BLOG_POSTS;
 
     filterEl.innerHTML = dict.blog.filters
       .map(
@@ -526,7 +620,14 @@
 
     filterEl.querySelectorAll(".filter-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.activeBlogFilter = btn.getAttribute("data-blog-filter");
+        const nextFilter = btn.getAttribute("data-blog-filter");
+        state.activeBlogFilter = nextFilter;
+        if (state.activeBlogTag) {
+          const allPosts = state.blogPosts.length ? state.blogPosts : FALLBACK_BLOG_POSTS;
+          const scoped = allPosts.filter((p) => nextFilter === "all" || p.category === nextFilter);
+          const stillExists = scoped.some((p) => Array.isArray(p.tags) && p.tags.includes(state.activeBlogTag));
+          if (!stillExists) state.activeBlogTag = null;
+        }
         renderBlogSection(getDict());
         if (state.activeBlogSlug) {
           closeBlogReader(true);
@@ -534,11 +635,48 @@
       });
     });
 
-    const posts = state.blogPosts.length ? state.blogPosts : FALLBACK_BLOG_POSTS;
+    const categoryPosts = posts.filter((p) => state.activeBlogFilter === "all" || p.category === state.activeBlogFilter);
+
+    // Derive tag counts from category-scoped posts
+    const tagCounts = new Map();
+    categoryPosts.forEach((p) => {
+      (p.tags || []).forEach((t) => {
+        if (!t) return;
+        tagCounts.set(t, (tagCounts.get(t) || 0) + 1);
+      });
+    });
+    if (state.activeBlogTag && !tagCounts.has(state.activeBlogTag)) {
+      state.activeBlogTag = null;
+    }
+
+    const sortedTags = Array.from(tagCounts.entries()).sort((a, b) => {
+      if (b[1] !== a[1]) return b[1] - a[1];
+      return a[0].localeCompare(b[0]);
+    });
+
+    const tagFiltersEl = document.getElementById("blog-tag-filters");
+    if (tagFiltersEl) {
+      tagFiltersEl.innerHTML = sortedTags
+        .map(([tag, count]) => {
+          const isActive = state.activeBlogTag === tag;
+          return `
+            <button type="button" class="blog-tag-chip${isActive ? " is-active" : ""}" data-blog-tag="${escapeHtml(
+              tag
+            )}" aria-pressed="${isActive ? "true" : "false"}">
+              <span>${escapeHtml(tag)}</span>
+              <span class="blog-tag-count">${count}</span>
+            </button>
+          `;
+        })
+        .join("");
+    }
+
     const q = state.blogSearchQuery.trim().toLowerCase();
 
-    const filtered = posts.filter((p) => {
-      if (state.activeBlogFilter !== "all" && p.category !== state.activeBlogFilter) return false;
+    const filtered = categoryPosts.filter((p) => {
+      if (state.activeBlogTag && !(Array.isArray(p.tags) && p.tags.includes(state.activeBlogTag))) {
+        return false;
+      }
       if (!q) return true;
       const hay = [
         p.slug,
@@ -555,63 +693,154 @@
       return hay.includes(q);
     });
 
+    const resetBtn = document.getElementById("blog-filter-reset");
+    if (resetBtn) {
+      const hasAnyFilter = Boolean(state.activeBlogTag || q || state.activeBlogFilter !== "all");
+      resetBtn.classList.toggle("is-hidden", !hasAnyFilter);
+    }
+
+    const countNumEl = document.getElementById("blog-count-num");
     const countEl = document.getElementById("blog-count");
-    if (countEl) {
+    if (countNumEl) {
+      countNumEl.textContent = String(filtered.length).padStart(2, "0");
+    } else if (countEl) {
       countEl.textContent = `${String(filtered.length).padStart(2, "0")} ${dict.blog.postCountUnit || "POSTS"}`;
     }
 
+    const activeBarEl = document.getElementById("blog-active-filter-bar");
+    if (activeBarEl) {
+      if (state.activeBlogTag || q) {
+        const chips = [];
+        if (state.activeBlogTag) {
+          chips.push(`<span class="blog-tag-chip is-active">#${escapeHtml(state.activeBlogTag)}</span>`);
+        }
+        if (q) {
+          chips.push(`<span class="blog-tag-chip">&ldquo;${escapeHtml(state.blogSearchQuery.trim())}&rdquo;</span>`);
+        }
+        activeBarEl.innerHTML = `
+          <div class="blog-active-filter-chips">
+            <span class="mono-micro">${escapeHtml(dict.blog.activeFilterPrefix || "FILTERED")}</span>
+            ${chips.join("")}
+          </div>
+          <button type="button" class="blog-reset-btn" data-reset-blog-filters="true">${escapeHtml(
+            dict.blog.resetFilters || "RESET"
+          )}</button>
+        `;
+        activeBarEl.classList.remove("is-hidden");
+      } else {
+        activeBarEl.innerHTML = "";
+        activeBarEl.classList.add("is-hidden");
+      }
+    }
+
+    const featuredEl = document.getElementById("blog-featured");
+    const indexHeaderEl = document.getElementById("blog-index-header");
+
     if (!filtered.length) {
-      gridEl.innerHTML = `<div class="dossier-panel">${escapeHtml(dict.blog.empty)}</div>`;
+      if (featuredEl) featuredEl.innerHTML = "";
+      if (indexHeaderEl) indexHeaderEl.classList.add("is-hidden");
+      gridEl.classList.add("blog-index-list--standalone");
+      gridEl.innerHTML = `
+        <div class="dossier-panel blog-empty-panel">
+          <p>${escapeHtml(dict.blog.empty)}</p>
+          <button type="button" class="blog-reset-btn" data-reset-blog-filters="true">${escapeHtml(
+            dict.blog.resetFilters || "RESET"
+          )}</button>
+        </div>
+      `;
       return;
     }
 
-    gridEl.innerHTML = filtered
-      .map((post) => {
-        const title = (post.title && (post.title[state.lang] || post.title["zh-Hant"] || post.title.en)) || post.slug;
-        const summary =
-          (post.summary && (post.summary[state.lang] || post.summary["zh-Hant"] || post.summary.en)) || "";
-        const mdFile = (post.files && post.files[state.lang]) || (state.lang === "en" ? "en.md" : "zh.md");
-        return `
-          <article class="blog-card">
-            <div>
-              <div class="blog-card-top">
-                <span class="blog-code">${escapeHtml(post.code || "LOG")}</span>
-                <span class="blog-date">${escapeHtml(post.date || "")}</span>
-              </div>
-              <h3 class="blog-card-title">${escapeHtml(title)}</h3>
-              <div class="blog-card-path">${icon("document", 16)}<span>./blog/${escapeHtml(post.slug)}/${escapeHtml(mdFile)}</span></div>
-              <p class="blog-card-summary">${escapeHtml(summary)}</p>
+    const showFeatured = !q && !state.activeBlogTag && filtered.length > 0;
+    if (showFeatured && featuredEl) {
+      const lead = filtered[0];
+      const rest = filtered.slice(1);
+      const leadTitle = (lead.title && (lead.title[state.lang] || lead.title["zh-Hant"] || lead.title.en)) || lead.slug;
+      const leadSummary =
+        (lead.summary && (lead.summary[state.lang] || lead.summary["zh-Hant"] || lead.summary.en)) || "";
+      const leadFile = (lead.files && lead.files[state.lang]) || (state.lang === "en" ? "en.md" : "zh.md");
+      const leadCat = getCategoryLabel(lead.category, dict);
+
+      featuredEl.innerHTML = `
+        <article class="blog-featured-card" data-card-slug="${escapeHtml(lead.slug)}">
+          <div class="blog-featured-head">
+            <div class="blog-featured-meta-left">
+              <span class="blog-featured-badge">${escapeHtml(dict.blog.featuredBadge || "LATEST // FEATURED")}</span>
+              <span class="blog-code">${escapeHtml(lead.code || "LOG")}</span>
+              ${leadCat ? `<span class="blog-featured-cat">${escapeHtml(leadCat)}</span>` : ""}
             </div>
-            <div class="blog-card-foot">
+            <span class="blog-date">${escapeHtml(lead.date || "")}</span>
+          </div>
+          <div class="blog-featured-body">
+            <div class="blog-featured-main">
+              <h2 class="blog-featured-title">
+                <button type="button" class="blog-title-trigger" data-open-post="${escapeHtml(lead.slug)}">${escapeHtml(
+                  leadTitle
+                )}</button>
+              </h2>
+              <p class="blog-featured-summary">${escapeHtml(leadSummary)}</p>
               <div class="tag-row">
-                ${(post.tags || []).map((t) => `<span class="blog-tag">${escapeHtml(t)}</span>`).join("")}
+                ${(lead.tags || [])
+                  .map(
+                    (t) =>
+                      `<button type="button" class="tech-tag blog-tag-btn" data-blog-tag="${escapeHtml(t)}">${escapeHtml(
+                        t
+                      )}</button>`
+                  )
+                  .join("")}
               </div>
-              <button type="button" class="blog-read-btn" data-open-post="${escapeHtml(post.slug)}">
+            </div>
+            <div class="blog-featured-side">
+              <div class="blog-featured-side-meta">
+                <div class="blog-featured-path">${icon("document", 16)}<span>./blog/${escapeHtml(
+                  lead.slug
+                )}/${escapeHtml(leadFile)}</span></div>
+                <div class="blog-featured-bilingual">${icon("translate", 16)}<span>${escapeHtml(
+                  dict.blog.bilingualBadge || "BILINGUAL MD"
+                )}</span></div>
+              </div>
+              <button type="button" class="btn-tactical btn-yellow blog-featured-cta" data-open-post="${escapeHtml(
+                lead.slug
+              )}">
+                <span class="btn-tri"></span>
                 <span>${escapeHtml(dict.blog.readArticle)}</span>
                 ${icon("arrow-right", 16, "ibm-icon--arrow-right")}
               </button>
             </div>
-          </article>
-        `;
-      })
-      .join("");
+          </div>
+        </article>
+      `;
 
-    gridEl.querySelectorAll("[data-open-post]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        openBlogPost(btn.getAttribute("data-open-post"), { updateUrl: true });
-      });
-    });
+      if (indexHeaderEl) indexHeaderEl.classList.toggle("is-hidden", rest.length === 0);
+      gridEl.classList.toggle("blog-index-list--standalone", rest.length === 0);
+      gridEl.innerHTML = rest.map((post) => buildBlogIndexRowHtml(post, dict)).join("");
+    } else {
+      if (featuredEl) featuredEl.innerHTML = "";
+      if (indexHeaderEl) indexHeaderEl.classList.remove("is-hidden");
+      gridEl.classList.remove("blog-index-list--standalone");
+      gridEl.innerHTML = filtered.map((post) => buildBlogIndexRowHtml(post, dict)).join("");
+    }
   }
 
   const VIEW_EXIT_MS = 170;
   let blogViewToken = 0;
-  let blogTocScrollHandler = null;
+  let blogReaderScrollHandler = null;
+  let blogReaderResizeHandler = null;
 
   function teardownBlogToc() {
-    if (blogTocScrollHandler) {
-      window.removeEventListener("scroll", blogTocScrollHandler);
-      blogTocScrollHandler = null;
+    if (blogReaderScrollHandler) {
+      window.removeEventListener("scroll", blogReaderScrollHandler);
+      blogReaderScrollHandler = null;
     }
+    if (blogReaderResizeHandler) {
+      window.removeEventListener("resize", blogReaderResizeHandler);
+      blogReaderResizeHandler = null;
+    }
+    const progressWrap = document.getElementById("blog-read-progress");
+    const progressBar = document.getElementById("blog-read-progress-bar");
+    if (progressWrap) progressWrap.classList.add("is-hidden");
+    if (progressBar) progressBar.style.transform = "scaleX(0)";
+
     const shell = document.getElementById("blog-reader-shell");
     const aside = document.getElementById("blog-toc-aside");
     const nav = document.getElementById("blog-toc-nav");
@@ -661,31 +890,24 @@
         if (!codeEl) return;
         const text = codeEl.textContent || "";
         try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(text);
-          } else {
-            const ta = document.createElement("textarea");
-            ta.value = text;
-            ta.style.position = "fixed";
-            ta.style.opacity = "0";
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand("copy");
-            document.body.removeChild(ta);
-          }
+          await copyTextToClipboard(text);
           setCopyButton(btn, "checkmark", copiedLabel);
           btn.classList.add("is-copied");
           window.clearTimeout(btn._copyTimer);
           btn._copyTimer = window.setTimeout(() => {
-            setCopyButton(btn, "copy", copyLabel);
+            setCopyButton(btn, "copy", (getDict().blog && getDict().blog.copyCode) || copyLabel);
             btn.classList.remove("is-copied");
           }, 1800);
         } catch (_) {
-          setCopyButton(btn, "copy", copyLabel);
+          setCopyButton(btn, "copy", (getDict().blog && getDict().blog.copyCode) || copyLabel);
           btn.classList.remove("is-copied");
         }
       });
     });
+
+    const progressWrap = document.getElementById("blog-read-progress");
+    const progressBar = document.getElementById("blog-read-progress-bar");
+    if (progressWrap) progressWrap.classList.remove("is-hidden");
 
     const shell = document.getElementById("blog-reader-shell");
     const aside = document.getElementById("blog-toc-aside");
@@ -693,76 +915,196 @@
     const mobileWrap = document.getElementById("blog-toc-mobile");
     const mobileList = document.getElementById("blog-toc-mobile-list");
     const mobileToggle = document.getElementById("blog-toc-toggle");
-    if (!shell || !aside || !nav) return;
 
     const headings = Array.from(contentEl.querySelectorAll("h2[id], h3[id]"));
-    if (headings.length < 2) {
-      shell.classList.add("no-toc");
-      return;
-    }
+    let allLinks = [];
+    let lastActiveTocId = null;
 
-    const items = headings.map((h) => {
-      const clone = h.cloneNode(true);
-      clone.querySelectorAll(".md-heading-anchor").forEach((a) => a.remove());
-      return {
-        id: h.id,
-        level: h.tagName === "H3" ? 3 : 2,
-        text: (clone.textContent || "").trim()
-      };
-    });
-
-    const tocHtml = items
-      .map(
-        (it) =>
-          `<a class="blog-toc-link is-level-${it.level}" href="#${escapeHtml(it.id)}" data-toc-target="${escapeHtml(
-            it.id
-          )}">${escapeHtml(it.text)}</a>`
-      )
-      .join("");
-
-    shell.classList.remove("no-toc");
-    aside.classList.remove("is-hidden");
-    nav.innerHTML = tocHtml;
-
-    if (mobileWrap && mobileList) {
-      mobileWrap.classList.remove("is-hidden");
-      mobileList.innerHTML = tocHtml;
-      mobileList.querySelectorAll("[data-toc-target]").forEach((link) => {
-        link.addEventListener("click", () => {
-          mobileList.classList.add("is-hidden");
-          if (mobileToggle) mobileToggle.setAttribute("aria-expanded", "false");
+    if (shell && aside && nav) {
+      if (headings.length < 2) {
+        shell.classList.add("no-toc");
+      } else {
+        const items = headings.map((h) => {
+          const clone = h.cloneNode(true);
+          clone.querySelectorAll(".md-heading-anchor").forEach((a) => a.remove());
+          return {
+            id: h.id,
+            level: h.tagName === "H3" ? 3 : 2,
+            text: (clone.textContent || "").trim()
+          };
         });
-      });
+
+        const tocHtml = items
+          .map(
+            (it) =>
+              `<a class="blog-toc-link is-level-${it.level}" href="#${escapeHtml(it.id)}" data-toc-target="${escapeHtml(
+                it.id
+              )}">${escapeHtml(it.text)}</a>`
+          )
+          .join("");
+
+        shell.classList.remove("no-toc");
+        aside.classList.remove("is-hidden");
+        nav.innerHTML = tocHtml;
+
+        if (mobileWrap && mobileList) {
+          mobileWrap.classList.remove("is-hidden");
+          mobileList.innerHTML = tocHtml;
+          mobileList.querySelectorAll("[data-toc-target]").forEach((link) => {
+            link.addEventListener("click", () => {
+              mobileList.classList.add("is-hidden");
+              if (mobileToggle) mobileToggle.setAttribute("aria-expanded", "false");
+            });
+          });
+        }
+
+        allLinks = Array.from(
+          document.querySelectorAll("#blog-toc-nav [data-toc-target], #blog-toc-mobile-list [data-toc-target]")
+        );
+      }
     }
 
-    const allLinks = Array.from(document.querySelectorAll("#blog-toc-nav [data-toc-target], #blog-toc-mobile-list [data-toc-target]"));
-    const updateActive = () => {
-      let activeId = headings[0].id;
+    const updateReaderState = () => {
       const atBottom =
         window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-      if (atBottom) {
-        activeId = headings[headings.length - 1].id;
-      } else {
-        for (let i = 0; i < headings.length; i++) {
-          if (headings[i].getBoundingClientRect().top <= 120) {
-            activeId = headings[i].id;
+
+      if (progressBar) {
+        const rect = contentEl.getBoundingClientRect();
+        const navOffset = 68;
+        const totalScrollable = rect.height - (window.innerHeight - navOffset);
+        let progress = 0;
+        if (atBottom) {
+          progress = 1;
+        } else if (totalScrollable <= 0) {
+          progress = rect.top <= window.innerHeight ? 1 : 0;
+        } else {
+          progress = (navOffset - rect.top) / totalScrollable;
+        }
+        progress = Math.max(0, Math.min(1, progress));
+        progressBar.style.transform = `scaleX(${progress.toFixed(4)})`;
+      }
+
+      if (headings.length >= 2 && allLinks.length) {
+        let activeId = headings[0].id;
+        if (atBottom) {
+          activeId = headings[headings.length - 1].id;
+        } else {
+          for (let i = 0; i < headings.length; i++) {
+            if (headings[i].getBoundingClientRect().top <= 120) {
+              activeId = headings[i].id;
+            }
+          }
+        }
+        allLinks.forEach((a) => {
+          const isActive = a.getAttribute("data-toc-target") === activeId;
+          a.classList.toggle("is-active", isActive);
+          if (isActive) {
+            a.setAttribute("aria-current", "location");
+          } else {
+            a.removeAttribute("aria-current");
+          }
+        });
+
+        const isNavVisible = nav && nav.clientHeight > 0;
+        if (isNavVisible && activeId !== lastActiveTocId) {
+          lastActiveTocId = activeId;
+          if (nav.scrollHeight > nav.clientHeight) {
+            const activeNavLink = nav.querySelector(".blog-toc-link.is-active");
+            if (activeNavLink) {
+              const margin = 16;
+              const linkRect = activeNavLink.getBoundingClientRect();
+              const navRect = nav.getBoundingClientRect();
+              if (linkRect.top < navRect.top + margin) {
+                nav.scrollTop += linkRect.top - (navRect.top + margin);
+              } else if (linkRect.bottom > navRect.bottom - margin) {
+                nav.scrollTop += linkRect.bottom - (navRect.bottom - margin);
+              }
+            }
           }
         }
       }
-      allLinks.forEach((a) => {
-        const isActive = a.getAttribute("data-toc-target") === activeId;
-        a.classList.toggle("is-active", isActive);
-        if (isActive) {
-          a.setAttribute("aria-current", "location");
-        } else {
-          a.removeAttribute("aria-current");
-        }
-      });
     };
 
-    blogTocScrollHandler = updateActive;
-    window.addEventListener("scroll", blogTocScrollHandler, { passive: true });
-    updateActive();
+    blogReaderScrollHandler = updateReaderState;
+    blogReaderResizeHandler = updateReaderState;
+    window.addEventListener("scroll", blogReaderScrollHandler, { passive: true });
+    window.addEventListener("resize", blogReaderResizeHandler, { passive: true });
+    updateReaderState();
+  }
+
+  function renderBlogPager(slug, dict) {
+    const pagerEl = document.getElementById("blog-reader-pager");
+    if (!pagerEl) return;
+
+    const posts = state.blogPosts.length ? state.blogPosts : FALLBACK_BLOG_POSTS;
+    const idx = posts.findIndex((p) => p.slug === slug);
+    if (idx === -1) {
+      pagerEl.innerHTML = "";
+      return;
+    }
+
+    const prev = idx > 0 ? posts[idx - 1] : null;
+    const next = idx < posts.length - 1 ? posts[idx + 1] : null;
+    const getPostTitle = (p) => (p.title && (p.title[state.lang] || p.title["zh-Hant"] || p.title.en)) || p.slug;
+
+    const prevHtml = prev
+      ? `
+        <button type="button" class="blog-pager-card is-prev" data-open-post="${escapeHtml(prev.slug)}">
+          <span class="blog-pager-dir">${icon("arrow-left", 16, "ibm-icon--arrow-left")}<span>${escapeHtml(
+            dict.blog.prevPost || "PREVIOUS"
+          )}</span></span>
+          <span class="blog-pager-title">${escapeHtml(getPostTitle(prev))}</span>
+          <span class="blog-pager-sub">${escapeHtml(prev.code || "LOG")}${
+            prev.date ? ` // ${escapeHtml(prev.date)}` : ""
+          }</span>
+        </button>
+      `
+      : `
+        <button type="button" class="blog-pager-card is-prev" data-close-reader="true">
+          <span class="blog-pager-dir">${icon("arrow-left", 16, "ibm-icon--arrow-left")}<span>${escapeHtml(
+            dict.blog.allPostsLabel || "ALL ARTICLES"
+          )}</span></span>
+          <span class="blog-pager-title">${escapeHtml(dict.blog.backToList || "BACK TO POSTS")}</span>
+          <span class="blog-pager-sub">${escapeHtml(dict.blog.allPostsSub || "Return to blog index")}</span>
+        </button>
+      `;
+
+    const nextHtml = next
+      ? `
+        <button type="button" class="blog-pager-card is-next" data-open-post="${escapeHtml(next.slug)}">
+          <span class="blog-pager-dir"><span>${escapeHtml(dict.blog.nextPost || "NEXT")}</span>${icon(
+            "arrow-right",
+            16,
+            "ibm-icon--arrow-right"
+          )}</span>
+          <span class="blog-pager-title">${escapeHtml(getPostTitle(next))}</span>
+          <span class="blog-pager-sub">${escapeHtml(next.code || "LOG")}${
+            next.date ? ` // ${escapeHtml(next.date)}` : ""
+          }</span>
+        </button>
+      `
+      : `
+        <button type="button" class="blog-pager-card is-next" data-close-reader="true">
+          <span class="blog-pager-dir"><span>${escapeHtml(dict.blog.allPostsLabel || "ALL ARTICLES")}</span>${icon(
+            "arrow-right",
+            16,
+            "ibm-icon--arrow-right"
+          )}</span>
+          <span class="blog-pager-title">${escapeHtml(dict.blog.backToList || "BACK TO POSTS")}</span>
+          <span class="blog-pager-sub">${escapeHtml(dict.blog.allPostsSub || "Return to blog index")}</span>
+        </button>
+      `;
+
+    pagerEl.innerHTML = `<div class="blog-pager-grid">${prevHtml}${nextHtml}</div>`;
+
+    pagerEl.querySelectorAll("[data-open-post]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        openBlogPost(btn.getAttribute("data-open-post"), { updateUrl: true });
+      });
+    });
+    pagerEl.querySelectorAll("[data-close-reader]").forEach((btn) => {
+      btn.addEventListener("click", () => closeBlogReader(true));
+    });
   }
 
   function swapBlogViews(hideEl, showEl, options) {
@@ -805,8 +1147,17 @@
     const readerView = document.getElementById("blog-reader-view");
     const contentEl = document.getElementById("blog-reader-content");
     const codeEl = document.getElementById("blog-reader-code");
+    const catEl = document.getElementById("blog-reader-category");
     const dateEl = document.getElementById("blog-reader-date");
+    const readtimeEl = document.getElementById("blog-reader-readtime");
     const fileEl = document.getElementById("blog-reader-file");
+    const articleCodeEl = document.getElementById("blog-article-code");
+    const articleCatEl = document.getElementById("blog-article-cat");
+    const articleDateEl = document.getElementById("blog-article-date");
+    const articleReadtimeEl = document.getElementById("blog-article-readtime");
+    const titleEl = document.getElementById("blog-reader-title");
+    const summaryEl = document.getElementById("blog-reader-summary");
+    const tagsEl = document.getElementById("blog-reader-tags");
     if (!listView || !readerView || !contentEl) return;
 
     const posts = state.blogPosts.length ? state.blogPosts : FALLBACK_BLOG_POSTS;
@@ -820,12 +1171,42 @@
     const mdFile = (post.files && post.files[state.lang]) || (state.lang === "en" ? "en.md" : "zh.md");
     const fallbackFile = state.lang === "en" ? "zh.md" : "en.md";
     const basePath = `/blog/${post.slug}/`;
-    const postTitle = (post.title && (post.title[state.lang] || post.title["zh-Hant"])) || post.slug;
+    const postTitle = (post.title && (post.title[state.lang] || post.title["zh-Hant"] || post.title.en)) || post.slug;
+    const postSummary =
+      (post.summary && (post.summary[state.lang] || post.summary["zh-Hant"] || post.summary.en)) || "";
+    const catLabel = getCategoryLabel(post.category, dict);
 
     document.title = `${postTitle} // ${dict.meta.blogTitle}`;
     if (codeEl) codeEl.textContent = post.code || "LOG";
+    if (articleCodeEl) articleCodeEl.textContent = post.code || "LOG";
+    if (catEl) {
+      catEl.textContent = catLabel;
+      catEl.classList.toggle("is-hidden", !catLabel);
+    }
+    if (articleCatEl) {
+      articleCatEl.textContent = catLabel;
+      articleCatEl.classList.toggle("is-hidden", !catLabel);
+    }
     if (dateEl) dateEl.textContent = post.date || "";
+    if (articleDateEl) articleDateEl.textContent = post.date || "";
+    if (readtimeEl) {
+      readtimeEl.textContent = "";
+      readtimeEl.classList.add("is-hidden");
+    }
+    if (articleReadtimeEl) {
+      articleReadtimeEl.textContent = "";
+      articleReadtimeEl.classList.add("is-hidden");
+    }
     if (fileEl) fileEl.textContent = `.${basePath}${mdFile}`;
+    if (titleEl) titleEl.textContent = postTitle;
+    if (summaryEl) {
+      summaryEl.textContent = postSummary;
+      summaryEl.classList.toggle("is-hidden", !postSummary);
+    }
+    if (tagsEl) {
+      tagsEl.innerHTML = (post.tags || []).map((t) => `<span class="blog-tag">${escapeHtml(t)}</span>`).join("");
+    }
+    renderBlogPager(slug, dict);
 
     if (opts && opts.updateUrl) {
       const url = new URL(window.location.href);
@@ -836,10 +1217,20 @@
     if (!isSameOpenPost) {
       teardownBlogToc();
       contentEl.innerHTML = `<p class="mono-tag">${escapeHtml(dict.blog.loading)}</p>`;
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const immediateReading = !!(opts && opts.instant) || reduced || !readerView.classList.contains("is-hidden");
+      if (immediateReading) {
+        document.body.classList.add("is-blog-reading");
+      }
       swapBlogViews(listView, readerView, {
         instant: opts && opts.instant,
-        onSwapped: () => window.scrollTo({ top: 0, behavior: "smooth" })
+        onSwapped: () => {
+          document.body.classList.add("is-blog-reading");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
       });
+    } else {
+      document.body.classList.add("is-blog-reading");
     }
 
     try {
@@ -851,9 +1242,24 @@
       if (!res.ok) throw new Error("Markdown not found");
       const mdText = await res.text();
       if (state.activeBlogSlug !== slug) return;
+
+      const latestDict = getDict();
+      const readTimeText = estimateReadMinutes(mdText, latestDict);
+      if (readtimeEl) {
+        readtimeEl.textContent = readTimeText;
+        readtimeEl.classList.remove("is-hidden");
+      }
+      if (articleReadtimeEl) {
+        articleReadtimeEl.textContent = readTimeText;
+        articleReadtimeEl.classList.remove("is-hidden");
+      }
+
       if (window.MarkdownRenderer) {
         contentEl.innerHTML = window.MarkdownRenderer.render(mdText, basePath);
-        enhanceBlogReader(contentEl, dict);
+        if (contentEl.firstElementChild && contentEl.firstElementChild.tagName === "H1") {
+          contentEl.firstElementChild.remove();
+        }
+        enhanceBlogReader(contentEl, latestDict);
       } else {
         contentEl.textContent = mdText;
         teardownBlogToc();
@@ -871,6 +1277,9 @@
     if (!listView || !readerView) return;
 
     teardownBlogToc();
+    document.body.classList.remove("is-blog-reading");
+    const pagerEl = document.getElementById("blog-reader-pager");
+    if (pagerEl) pagerEl.innerHTML = "";
     state.activeBlogSlug = null;
     document.title = getDict().meta.blogTitle || getDict().meta.title;
 
@@ -943,9 +1352,82 @@
       });
     }
 
+    const resetBtn = document.getElementById("blog-filter-reset");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => resetBlogFilters());
+    }
+
+    const listView = document.getElementById("blog-list-view");
+    if (listView) {
+      listView.addEventListener("click", (e) => {
+        const resetTarget = e.target.closest("[data-reset-blog-filters]");
+        if (resetTarget) {
+          resetBlogFilters();
+          return;
+        }
+        const tagBtn = e.target.closest("[data-blog-tag]");
+        if (tagBtn) {
+          e.stopPropagation();
+          const tag = tagBtn.getAttribute("data-blog-tag");
+          state.activeBlogTag = state.activeBlogTag === tag ? null : tag;
+          renderBlogSection(getDict());
+          return;
+        }
+        const openBtn = e.target.closest("[data-open-post]");
+        if (openBtn) {
+          openBlogPost(openBtn.getAttribute("data-open-post"), { updateUrl: true });
+          return;
+        }
+        const card = e.target.closest(".blog-featured-card[data-card-slug], .blog-index-row[data-card-slug]");
+        if (card && !e.target.closest("button, a")) {
+          openBlogPost(card.getAttribute("data-card-slug"), { updateUrl: true });
+        }
+      });
+    }
+
     const backBtn = document.getElementById("blog-back-btn");
     if (backBtn) {
       backBtn.addEventListener("click", () => closeBlogReader(true));
+    }
+
+    const copyLinkBtn = document.getElementById("blog-copy-link-btn");
+    if (copyLinkBtn) {
+      const setLinkBtnState = (iconName, label) => {
+        const svgEl = copyLinkBtn.querySelector(".ibm-icon");
+        const nextSvg = icon(iconName, 16);
+        if (svgEl && nextSvg) {
+          svgEl.outerHTML = nextSvg;
+        }
+        const labelEl = copyLinkBtn.querySelector(".blog-copy-link-label");
+        if (labelEl) labelEl.textContent = label;
+      };
+      copyLinkBtn.addEventListener("click", async () => {
+        const url = window.location.href;
+        const dict = getDict();
+        const copiedLabel = (dict.blog && dict.blog.copiedLink) || "LINK COPIED";
+        try {
+          await copyTextToClipboard(url);
+          setLinkBtnState("checkmark", copiedLabel);
+          copyLinkBtn.classList.add("is-copied");
+          showToast(copiedLabel);
+          window.clearTimeout(copyLinkBtn._copyTimer);
+          copyLinkBtn._copyTimer = window.setTimeout(() => {
+            const latestDict = getDict();
+            setLinkBtnState("link", (latestDict.blog && latestDict.blog.copyLink) || "COPY LINK");
+            copyLinkBtn.classList.remove("is-copied");
+          }, 1800);
+        } catch (_) {
+          showToast(url);
+        }
+      });
+    }
+
+    const topBtn = document.getElementById("blog-top-btn");
+    if (topBtn) {
+      topBtn.addEventListener("click", () => {
+        const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+      });
     }
 
     const tocToggle = document.getElementById("blog-toc-toggle");

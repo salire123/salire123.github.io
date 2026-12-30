@@ -13,7 +13,7 @@
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23141414'/%3E%3Cpolygon points='12,12 52,12 52,24 24,24 24,40 52,40 52,52 12,52' fill='%23fffa00'/%3E%3Crect x='36' y='28' width='16' height='8' fill='%23ffffff'/%3E%3C/svg%3E" />
 
-  <link rel="stylesheet" href="/css/style.css?v=8" />
+  <link rel="stylesheet" href="/css/style.css?v=10" />
   <link rel="stylesheet" href="/css/page-transition.css?v=2" />
   <script src="/js/page-transition.js?v=3"></script>
 </head>
@@ -92,6 +92,7 @@
   </div>
 
   <main class="subpage-main">
+    <div id="blog-read-progress" class="blog-read-progress is-hidden" aria-hidden="true"><div id="blog-read-progress-bar" class="blog-read-progress-bar"></div></div>
     <!-- Compact Endfield Header Banner -->
     <section class="subpage-hero">
       <div class="ibm-grid-guides" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
@@ -125,25 +126,48 @@
       <div class="container">
         <!-- Post List View -->
         <div id="blog-list-view">
-          <div class="blog-toolbar">
-            <div id="blog-count" class="blog-count mono-micro" aria-live="polite"></div>
-            <div class="blog-search-wrap">
-              <svg class="ibm-icon ibm-icon--16 blog-search-icon" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M29,27.5859l-7.5521-7.5521a11.0177,11.0177,0,1,0-1.4141,1.4141L27.5859,29ZM4,13a9,9,0,1,1,9,9A9.01,9.01,0,0,1,4,13Z"/></svg>
-              <input
-                type="search"
-                id="blog-search"
-                class="blog-search-input"
-                placeholder="搜尋文章標題、標籤或關鍵字..."
-                aria-label="搜尋文章標題、標籤或關鍵字..."
-                data-i18n-placeholder="blog.searchPlaceholder"
-                data-i18n-aria-label="blog.searchPlaceholder"
-              />
-              <button type="button" id="blog-search-clear" class="blog-search-clear is-hidden" aria-label="清除搜尋" data-i18n-aria-label="blog.clearSearch">
-                <svg class="ibm-icon ibm-icon--16" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><polygon points="17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16"/></svg>
-              </button>
+          <div class="ibm-section-grid blog-index-grid">
+            <aside class="ibm-section-aside blog-index-aside" aria-label="Blog Index Controls">
+              <div class="blog-aside-head">
+                <div class="mono-micro blog-aside-eyebrow" data-i18n="blog.indexCode">檔案索引 // INDEX</div>
+                <div id="blog-count" class="blog-aside-count" aria-live="polite">
+                  <span id="blog-count-num" class="blog-count-num">00</span>
+                  <span id="blog-count-unit" class="blog-count-unit mono-micro" data-i18n="blog.postCountUnit">篇文章</span>
+                </div>
+              </div>
+              <div class="blog-search-wrap">
+                <svg class="ibm-icon ibm-icon--16 blog-search-icon" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M29,27.5859l-7.5521-7.5521a11.0177,11.0177,0,1,0-1.4141,1.4141L27.5859,29ZM4,13a9,9,0,1,1,9,9A9.01,9.01,0,0,1,4,13Z"/></svg>
+                <input
+                  type="search"
+                  id="blog-search"
+                  class="blog-search-input"
+                  placeholder="搜尋關鍵字或標籤..."
+                  aria-label="搜尋關鍵字或標籤..."
+                  data-i18n-placeholder="blog.searchPlaceholder"
+                  data-i18n-aria-label="blog.searchPlaceholder"
+                />
+                <button type="button" id="blog-search-clear" class="blog-search-clear is-hidden" aria-label="清除搜尋" data-i18n-aria-label="blog.clearSearch">
+                  <svg class="ibm-icon ibm-icon--16" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><polygon points="17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16"/></svg>
+                </button>
+              </div>
+              <div class="blog-aside-block">
+                <div class="blog-aside-block-head">
+                  <span class="mono-micro" data-i18n="blog.tagsTitle">主題標籤</span>
+                  <button type="button" id="blog-filter-reset" class="blog-reset-btn is-hidden" data-i18n="blog.resetFilters">清除篩選</button>
+                </div>
+                <div id="blog-tag-filters" class="blog-tag-cloud"></div>
+              </div>
+            </aside>
+            <div class="ibm-section-content blog-index-content">
+              <div id="blog-active-filter-bar" class="blog-active-filter-bar is-hidden"></div>
+              <div id="blog-featured" class="blog-featured-wrap"></div>
+              <div id="blog-index-header" class="blog-index-header is-hidden">
+                <span class="mono-micro" data-i18n="blog.colMeta">編號 / 日期</span>
+                <span class="mono-micro" data-i18n="blog.colEntry">文章標題與摘要</span>
+              </div>
+              <div id="blog-grid" class="blog-index-list"></div>
             </div>
           </div>
-          <div class="blog-grid" id="blog-grid"></div>
         </div>
 
         <!-- Full Article Reader View -->
@@ -153,11 +177,30 @@
               <svg class="ibm-icon ibm-icon--16 ibm-icon--arrow-left" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><polygon points="14 26 15.41 24.59 7.83 17 28 17 28 15 7.83 15 15.41 7.41 14 6 4 16 14 26"/></svg>
               <span data-i18n="blog.backToList">返回文章列表</span>
             </button>
-            <div class="blog-modal-meta">
-              <span class="blog-modal-code" id="blog-reader-code">LOG-01</span>
-              <span class="blog-modal-date" id="blog-reader-date">2026-12-09</span>
-              <span class="blog-modal-file" id="blog-reader-file">./blog/.../zh.md</span>
+            <div class="blog-reader-bar-right">
+              <div class="blog-modal-meta">
+                <span class="blog-modal-code" id="blog-reader-code">LOG-01</span>
+                <span class="blog-reader-cat-badge is-hidden" id="blog-reader-category"></span>
+                <span class="blog-modal-date" id="blog-reader-date">2026-12-09</span>
+                <span class="blog-reader-readtime is-hidden" id="blog-reader-readtime"></span>
+                <span class="blog-modal-file" id="blog-reader-file">./blog/.../zh.md</span>
+              </div>
+              <button type="button" id="blog-copy-link-btn" class="blog-copy-link-btn">
+                <svg class="ibm-icon ibm-icon--16" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M29.25,6.76a6,6,0,0,0-8.5,0l1.42,1.42a4,4,0,1,1,5.67,5.67l-8,8a4,4,0,1,1-5.67-5.66l1.41-1.42-1.41-1.42-1.42,1.42a6,6,0,0,0,0,8.5A6,6,0,0,0,17,25a6,6,0,0,0,4.27-1.76l8-8A6,6,0,0,0,29.25,6.76Z"/><path d="M4.19,24.82a4,4,0,0,1,0-5.67l8-8a4,4,0,0,1,5.67,0A3.94,3.94,0,0,1,19,14a4,4,0,0,1-1.17,2.85L15.71,19l1.42,1.42,2.12-2.12a6,6,0,0,0-8.51-8.51l-8,8a6,6,0,0,0,0,8.51A6,6,0,0,0,7,28a6.07,6.07,0,0,0,4.28-1.76L9.86,24.82A4,4,0,0,1,4.19,24.82Z"/></svg>
+                <span class="blog-copy-link-label" data-i18n="blog.copyLink">複製連結</span>
+              </button>
             </div>
+          </div>
+          <div class="blog-article-header">
+            <div class="blog-article-eyebrow">
+              <span class="blog-code" id="blog-article-code">LOG-01</span>
+              <span class="blog-article-cat is-hidden" id="blog-article-cat"></span>
+              <span class="blog-date" id="blog-article-date">2026-12-09</span>
+              <span class="blog-article-readtime is-hidden" id="blog-article-readtime"></span>
+            </div>
+            <h2 id="blog-reader-title" class="blog-article-title"></h2>
+            <p id="blog-reader-summary" class="blog-article-summary"></p>
+            <div id="blog-reader-tags" class="tag-row blog-article-tags"></div>
           </div>
           <!-- Responsive Carbon "On this page" disclosure (shown < 1040px) -->
           <div id="blog-toc-mobile" class="blog-toc-mobile is-hidden">
@@ -170,11 +213,18 @@
           <div id="blog-reader-shell" class="blog-reader-shell">
             <div class="blog-reader-body">
               <article id="blog-reader-content" class="markdown-body"></article>
+              <nav id="blog-reader-pager" class="blog-reader-pager" aria-label="Article Pagination"></nav>
             </div>
             <aside id="blog-toc-aside" class="blog-toc-aside is-hidden" aria-labelledby="blog-toc-title">
               <div class="blog-toc-sticky">
                 <div id="blog-toc-title" class="blog-toc-title" data-i18n="blog.onThisPage">本頁目錄</div>
                 <nav id="blog-toc-nav" class="blog-toc-nav" aria-labelledby="blog-toc-title"></nav>
+                <div class="blog-rail-actions">
+                  <button type="button" id="blog-top-btn" class="blog-top-btn">
+                    <svg class="ibm-icon ibm-icon--16 ibm-icon--up" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><polygon points="16 22 6 12 7.4 10.6 16 19.2 24.6 10.6 26 12 16 22"/></svg>
+                    <span data-i18n="blog.backToTop">回到頂部</span>
+                  </button>
+                </div>
               </div>
             </aside>
           </div>
@@ -197,9 +247,11 @@
     </div>
   </footer>
 
-  <script src="/js/i18n.js?v=6"></script>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/js/i18n.js?v=7"></script>
   <script src="/js/icons.js?v=1"></script>
   <script src="/js/markdown.js?v=5"></script>
-  <script src="/js/main.js?v=8"></script>
+  <script src="/js/main.js?v=10"></script>
 </body>
 </html>

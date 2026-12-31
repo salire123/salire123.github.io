@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="endfield-dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Web 磁力連結 / Torrent 下載與播放器</title>
+  <meta name="theme-color" content="#0a0a0a" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23141414'/%3E%3Cpolygon points='12,12 52,12 52,24 24,24 24,40 52,40 52,52 12,52' fill='%23fffa00'/%3E%3Crect x='36' y='28' width='16' height='8' fill='%23ffffff'/%3E%3C/svg%3E" />
+
+  <link rel="stylesheet" href="src/styles.css?v=20261231i" />
+  <link rel="stylesheet" href="/css/page-transition.css?v=2" />
+  <script src="/js/page-transition.js?v=3"></script>
+</head>
+<body>
+  <!-- Ambient Main-Page Background (Constellation Canvas + Grid Guides + Watermark) -->
+  <div class="ambient-bg" aria-hidden="true">
+    <canvas id="bgCanvas" class="ambient-canvas"></canvas>
+    <div class="ambient-grid"></div>
+    <div class="ambient-guides"><span></span><span></span><span></span><span></span></div>
+    <div class="ambient-watermark">// P2P · TORRENT</div>
+  </div>
+
+  <div id="app" class="app-shell">
+    <!-- Top Fixed Tactical Navbar (Matched with Main Page) -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-left">
+          <a href="/tools/" class="btn btn-secondary back-tools-btn" data-i18n-title="backToolsTitle" title="返回實用網頁工具箱">
+            <svg class="ibm-icon" viewBox="0 0 32 32" width="14" height="14" fill="currentColor" aria-hidden="true"><polygon points="14 26 15.41 24.59 7.83 17 28 17 28 15 7.83 15 15.41 7.41 14 6 4 16 14 26"/></svg>
+            <span data-i18n="backTools">工具箱</span>
+          </a>
+          <div class="brand">
+            <span class="brand-badge">TOOL-04</span>
+            <div class="brand-text">
+              <div class="brand-title-row">
+                <span class="brand-title" data-i18n="brandTitle">WEB MAGNET / TORRENT</span>
+              </div>
+              <span id="brandSubtitle" class="brand-subtitle" data-i18n="brandSubtitleInit">純瀏覽器 WebRTC P2P 下載與串流預覽 // ZERO UPLOAD</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="openTrackersBtn" class="btn btn-secondary" data-i18n-title="trackersBtnTitle" title="管理預設 WebSocket (wss://) Trackers 與設定">
+            <svg class="ibm-icon" viewBox="0 0 32 32" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M27,16.76c0-.25,0-.5,0-.76s0-.51,0-.76l1.92-1.68A2,2,0,0,0,29.3,11L26.94,7a2,2,0,0,0-2.32-.93l-2.38.89a10.42,10.42,0,0,0-1.31-.76L20.5,3.72A2,2,0,0,0,18.55,2h-4.7a2,2,0,0,0-2,1.72l-.43,2.49a10.42,10.42,0,0,0-1.31.76L7.78,6.07A2,2,0,0,0,5.46,7L3.1,11a2,2,0,0,0,.38,2.52L5.4,15.24c0,.25,0,.5,0,.76s0,.51,0,.76L3.48,18.44A2,2,0,0,0,3.1,21L5.46,25a2,2,0,0,0,2.32.93l2.38-.89a10.42,10.42,0,0,0,1.31.76l.43,2.49a2,2,0,0,0,2,1.72h4.7a2,2,0,0,0,2-1.72l.43-2.49a10.42,10.42,0,0,0,1.31-.76l2.38.89A2,2,0,0,0,26.94,25L29.3,21a2,2,0,0,0-.38-2.52ZM25.21,24l-3.43-1.28a8.8,8.8,0,0,1-2.71,1.57l-.63,3.59H13.56l-.63-3.59a8.8,8.8,0,0,1-2.71-1.57L6.79,24,4.82,20.6l2.8-2.45a8.5,8.5,0,0,1,0-4.3L4.82,11.4,6.79,8l3.43,1.28a8.8,8.8,0,0,1,2.71-1.57l.63-3.59h4.88l.63,3.59a8.8,8.8,0,0,1,2.71,1.57L25.21,8,27.18,11.4l-2.8,2.45a8.5,8.5,0,0,1,0,4.3l2.8,2.45Z"/><path d="M16,22a6,6,0,1,1,6-6A6,6,0,0,1,16,22Zm0-10a4,4,0,1,0,4,4A4,4,0,0,0,16,12Z"/></svg>
+            <span data-i18n="trackersBtn">Trackers</span>
+          </button>
+          <button id="showNoticeBtn" class="btn btn-secondary hidden" data-i18n="showNoticeBtn">WebRTC 說明</button>
+
+          <button id="langToggleBtn" class="btn btn-secondary btn-lang" data-i18n-title="langSwitchTitle" title="Switch to English">
+            <svg class="ibm-icon" viewBox="0 0 32 32" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M27.85,29H30L24,14H21.65l-6,15H17.8l1.6-4h6.85ZM20.2,23l2.62-6.56L25.45,23Z"/><path d="M18,7V5H11V2H9V5H2V7H12.74a14.71,14.71,0,0,1-3.19,6.18A13.5,13.5,0,0,1,7.26,9H5.16a16.47,16.47,0,0,0,3,5.58A16.84,16.84,0,0,1,3,18l.75,1.86A18.47,18.47,0,0,0,9.53,16a16.92,16.92,0,0,0,5.76,3.84L16,18a14.48,14.48,0,0,1-5.12-3.37A17.64,17.64,0,0,0,14.8,7Z"/></svg>
+            <span data-i18n="langSwitch">EN</span>
+          </button>
+
+          <select id="themeSelect" class="theme-select" data-i18n-title="themeTitle" data-i18n-aria="themeTitle" title="切換介面主題" aria-label="切換介面主題">
+            <option value="endfield-dark" data-i18n="themeEndfieldDark">終末地 · 工業暗黑</option>
+            <option value="endfield-light" data-i18n="themeEndfieldLight">終末地 · 協議純白</option>
+            <option value="ba-style" data-i18n="themeBaStyle">碧藍檔案 · BA Style</option>
+            <option value="dark" data-i18n="themeDark">深邃夜空</option>
+            <option value="midnight" data-i18n="themeMidnight">極客終端</option>
+            <option value="ocean" data-i18n="themeOcean">海洋藍調</option>
+            <option value="light" data-i18n="themeLight">明亮辦公</option>
+            <option value="warm" data-i18n="themeWarm">護眼暖紙</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <!-- Full-Page Editorial Workspace (NOT a VS Code IDE split pane) -->
+    <main class="page-main">
+      <!-- Endfield Subpage Hero + Live Telemetry Box -->
+      <section class="page-hero">
+        <div class="page-hero-left">
+          <div class="section-meta">
+            <span class="section-num">04</span>
+            <span class="section-code">SALIRE.STREAM // P2P TELEMETRY</span>
+            <span id="engineStatusBadge" class="vendor-badge vendor-idle" data-i18n="statusEngineLoading">引擎載入中</span>
+          </div>
+          <h1 class="page-title" data-i18n="pageTitle">Web 磁力連結 / Torrent 下載與播放器</h1>
+          <p class="page-lead" data-i18n="onboardingSub">受 ferrolho/magnet-player 啟發，完全在您的瀏覽器本地以 WebTorrent (WebRTC) 執行 P2P 下載與影音串流，不會將任何檔案上傳至 salire.stream。</p>
+        </div>
+
+        <div class="telemetry-panel">
+          <div class="telemetry-mode">
+            <span class="stat-dot" aria-hidden="true"></span>
+            <span class="mono" id="streamModeBadge" data-i18n="statProtocol">WEBTORRENT V2 · WEBRTC</span>
+          </div>
+          <div class="telemetry-grid">
+            <div class="telemetry-cell">
+              <span class="telemetry-k" data-i18n="statTorrents">任務</span>
+              <span class="telemetry-v" id="globalCount">0</span>
+            </div>
+            <div class="telemetry-cell peers">
+              <span class="telemetry-k" data-i18n="statPeers">Peers</span>
+              <span class="telemetry-v" id="globalPeers">0</span>
+            </div>
+            <div class="telemetry-cell dl">
+              <span class="telemetry-k">↓ <span data-i18n="statDl">下載</span></span>
+              <span class="telemetry-v" id="globalDlSpeed">0 B/s</span>
+            </div>
+            <div class="telemetry-cell ul">
+              <span class="telemetry-k">↑ <span data-i18n="statUl">上傳</span></span>
+              <span class="telemetry-v" id="globalUlSpeed">0 B/s</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="telemetry-k" data-i18n="statDone">已下載</span>
+              <span class="telemetry-v" id="globalDownloaded">0 B</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Honest Environment Notices -->
+      <div class="notice-stack">
+        <div id="fileProtoWarning" class="notice-bar notice-warn hidden" role="alert">
+          <div class="notice-text">
+            <strong data-i18n="fileProtoWarningTitle">偵測到 file:// 本機檔案協定：</strong>
+            <span data-i18n="fileProtoWarningBody">瀏覽器在 file:// 下會限制 WebRTC、Fetch 與 Blob 下載功能。請透過 HTTPS（例如 GitHub Pages）或本機 HTTP 伺服器（如 python3 -m http.server）開啟本工具。</span>
+          </div>
+        </div>
+
+        <div id="cryptoWarning" class="notice-bar notice-warn hidden" role="alert">
+          <div class="notice-text">
+            <strong data-i18n="cryptoWarningTitle">偵測到非安全來源（缺少 Web Crypto API）：</strong>
+            <span data-i18n="cryptoWarningBody">目前網址為純 HTTP 區網位址，瀏覽器會停用 window.crypto.subtle 與 Service Worker，導致 WebTorrent 出現 "no web crypto support"。請改用 https://（如 salire.stream）、http://localhost（可用 SSH 轉發），或在 Chrome 設定 chrome://flags/#unsafely-treat-insecure-origin-as-secure。</span>
+          </div>
+        </div>
+
+        <div id="webrtcNotice" class="notice-bar notice-info">
+          <div class="notice-text">
+            <strong data-i18n="webrtcNoticeTitle">瀏覽器 WebRTC 限制說明：</strong>
+            <span data-i18n="webrtcNoticeBody">本工具完全在瀏覽器本地透過 WebTorrent（WebRTC + wss:// Trackers / HTTP Web Seeds）運作。傳統桌面 BT 客戶端（TCP/uTP）若沒有同時啟用 WebRTC 或提供 Web Seed，瀏覽器通常無法直接連線；此外亦建議於 HTTPS 網站環境使用。</span>
+          </div>
+          <button id="dismissNoticeBtn" class="notice-dismiss" data-i18n="dismissBtn">收合</button>
+        </div>
+      </div>
+
+      <!-- Full-Width Command Bar (Add Magnet / .torrent / Samples) -->
+      <section class="command-bar">
+        <div class="command-bar-top">
+          <form id="addForm" class="add-form" novalidate>
+            <span class="add-prompt" aria-hidden="true">//</span>
+            <input
+              id="magnetInput"
+              type="text"
+              class="add-input"
+              autocomplete="off"
+              spellcheck="false"
+              data-i18n-placeholder="addInputPlaceholder"
+              placeholder="貼上 magnet:?、40/64 字元 Info Hash 或 https://...torrent"
+            />
+            <button id="addBtn" type="submit" class="btn btn-primary btn-lg" data-i18n="addBtn">加入</button>
+          </form>
+
+          <label id="dropMini" class="drop-mini" for="torrentFileInput">
+            <svg class="ibm-icon" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M11,16l1.41,1.41L15,14.83V25h2V14.83l2.59,2.58L21,16l-5-5Z"/><path d="M23.5,22H20V20h3.5a4.5,4.5,0,0,0,.36-9l-.83-.06-.1-.82a7,7,0,0,0-13.88,0l-.1.82-.83.06a4.5,4.5,0,0,0,.36,9H12v2H8.5A6.5,6.5,0,0,1,7.2,9.14a9,9,0,0,1,17.6,0A6.5,6.5,0,0,1,23.5,22Z"/></svg>
+            <span data-i18n="pickTorrentFile">開啟本地 .torrent 檔案或拖放到視窗</span>
+            <input id="torrentFileInput" type="file" accept=".torrent,application/x-bittorrent" hidden />
+          </label>
+        </div>
+
+        <div id="addError" class="add-error hidden" role="alert"></div>
+
+        <div id="demoRow" class="demo-row">
+          <span class="demo-label" data-i18n="demoLabel">測試範例</span>
+        </div>
+      </section>
+
+      <!-- Horizontal Session Queue Strip (collapses gracefully when empty) -->
+      <section class="queue-section" id="queueSection">
+        <div class="queue-section-head">
+          <div class="queue-section-title">
+            <span class="section-tick" aria-hidden="true"></span>
+            <span data-i18n="queueTitle">下載佇列</span>
+            <span class="badge-mini" id="queueCount">0</span>
+          </div>
+          <button id="clearDoneBtn" class="btn btn-xs btn-secondary" data-i18n="queueClearDone">清除已完成</button>
+        </div>
+        <div id="torrentList" class="torrent-strip"></div>
+      </section>
+
+      <!-- Full-Width Active Detail / Onboarding Stage -->
+      <section id="rightPane" class="detail-stage">
+        <div id="detailScroll" class="detail-scroll"></div>
+      </section>
+    </main>
+
+    <!-- Industrial Footer (Matched with Main Page) -->
+    <footer class="app-footer">
+      <div class="footer-inner">
+        <div class="footer-left">
+          <span class="footer-dot" aria-hidden="true"></span>
+          <span data-i18n="footerInspired">設計靈感來源：</span>
+          <a href="https://github.com/ferrolho/magnet-player" target="_blank" rel="noopener noreferrer">ferrolho/magnet-player</a> (MIT)
+          ·
+          <span data-i18n="footerPowered">核心引擎：</span>
+          <a href="https://github.com/webtorrent/webtorrent" target="_blank" rel="noopener noreferrer">WebTorrent</a> (MIT)
+          ·
+          <a href="https://github.com/Stuk/jszip" target="_blank" rel="noopener noreferrer">JSZip</a> (MIT)
+        </div>
+        <div data-i18n="footerPrivacy">100% 瀏覽器本地端 P2P — 本網站伺服器不會接收或儲存任何檔案</div>
+      </div>
+    </footer>
+
+    <!-- Trackers & Settings Modal -->
+    <div id="trackersModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="trackersModalTitle">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="trackersModalTitle" data-i18n="modalTrackersTitle">Trackers 與下載設定</h3>
+          <button id="closeTrackersModal" class="btn btn-xs btn-secondary" aria-label="Close">
+            <svg class="ibm-icon" viewBox="0 0 32 32" width="14" height="14" fill="currentColor" aria-hidden="true"><polygon points="17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16"/></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <label class="field-label">
+            <span data-i18n="modalTrackersLabel">預設 WebSocket Trackers（每行一個 wss:// URL）</span>
+            <textarea id="trackersTextarea" class="field-textarea" spellcheck="false"></textarea>
+            <span class="modal-hint" data-i18n="modalTrackersHint">瀏覽器 WebTorrent 僅支援 WebSocket（wss://）追蹤伺服器，傳統 udp:// 或 http:// tracker 無法於 HTTPS 頁面直接使用。設定將儲存於瀏覽器 localStorage。</span>
+          </label>
+          <label class="checkbox-toggle">
+            <input id="autoSelectChk" type="checkbox" checked />
+            <span data-i18n="modalAutoSelectLabel">加入種子後自動開始下載所有檔案</span>
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button id="resetTrackersBtn" class="btn btn-secondary" data-i18n="modalResetBtn">還原預設值</button>
+          <div class="modal-footer-right">
+            <button id="cancelTrackersBtn" class="btn btn-secondary" data-i18n="modalCancelBtn">取消</button>
+            <button id="saveTrackersBtn" class="btn btn-primary" data-i18n="modalSaveBtn">儲存設定</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full-Window Drop Overlay -->
+    <div id="dropOverlay" class="drop-overlay hidden">
+      <div class="drop-card">
+        <div class="drop-icon">
+          <svg class="ibm-icon" viewBox="0 0 32 32" width="40" height="40" fill="currentColor" aria-hidden="true"><path d="M11,16l1.41,1.41L15,14.83V25h2V14.83l2.59,2.58L21,16l-5-5Z"/><path d="M23.5,22H20V20h3.5a4.5,4.5,0,0,0,.36-9l-.83-.06-.1-.82a7,7,0,0,0-13.88,0l-.1.82-.83.06a4.5,4.5,0,0,0,.36,9H12v2H8.5A6.5,6.5,0,0,1,7.2,9.14a9,9,0,0,1,17.6,0A6.5,6.5,0,0,1,23.5,22Z"/></svg>
+        </div>
+        <h3 data-i18n="dropTitle">放開滑鼠以加入 .torrent 檔案</h3>
+        <p data-i18n="dropSubtitle">所有 P2P 連線與檔案處理均在本地瀏覽器完成，不會上傳至伺服器</p>
+      </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+    <!-- Floating Exit Button for Full-Viewport Constellation Focus Mode -->
+    <div id="focusHudBar" class="focus-hud-bar hidden">
+      <div id="focusInspectorHost" class="focus-inspector-host"></div>
+      <button id="exitFocusBtn" type="button" class="btn btn-primary" data-i18n="graphFocusExit">返回操作介面（ESC）</button>
+    </div>
+  </div>
+
+  <!-- Optional JSZip (UMD) for "Download All as ZIP" -->
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" crossorigin="anonymous"></script>
+  <!-- Bilingual Dictionary -->
+  <script src="src/i18n.js?v=20261231f"></script>
+  <!-- Main Application (Native ESM for WebTorrent v2.8.5) -->
+  <script type="module" src="src/app.js?v=20261231i"></script>
+</body>
+</html>

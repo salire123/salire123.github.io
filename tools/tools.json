@@ -45,8 +45,23 @@
     }
   },
   {
-    "id": "custom-webapp-slot",
+    "id": "magnet-downloader",
     "code": "TOOL-04",
+    "status": "ready",
+    "url": "/tools/magnet-downloader/",
+    "tags": ["WebTorrent", "WebRTC", "Client-Side", "Media Player"],
+    "title": {
+      "zh-Hant": "Web Magnet / Torrent 下載與播放器",
+      "en": "Web Magnet / Torrent Downloader & Player"
+    },
+    "desc": {
+      "zh-Hant": "受 ferrolho/magnet-player 啟發、由 WebTorrent（WebRTC）驅動的純瀏覽器端 P2P 下載與串流播放工具，支援 Magnet 連結、Info Hash、.torrent 檔案或 URL、檔案即時預覽與本地下載（需 WebRTC 節點或 HTTP Web Seed 支援，檔案不上傳至伺服器）。",
+      "en": "Browser-local P2P magnet/torrent downloader & media stream player powered by WebTorrent (WebRTC) and inspired by ferrolho/magnet-player. Supports magnet URIs, info hashes, .torrent files/URLs, inline preview, and direct file downloads (requires WebRTC peers or HTTP web seeds; zero server uploads)."
+    }
+  },
+  {
+    "id": "custom-webapp-slot",
+    "code": "TOOL-05",
     "status": "slot",
     "url": "",
     "tags": ["Extensible", "./tools/{name}/"],

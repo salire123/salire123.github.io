@@ -1,0 +1,161 @@
+/* ==========================================================================
+   SALIRE.STREAM — UNIFIED DESIGN THEME
+   IBM Design Language (10-Step Gray Family) × Endfield (#FFFA00 Accent)
+   Single dark theme shared across all standalone /tools/ WebApps.
+   Import `/css/salire-theme.css?v=1` before each tool's local stylesheet.
+   ========================================================================== */
+
+:root,
+html[data-theme="endfield-dark"] {
+  /* IBM 10-Step Gray Family */
+  --ibm-black: #000000;
+  --ibm-gray-100: #161616;
+  --ibm-gray-90: #262626;
+  --ibm-gray-80: #393939;
+  --ibm-gray-70: #525252;
+  --ibm-gray-60: #6f6f6f;
+  --ibm-gray-50: #8d8d8d;
+  --ibm-gray-30: #c6c6c6;
+  --ibm-gray-20: #e0e0e0;
+  --ibm-gray-10: #f4f4f4;
+  --ibm-white: #ffffff;
+
+  /* Endfield Signature Yellow */
+  --ef-yellow: #fffa00;
+  --ef-yellow-dim: #d9d500;
+
+  /* Carbon Design System 13-Step Spacing Scale */
+  --cds-spacing-01: 0.125rem; /* 2px */
+  --cds-spacing-02: 0.25rem;  /* 4px */
+  --cds-spacing-03: 0.5rem;   /* 8px */
+  --cds-spacing-04: 0.75rem;  /* 12px */
+  --cds-spacing-05: 1rem;     /* 16px */
+  --cds-spacing-06: 1.5rem;   /* 24px */
+  --cds-spacing-07: 2rem;     /* 32px */
+  --cds-spacing-08: 2.5rem;   /* 40px */
+  --cds-spacing-09: 3rem;     /* 48px */
+  --cds-spacing-10: 4rem;     /* 64px */
+  --cds-spacing-11: 5rem;     /* 80px */
+  --cds-spacing-12: 6rem;     /* 96px */
+  --cds-spacing-13: 10rem;    /* 160px */
+
+  /* IBM Productive & Expressive Motion Curves */
+  --ibm-ease-productive: cubic-bezier(0.2, 0, 0.38, 0.9);
+  --ibm-ease-expressive: cubic-bezier(0.4, 0.14, 0.3, 1);
+
+  /* Typography */
+  --font-display: 'Chakra Petch', 'Noto Sans TC', sans-serif;
+  --font-body: 'IBM Plex Sans', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: var(--font-body);
+  --font-mono: 'IBM Plex Mono', 'JetBrains Mono', Consolas, monospace;
+  --ibm-type-scale-factor: 1;
+
+  /* Tool Semantic Dark Tokens */
+  --bg-page-top: #000000;
+  --bg-page-bot: #161616;
+  --bg-glow: rgba(255, 250, 0, 0.08);
+  --bg-app: #000000;
+  --bg-panel: #161616;
+  --bg-panel-solid: #161616;
+  --bg-elevated: #262626;
+  --bg-hover: #393939;
+  --bg-selected: rgba(255, 250, 0, 0.12);
+  --bg-input: #0a0a0a;
+  --border: #393939;
+  --border-strong: #6f6f6f;
+  --grid-line: rgba(255, 255, 255, 0.032);
+  --guide-line: rgba(255, 255, 255, 0.055);
+  --watermark: rgba(255, 255, 255, 0.028);
+  --text-primary: #f4f4f4;
+  --text-secondary: #c6c6c6;
+  --text-muted: #8d8d8d;
+  --accent: #fffa00;
+  --accent-hover: #d9d500;
+  --on-accent: #161616;
+  --accent-soft: rgba(255, 250, 0, 0.14);
+  --green: #42be65;
+  --green-soft: rgba(66, 190, 101, 0.16);
+  --amber: #fffa00;
+  --amber-soft: rgba(255, 250, 0, 0.14);
+  --red: #fa4d56;
+  --red-soft: rgba(250, 77, 86, 0.16);
+  --purple: #be95ff;
+  --purple-soft: rgba(190, 149, 255, 0.14);
+  --cyan: #33b1ff;
+  --cyan-soft: rgba(51, 177, 255, 0.16);
+  --raw-hl-bg: rgba(255, 250, 0, 0.16);
+  --raw-match-bg: rgba(255, 250, 0, 0.30);
+  --raw-sid-bg: rgba(255, 250, 0, 0.08);
+  --track-bg: rgba(255, 255, 255, 0.1);
+  --radius: 0px;
+  --nav-height: 48px;
+  --nav-h: 48px;
+  --container-max: 1280px;
+}
+
+/* Official IBM CJK Optical Rule: 95% font size scale */
+html[data-lang="zh-Hant"] {
+  --ibm-type-scale-factor: 0.95;
+}
+
+/* Monochrome IBM Carbon 32x32 UI Icons */
+.ibm-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+  fill: currentColor;
+}
+
+.ibm-icon--14 {
+  width: 14px;
+  height: 14px;
+}
+
+.ibm-icon--16 {
+  width: 16px;
+  height: 16px;
+}
+
+.ibm-icon--20 {
+  width: 20px;
+  height: 20px;
+}
+
+.ibm-icon--24 {
+  width: 24px;
+  height: 24px;
+}
+
+/* Selection Highlight */
+::selection {
+  background: #fffa00;
+  color: #161616;
+}
+
+/* Sharp 6px Dark Scrollbars (non-destructive to third-party libs like Leaflet) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #525252 #000000;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #000000;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #525252;
+  border-radius: 0px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #fffa00;
+}
+
+::-webkit-scrollbar-corner {
+  background: #000000;
+}

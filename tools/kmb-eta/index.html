@@ -1,23 +1,33 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-theme="endfield-dark">
+<html lang="zh-Hant" data-lang="zh-Hant" data-theme="endfield-dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
   <title>九巴 / 龍運實時到站查詢 (KMB &amp; LWB ETA)</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23141414'/%3E%3Cpolygon points='12,12 52,12 52,24 24,24 24,40 52,40 52,52 12,52' fill='%23fffa00'/%3E%3Crect x='36' y='28' width='16' height='8' fill='%23ffffff'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="src/styles.css?v=20261212" />
+  <link rel="stylesheet" href="/css/salire-theme.css?v=1" />
+  <link rel="stylesheet" href="src/styles.css?v=20261231" />
   <link rel="stylesheet" href="/css/page-transition.css?v=2" />
   <script src="/js/page-transition.js?v=3"></script>
 </head>
 <body>
   <div id="app" class="app-shell">
-    <!-- 頂部導覽列 -->
+    <!-- 頂部導覽列 (48px IBM UI Shell) -->
     <header class="topbar">
       <div class="topbar-left">
-        <a href="/tools/" class="btn btn-secondary back-tools-btn" data-i18n="backTools" data-i18n-title="backToolsTitle" title="返回實用網頁工具箱">← 工具箱</a>
+        <a href="/tools/" class="btn btn-secondary back-tools-btn" data-i18n-title="backToolsTitle" title="返回實用網頁工具箱">
+          <svg class="ibm-icon ibm-icon--14" viewBox="0 0 32 32" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><polygon points="14 26 15.41 24.59 7.83 17 28 17 28 15 7.83 15 15.41 7.41 14 6 4 16 14 26"/></svg>
+          <span data-i18n="backTools">工具箱</span>
+        </a>
         <div class="brand">
-          <span class="brand-badge">KMB</span>
+          <span class="brand-badge">TOOL-03 // KMB</span>
           <div class="brand-text">
             <div class="brand-title-row">
               <span class="brand-title" data-i18n="brandTitle">九巴 / 龍運實時到站</span>
@@ -29,10 +39,22 @@
       </div>
 
       <div class="topbar-actions">
-        <button id="refreshEtaBtn" class="btn btn-primary" data-i18n="refreshEta" data-i18n-title="refreshEtaTitle" title="立即向 API 刷新目前路線與站點 ETA">↻ 刷新</button>
-        <button id="autoRefreshBtn" class="btn btn-secondary active-toggle" data-i18n="autoRefreshOn" data-i18n-title="autoRefreshTitle" title="切換每 30 秒自動刷新 ETA">⏱ 30s</button>
-        <button id="nearbyBtn" class="btn btn-secondary" data-i18n="nearbyBtn" data-i18n-title="nearbyBtnTitle" title="使用瀏覽器定位搜尋附近巴士站">📍 附近</button>
-        <button id="syncDirectoryBtn" class="btn btn-secondary" data-i18n="syncDirBtn" data-i18n-title="syncDirTitle" title="強制重新下載全港路線與巴士站清單">🔄 同步</button>
+        <button id="refreshEtaBtn" class="btn btn-primary" data-i18n-title="refreshEtaTitle" title="立即向 API 刷新目前路線與站點 ETA">
+          <svg class="ibm-icon ibm-icon--14" viewBox="0 0 32 32" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12,10H6.78A11,11,0,0,1,27,16h2A13,13,0,0,0,6,7.68V4H4v8h8Z"/><path d="M20,22h5.22A11,11,0,0,1,5,16H3a13,13,0,0,0,23,8.32V28h2V20H20Z"/></svg>
+          <span data-i18n="refreshEta">刷新</span>
+        </button>
+        <button id="autoRefreshBtn" class="btn btn-secondary active-toggle" data-i18n-title="autoRefreshTitle" title="切換每 30 秒自動刷新 ETA">
+          <svg class="ibm-icon ibm-icon--14" viewBox="0 0 32 32" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><path d="M16,30A14,14,0,1,1,30,16,14,14,0,0,1,16,30ZM16,4A12,12,0,1,0,28,16,12,12,0,0,0,16,4Z"/><path d="M20.59 22L15 16.41 15 7 17 7 17 15.58 22 20.59 20.59 22z"/></svg>
+          <span data-i18n="autoRefreshOn">30s 開</span>
+        </button>
+        <button id="nearbyBtn" class="btn btn-secondary" data-i18n-title="nearbyBtnTitle" title="使用瀏覽器定位搜尋附近巴士站">
+          <svg class="ibm-icon ibm-icon--14" viewBox="0 0 32 32" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><path d="M16,18a5,5,0,1,1,5-5A5.0057,5.0057,0,0,1,16,18Zm0-8a3,3,0,1,0,3,3A3.0033,3.0033,0,0,0,16,10Z"/><path d="M16,30,7.5645,20.0513c-.0479-.0571-.3482-.4515-.3482-.4515A10.8888,10.8888,0,0,1,5,13a11,11,0,0,1,22,0,10.8844,10.8844,0,0,1-2.2148,6.5973l-.0015.0025s-.3.3944-.3447.4474ZM8.8125,18.395c.0015.0007.2334.3082.2866.3744L16,26.9079l6.91-8.15c.0439-.0552.2783-.3649.2788-.3657A8.901,8.901,0,0,0,25,13,9,9,0,1,0,7,13a8.9054,8.9054,0,0,0,1.8125,5.395Z"/></svg>
+          <span data-i18n="nearbyBtn">附近</span>
+        </button>
+        <button id="syncDirectoryBtn" class="btn btn-secondary" data-i18n-title="syncDirTitle" title="強制重新下載全港路線與巴士站清單">
+          <svg class="ibm-icon ibm-icon--14" viewBox="0 0 32 32" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><path d="M23.5,22H23V20h.5a4.4975,4.4975,0,0,0,.3564-8.981L23.04,10.95l-.099-.812A6.9938,6.9938,0,0,0,9.06,10.138l-.099.812-.8164.069A4.4975,4.4975,0,0,0,8.5,20H9v2H8.5A6.4973,6.4973,0,0,1,7.2,9.1362a8.9943,8.9943,0,0,1,17.6,0A6.4973,6.4973,0,0,1,23.5,22Z"/><polygon points="17 26.172 17 14 15 14 15 26.172 11.414 22.586 10 24 16 30 22 24 20.586 22.586 17 26.172"/></svg>
+          <span data-i18n="syncDirBtn">同步</span>
+        </button>
 
         <div class="topbar-divider" aria-hidden="true"></div>
 
@@ -42,18 +64,10 @@
           <button class="seg-btn" data-layout="map" data-i18n="layoutMap">地圖</button>
         </div>
 
-        <button id="langToggleBtn" class="btn btn-secondary btn-lang" data-i18n="langSwitch" data-i18n-title="langSwitchTitle" title="Switch to English">EN</button>
-
-        <select id="themeSelect" class="theme-select" data-i18n-title="themeTitle" data-i18n-aria="themeTitle" title="切換介面主題" aria-label="切換介面主題">
-          <option value="endfield-dark" data-i18n="themeEndfieldDark">⚡ 終末地 · 工業暗黑</option>
-          <option value="endfield-light" data-i18n="themeEndfieldLight">🟨 終末地 · 協議純白</option>
-          <option value="ba-style" data-i18n="themeBaStyle">💠 碧藍檔案 · BA Style</option>
-          <option value="dark" data-i18n="themeDark">🌙 深邃夜空</option>
-          <option value="midnight" data-i18n="themeMidnight">💻 極客終端</option>
-          <option value="ocean" data-i18n="themeOcean">🌊 海洋藍調</option>
-          <option value="light" data-i18n="themeLight">☀️ 明亮辦公</option>
-          <option value="warm" data-i18n="themeWarm">📜 護眼暖紙</option>
-        </select>
+        <button id="langToggleBtn" class="btn btn-secondary btn-lang" data-i18n-title="langSwitchTitle" title="Switch to English">
+          <svg class="ibm-icon ibm-icon--14" viewBox="0 0 32 32" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><path d="M27.85,29H30L24,14H21.65l-6,15H17.8l1.6-4h6.85ZM20.2,23l2.62-6.56L25.45,23Z"/><path d="M18,7V5H11V2H9V5H2V7H12.74a14.71,14.71,0,0,1-3.19,6.18A13.5,13.5,0,0,1,7.26,9H5.16a16.47,16.47,0,0,0,3,5.58A16.84,16.84,0,0,1,3,18l.75,1.86A18.47,18.47,0,0,0,9.53,16a16.92,16.92,0,0,0,5.76,3.84L16,18a14.48,14.48,0,0,1-5.12-3.37A17.64,17.64,0,0,0,14.8,7Z"/></svg>
+          <span data-i18n="langSwitch">EN</span>
+        </button>
       </div>
     </header>
 
@@ -64,18 +78,30 @@
         <aside id="directoryPane" class="directory-pane">
           <div class="dir-search-area">
             <div class="search-box">
-              <span class="search-icon">🔍</span>
+              <span class="search-icon" aria-hidden="true">
+                <svg class="ibm-icon ibm-icon--14" viewBox="0 0 32 32" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><path d="M29,27.5859l-7.5521-7.5521a11.0177,11.0177,0,1,0-1.4141,1.4141L27.5859,29ZM4,13a9,9,0,1,1,9,9A9.01,9.01,0,0,1,4,13Z"/></svg>
+              </span>
               <input id="mainSearch" type="text" data-i18n-placeholder="searchPlaceholder" placeholder="路線號 (1A, 968)、終點或站名..." />
-              <button id="clearMainSearch" class="clear-btn hidden" data-i18n-title="clearSearchTitle" title="清除搜尋">✕</button>
+              <button id="clearMainSearch" class="clear-btn hidden" data-i18n-title="clearSearchTitle" data-i18n-aria="clearSearchTitle" title="清除搜尋" aria-label="清除搜尋">
+                <svg class="ibm-icon ibm-icon--14" viewBox="0 0 32 32" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><polygon points="17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16"/></svg>
+              </button>
             </div>
             <div class="filter-pills">
               <button class="pill active" data-filter="all"><span data-i18n="filterAll">全部</span> <span id="countAll" class="pill-count">0</span></button>
-              <button class="pill" data-filter="fav"><span data-i18n="filterFav">★ 收藏</span> <span id="countFav" class="pill-count">0</span></button>
+              <button class="pill" data-filter="fav">
+                <svg class="ibm-icon ibm-icon--14 pill-icon" viewBox="0 0 32 32" width="12" height="12" fill="currentColor" aria-hidden="true" focusable="false"><path d="M16,2l-4.55,9.22L1.28,12.69l7.36,7.18L6.9,30,16,25.22,25.1,30,23.36,19.87l7.36-7.18L20.55,11.22,16,2Z"/></svg>
+                <span data-i18n="filterFav">收藏</span>
+                <span id="countFav" class="pill-count">0</span>
+              </button>
               <button class="pill" data-filter="stops"><span data-i18n="filterStops">巴士站</span> <span id="countStops" class="pill-count">0</span></button>
               <button class="pill" data-filter="overnight"><span data-i18n="filterOvernight">通宵 N</span> <span id="countOvernight" class="pill-count">0</span></button>
               <button class="pill" data-filter="airport"><span data-i18n="filterAirport">機場</span> <span id="countAirport" class="pill-count">0</span></button>
               <button class="pill" data-filter="cross"><span data-i18n="filterCross">過海</span> <span id="countCross" class="pill-count">0</span></button>
-              <button class="pill" data-filter="nearby"><span data-i18n="filterNearby">📍 附近</span> <span id="countNearby" class="pill-count">0</span></button>
+              <button class="pill" data-filter="nearby">
+                <svg class="ibm-icon ibm-icon--14 pill-icon" viewBox="0 0 32 32" width="12" height="12" fill="currentColor" aria-hidden="true" focusable="false"><path d="M16,18a5,5,0,1,1,5-5A5.0057,5.0057,0,0,1,16,18Zm0-8a3,3,0,1,0,3,3A3.0033,3.0033,0,0,0,16,10Z"/><path d="M16,30,7.5645,20.0513c-.0479-.0571-.3482-.4515-.3482-.4515A10.8888,10.8888,0,0,1,5,13a11,11,0,0,1,22,0,10.8844,10.8844,0,0,1-2.2148,6.5973l-.0015.0025s-.3.3944-.3447.4474ZM8.8125,18.395c.0015.0007.2334.3082.2866.3744L16,26.9079l6.91-8.15c.0439-.0552.2783-.3649.2788-.3657A8.901,8.901,0,0,0,25,13,9,9,0,1,0,7,13a8.9054,8.9054,0,0,0,1.8125,5.395Z"/></svg>
+                <span data-i18n="filterNearby">附近</span>
+                <span id="countNearby" class="pill-count">0</span>
+              </button>
             </div>
           </div>
 
@@ -86,7 +112,9 @@
 
           <div id="itemList" class="directory-list">
             <div class="empty-state">
-              <div class="empty-icon">🚌</div>
+              <div class="empty-icon" aria-hidden="true">
+                <svg class="ibm-icon" viewBox="0 0 32 32" width="32" height="32" fill="currentColor" aria-hidden="true" focusable="false"><rect x="10" y="21" width="2" height="2"/><rect x="20" y="21" width="2" height="2"/><path d="M27,11H26V7a3.0033,3.0033,0,0,0-3-3H9A3.0033,3.0033,0,0,0,6,7v4H5a1,1,0,0,0-1,1v3H6v9a2.0023,2.0023,0,0,0,2,2v2h2V26H22v2h2V26a2.0023,2.0023,0,0,0,2-2V15h2V12A1,1,0,0,0,27,11ZM9,6H23a1.001,1.001,0,0,1,1,1v3H8V7A1.001,1.001,0,0,1,9,6ZM24,24H8V18H24Zm0-8H8V12H24Z"/></svg>
+              </div>
               <p data-i18n="loadingDirectory">正在下載九巴/龍運路線與站點目錄…</p>
               <p class="muted-text" data-i18n="loadingSub">首次載入約 1.4 MB，之後會快取於本地瀏覽器</p>
             </div>
@@ -108,8 +136,13 @@
                 </div>
               </div>
               <div class="route-hero-actions">
-                <button id="flipBoundBtn" class="btn btn-xs btn-secondary hidden" data-i18n="flipBound" data-i18n-title="flipBoundTitle" title="切換對向車程 (往/返)">⇄ 換向</button>
-                <button id="favRouteBtn" class="btn btn-xs btn-secondary hidden" data-i18n-title="favToggleTitle" title="加入或移除收藏">☆</button>
+                <button id="flipBoundBtn" class="btn btn-xs btn-secondary hidden" data-i18n-title="flipBoundTitle" title="切換對向車程 (往/返)">
+                  <svg class="ibm-icon ibm-icon--14" viewBox="0 0 32 32" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><polygon points="11.41 26.59 7.83 23 28 23 28 21 7.83 21 11.41 17.41 10 16 4 22 10 28 11.41 26.59"/><polygon points="28 10 22 4 20.59 5.41 24.17 9 4 9 4 11 24.17 11 20.59 14.59 22 16 28 10"/></svg>
+                  <span data-i18n="flipBound">換向</span>
+                </button>
+                <button id="favRouteBtn" class="btn btn-xs btn-secondary btn-icon hidden" data-i18n-title="favToggleTitle" data-i18n-aria="favToggleTitle" title="加入或移除收藏" aria-label="加入或移除收藏">
+                  <svg class="ibm-icon ibm-icon--14" viewBox="0 0 32 32" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><path d="M16,6.52l2.76,5.58.46,1,1,.15,6.16.89-4.38,4.3-.75.73.18,1,1.05,6.13-5.51-2.89L16,23l-.93.49L9.56,26.34l1-6.13.18-1L10,18.44,5.62,14.14l6.16-.89,1-.15.46-1L16,6.52M16,2l-4.55,9.22L1.28,12.69l7.36,7.18L6.9,30,16,25.22,25.1,30,23.36,19.87l7.36-7.18L20.55,11.22,16,2Z"/></svg>
+                </button>
               </div>
             </div>
 
@@ -146,26 +179,35 @@
         <div class="canvas-toolbar">
           <div class="canvas-toolbar-left">
             <div class="segmented side-mode-switch" role="group" aria-label="Right Panel Mode">
-              <button class="seg-btn active" data-side-mode="map" data-i18n="sideModeMap">🗺 地圖</button>
+              <button class="seg-btn active" data-side-mode="map">
+                <svg class="ibm-icon ibm-icon--14" viewBox="0 0 32 32" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><path d="M21,28a1.0005,1.0005,0,0,1-.32-.05L11,24.72l-6.68,2.23A1.0006,1.0006,0,0,1,3,26V8a1,1,0,0,1,.68-.95l7-2.33a1.0024,1.0024,0,0,1,.64,0L21,7.95l6.68-2.23A1.0006,1.0006,0,0,1,29,6.67V24.67a1,1,0,0,1-.68.95l-7,2.33A1.0033,1.0033,0,0,1,21,28ZM11,22.61a1.0024,1.0024,0,0,1,.32.05L21,25.89l6-2V8.06l-6,2a1.0024,1.0024,0,0,1-.64,0L11,6.83,5,8.83V24.66l5.68-1.89A1.0033,1.0033,0,0,1,11,22.61Z"/><rect x="10" y="6" width="2" height="18"/><rect x="20" y="9" width="2" height="18"/></svg>
+                <span data-i18n="sideModeMap">地圖</span>
+              </button>
               <button class="seg-btn" data-side-mode="json" data-i18n="sideModeJson">{ } JSON</button>
             </div>
             <span id="sidePanelMeta" class="muted-text">0</span>
           </div>
 
           <div id="mapControls" class="canvas-controls">
-            <select id="mapTileSelect" class="theme-select compact-select" data-i18n-title="mapTileTitle" title="選擇地圖圖磚來源">
-              <option value="auto" data-i18n="tileAuto">🎨 自動主題 (Esri)</option>
-              <option value="esri-dark" data-i18n="tileEsriDark">🌑 Esri 暗黑</option>
-              <option value="esri-street" data-i18n="tileEsriStreet">🏙 Esri 街道</option>
-              <option value="esri-light" data-i18n="tileEsriLight">☀️ Esri 淺色</option>
-              <option value="osm" data-i18n="tileOsm">🗺 OSM 標準</option>
+            <select id="mapTileSelect" class="compact-select" data-i18n-title="mapTileTitle" data-i18n-aria="mapTileTitle" title="選擇地圖圖磚來源" aria-label="選擇地圖圖磚來源">
+              <option value="auto" data-i18n="tileAuto">自動主題 (Esri)</option>
+              <option value="esri-dark" data-i18n="tileEsriDark">Esri 暗黑</option>
+              <option value="esri-street" data-i18n="tileEsriStreet">Esri 街道</option>
+              <option value="esri-light" data-i18n="tileEsriLight">Esri 淺色</option>
+              <option value="osm" data-i18n="tileOsm">OSM 標準</option>
             </select>
-            <button id="fitRouteMapBtn" class="btn btn-xs btn-secondary" data-i18n="fitRouteMap" data-i18n-title="fitRouteMapTitle" title="縮放地圖以顯示全線車站">⌖ 全線</button>
-            <a id="openGoogleMapBtn" class="btn btn-xs btn-secondary hidden" href="#" target="_blank" rel="noopener noreferrer" data-i18n="openGmapBtn" data-i18n-title="openGmapTitle" title="在 Google 地圖開啟目前車站">Google 地圖 ↗</a>
+            <button id="fitRouteMapBtn" class="btn btn-xs btn-secondary" data-i18n-title="fitRouteMapTitle" title="縮放地圖以顯示全線車站">
+              <svg class="ibm-icon ibm-icon--14" viewBox="0 0 32 32" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><polygon points="22 16 24 16 24 8 16 8 16 10 22 10 22 16"/><polygon points="8 24 16 24 16 22 10 22 10 16 8 16 8 24"/><path d="M26,28H6a2.0023,2.0023,0,0,1-2-2V6A2.0023,2.0023,0,0,1,6,4H26a2.0023,2.0023,0,0,1,2,2V26A2.0023,2.0023,0,0,1,26,28ZM6,6V26H26.0012L26,6Z"/></svg>
+              <span data-i18n="fitRouteMap">全線</span>
+            </button>
+            <a id="openGoogleMapBtn" class="btn btn-xs btn-secondary hidden" href="#" target="_blank" rel="noopener noreferrer" data-i18n-title="openGmapTitle" title="在 Google 地圖開啟目前車站">
+              <span data-i18n="openGmapBtn">Google 地圖</span>
+              <svg class="ibm-icon ibm-icon--14" viewBox="0 0 32 32" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><path d="M26,28H6a2.0027,2.0027,0,0,1-2-2V6A2.0027,2.0027,0,0,1,6,4H16V6H6V26H26V16h2V26A2.0027,2.0027,0,0,1,26,28Z"/><polygon points="20 2 20 4 26.586 4 18 12.586 19.414 14 28 5.414 28 12 30 12 30 2 20 2"/></svg>
+            </a>
           </div>
 
           <div id="jsonControls" class="canvas-controls hidden">
-            <select id="jsonSourceSelect" class="theme-select compact-select" data-i18n-title="jsonSourceTitle" title="選擇要檢視的 API 回應">
+            <select id="jsonSourceSelect" class="compact-select" data-i18n-title="jsonSourceTitle" data-i18n-aria="jsonSourceTitle" title="選擇要檢視的 API 回應" aria-label="選擇要檢視的 API 回應">
               <option value="routeEta" data-i18n="srcRouteEta">Route ETA</option>
               <option value="routeStop" data-i18n="srcRouteStop">Route-Stop</option>
               <option value="stopEta" data-i18n="srcStopEta">Stop ETA</option>
@@ -175,10 +217,17 @@
             <div class="raw-search-box">
               <input id="rawSearch" type="text" data-i18n-placeholder="rawSearchPlaceholder" placeholder="搜尋 JSON..." />
               <span id="rawMatchInfo" class="match-info"></span>
-              <button id="rawPrevMatch" class="btn btn-xs btn-icon" data-i18n-title="rawPrevTitle" title="上一個匹配">▲</button>
-              <button id="rawNextMatch" class="btn btn-xs btn-icon" data-i18n-title="rawNextTitle" title="下一個匹配">▼</button>
+              <button id="rawPrevMatch" class="btn btn-xs btn-icon" data-i18n-title="rawPrevTitle" data-i18n-aria="rawPrevTitle" title="上一個匹配" aria-label="上一個匹配">
+                <svg class="ibm-icon ibm-icon--14" viewBox="0 0 32 32" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><polygon points="16 10 26 20 24.6 21.4 16 12.8 7.4 21.4 6 20 16 10"/></svg>
+              </button>
+              <button id="rawNextMatch" class="btn btn-xs btn-icon" data-i18n-title="rawNextTitle" data-i18n-aria="rawNextTitle" title="下一個匹配" aria-label="下一個匹配">
+                <svg class="ibm-icon ibm-icon--14" viewBox="0 0 32 32" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><polygon points="16 22 6 12 7.4 10.6 16 19.2 24.6 10.6 26 12 16 22"/></svg>
+              </button>
             </div>
-            <button id="copyJsonBtn" class="btn btn-xs btn-secondary" data-i18n="copyJson" data-i18n-title="copyJsonTitle" title="複製目前 JSON">複製</button>
+            <button id="copyJsonBtn" class="btn btn-xs btn-secondary" data-i18n-title="copyJsonTitle" title="複製目前 JSON">
+              <svg class="ibm-icon ibm-icon--14" viewBox="0 0 32 32" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><path d="M28,10V28H10V10H28m0-2H10a2,2,0,0,0-2,2V28a2,2,0,0,0,2,2H28a2,2,0,0,0,2-2V10a2,2,0,0,0-2-2Z"/><path d="M4,18H2V4A2,2,0,0,1,4,2H18V4H4Z"/></svg>
+              <span data-i18n="copyJson">複製</span>
+            </button>
           </div>
         </div>
 
@@ -190,7 +239,10 @@
           <div id="jsonEndpointBar" class="json-endpoint-bar">
             <span class="endpoint-method">GET</span>
             <span id="jsonEndpointUrl" class="endpoint-url">https://data.etabus.gov.hk/v1/transport/kmb/</span>
-            <button id="copyEndpointBtn" class="btn btn-xs btn-secondary hidden" data-i18n="copyUrl" data-i18n-title="copyUrlTitle" title="複製目前呼叫的 API URL">複製 URL</button>
+            <button id="copyEndpointBtn" class="btn btn-xs btn-secondary hidden" data-i18n-title="copyUrlTitle" title="複製目前呼叫的 API URL">
+              <svg class="ibm-icon ibm-icon--14" viewBox="0 0 32 32" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><path d="M28,10V28H10V10H28m0-2H10a2,2,0,0,0-2,2V28a2,2,0,0,0,2,2H28a2,2,0,0,0,2-2V10a2,2,0,0,0-2-2Z"/><path d="M4,18H2V4A2,2,0,0,1,4,2H18V4H4Z"/></svg>
+              <span data-i18n="copyUrl">複製 URL</span>
+            </button>
           </div>
           <div id="rawViewport" class="raw-viewport" tabindex="0">
             <div id="rawSpacer" class="raw-spacer">
@@ -203,10 +255,10 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="src/i18n.js?v=20261212"></script>
-  <script src="src/api.js?v=20261212"></script>
-  <script src="src/mapView.js?v=20261212"></script>
-  <script src="src/jsonView.js?v=20261212"></script>
-  <script src="src/app.js?v=20261222"></script>
+  <script src="src/i18n.js?v=20261231"></script>
+  <script src="src/api.js?v=20261231"></script>
+  <script src="src/mapView.js?v=20261231"></script>
+  <script src="src/jsonView.js?v=20261231"></script>
+  <script src="src/app.js?v=20261231"></script>
 </body>
 </html>

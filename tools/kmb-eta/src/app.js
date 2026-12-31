@@ -5,6 +5,22 @@
   const getLang = () => (window.KmbI18n ? window.KmbI18n.getLang() : 'zh-Hant');
 
   const FAV_STORAGE_KEY = 'kmb_eta_favorites_v1';
+  const ICON_STAR_OUTLINE = '<svg class="ibm-icon ibm-icon--14" viewBox="0 0 32 32" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><path d="M16,6.52l2.76,5.58.46,1,1,.15,6.16.89-4.38,4.3-.75.73.18,1,1.05,6.13-5.51-2.89L16,23l-.93.49L9.56,26.34l1-6.13.18-1L10,18.44,5.62,14.14l6.16-.89,1-.15.46-1L16,6.52M16,2l-4.55,9.22L1.28,12.69l7.36,7.18L6.9,30,16,25.22,25.1,30,23.36,19.87l7.36-7.18L20.55,11.22,16,2Z"/></svg>';
+  const ICON_STAR_FILLED = '<svg class="ibm-icon ibm-icon--14" viewBox="0 0 32 32" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><path d="M16,2l-4.55,9.22L1.28,12.69l7.36,7.18L6.9,30,16,25.22,25.1,30,23.36,19.87l7.36-7.18L20.55,11.22,16,2Z"/></svg>';
+  const ICON_LAUNCH = '<svg class="ibm-icon ibm-icon--14" viewBox="0 0 32 32" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><path d="M26,28H6a2.0027,2.0027,0,0,1-2-2V6A2.0027,2.0027,0,0,1,6,4H16V6H6V26H26V16h2V26A2.0027,2.0027,0,0,1,26,28Z"/><polygon points="20 2 20 4 26.586 4 18 12.586 19.414 14 28 5.414 28 12 30 12 30 2 20 2"/></svg>';
+
+  function setBtnLabel(btn, text) {
+    if (!btn) return;
+    const span = btn.querySelector('span');
+    if (span) span.textContent = text;
+    else btn.textContent = text;
+  }
+
+  function getBtnLabel(btn) {
+    if (!btn) return '';
+    const span = btn.querySelector('span');
+    return span ? span.textContent : btn.textContent;
+  }
 
   const state = {
     routes: [],
@@ -24,6 +40,7 @@
     autoRefresh: true,
     jsonSource: 'routeEta',
     currentTheme: 'endfield-dark',
+    apiStatus: { kind: 'idle', labelKey: 'statusConnecting' },
 
     selectedRoute: null,
     selectedStopId: '',
@@ -59,7 +76,6 @@
   const nearbyBtn = $('nearbyBtn');
   const syncDirectoryBtn = $('syncDirectoryBtn');
   const langToggleBtn = $('langToggleBtn');
-  const themeSelect = $('themeSelect');
 
   const mainSearch = $('mainSearch');
   const clearMainSearch = $('clearMainSearch');
@@ -190,6 +206,7 @@
   }
 
   function setStatus(kind, labelKey) {
+    state.apiStatus = { kind, labelKey };
     apiStatusBadge.className = `vendor-badge vendor-${kind}`;
     apiStatusBadge.textContent = t(labelKey);
   }
@@ -353,7 +370,7 @@
               <span class="bound-badge">${escapeHtml(boundText)}</span>
               ${svcHtml}
             </div>
-            <button type="button" class="fav-star-btn ${fav ? 'active' : ''}" data-fav-key="${escapeHtml(k)}" title="${escapeHtml(t('favToggleTitle'))}">${fav ? '★' : '☆'}</button>
+            <button type="button" class="fav-star-btn ${fav ? 'active' : ''}" data-fav-key="${escapeHtml(k)}" title="${escapeHtml(t('favToggleTitle'))}" aria-label="${escapeHtml(t('favToggleTitle'))}">${fav ? ICON_STAR_FILLED : ICON_STAR_OUTLINE}</button>
           </div>
           <div class="dir-card-title">${escapeHtml(pickLoc(r, 'orig'))} → ${escapeHtml(pickLoc(r, 'dest'))}</div>
           <div class="dir-card-meta">
@@ -399,8 +416,8 @@
 
       const fav = isFavRoute(r);
       favRouteBtn.classList.remove('hidden');
-      favRouteBtn.textContent = fav ? '★' : '☆';
-      favRouteBtn.classList.toggle('active-toggle', fav);
+      favRouteBtn.innerHTML = fav ? ICON_STAR_FILLED : ICON_STAR_OUTLINE;
+      favRouteBtn.classList.toggle('active-fav', fav);
     } else if (state.selectedStopId) {
       const stopObj = state.stopMap.get(state.selectedStopId);
       heroRouteBadge.className = 'hero-route-badge';
@@ -634,8 +651,8 @@
         </div>
         <div class="dock-actions">
           <button type="button" id="dockAllRoutesBtn" class="btn btn-xs btn-secondary">${escapeHtml(t('dockAllRoutesBtn', { n: distinctRoutes.size }))}</button>
-          ${gmapUrl ? `<a class="btn btn-xs btn-secondary" href="${gmapUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(t('dockGoogleMap'))}</a>` : ''}
-          <button type="button" id="dockJsonBtn" class="btn btn-xs btn-secondary">${escapeHtml(t('dockInspectJson'))}</button>
+          ${gmapUrl ? `<a class="btn btn-xs btn-secondary" href="${gmapUrl}" target="_blank" rel="noopener noreferrer"><span>${escapeHtml(t('dockGoogleMap'))}</span>${ICON_LAUNCH}</a>` : ''}
+          <button type="button" id="dockJsonBtn" class="btn btn-xs btn-secondary"><span>${escapeHtml(t('dockInspectJson'))}</span>${ICON_LAUNCH}</button>
         </div>
       </div>
       ${bodyHtml}
@@ -995,11 +1012,11 @@
       alert(t('geoNotSupported'));
       return;
     }
-    const oldText = nearbyBtn.textContent;
-    nearbyBtn.textContent = t('nearbyLocating');
+    const oldText = getBtnLabel(nearbyBtn);
+    setBtnLabel(nearbyBtn, t('nearbyLocating'));
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        nearbyBtn.textContent = t('nearbyBtn');
+        setBtnLabel(nearbyBtn, t('nearbyBtn'));
         state.userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
         const list = [];
         for (const s of state.stops) {
@@ -1027,7 +1044,7 @@
         }
       },
       (err) => {
-        nearbyBtn.textContent = oldText;
+        setBtnLabel(nearbyBtn, oldText);
         alert(t('geoDenied', { msg: err.message || String(err.code) }));
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
@@ -1070,30 +1087,14 @@
     updateSidePanelMeta();
   }
 
-  function applyTheme(theme) {
-    const allowed = ['endfield-dark', 'endfield-light', 'ba-style', 'dark', 'midnight', 'ocean', 'light', 'warm'];
-    const target = allowed.includes(theme) ? theme : 'endfield-dark';
-    state.currentTheme = target;
-    document.documentElement.setAttribute('data-theme', target);
-    themeSelect.value = target;
-    try {
-      localStorage.setItem('kmb_eta_theme', target);
-    } catch (_) {
-      // ignore
-    }
-    if (mapViewer) {
-      mapViewer.applyTileLayer();
-      renderMapView();
-    }
-  }
-
   function syncAutoRefreshUI() {
-    autoRefreshBtn.textContent = state.autoRefresh ? t('autoRefreshOn') : t('autoRefreshOff');
+    setBtnLabel(autoRefreshBtn, state.autoRefresh ? t('autoRefreshOn') : t('autoRefreshOff'));
     autoRefreshBtn.classList.toggle('active-toggle', state.autoRefresh);
   }
 
   function applyLanguage() {
     if (window.KmbI18n) window.KmbI18n.applyDom(document);
+    setStatus(state.apiStatus.kind, state.apiStatus.labelKey);
     syncAutoRefreshUI();
     updateSyncMeta();
     updateHeroHeader();
@@ -1104,15 +1105,9 @@
     updateSidePanelMeta();
   }
 
-  // Init Theme
-  try {
-    const savedTheme = localStorage.getItem('kmb_eta_theme') || localStorage.getItem('sbc_viewer_theme');
-    applyTheme(savedTheme || 'endfield-dark');
-  } catch (_) {
-    applyTheme('endfield-dark');
-  }
-
-  themeSelect.addEventListener('change', () => applyTheme(themeSelect.value));
+  // Lock single unified IBM Gray × Endfield dark theme
+  state.currentTheme = 'endfield-dark';
+  document.documentElement.setAttribute('data-theme', 'endfield-dark');
 
   let pendingLang = null;
   langToggleBtn.addEventListener('click', () => {
@@ -1210,8 +1205,8 @@
     if (!entry || !entry.url) return;
     try {
       await navigator.clipboard.writeText(entry.url);
-      copyEndpointBtn.textContent = t('copied');
-      setTimeout(() => { copyEndpointBtn.textContent = t('copyUrl'); }, 1200);
+      setBtnLabel(copyEndpointBtn, t('copied'));
+      setTimeout(() => { setBtnLabel(copyEndpointBtn, t('copyUrl')); }, 1200);
     } catch (_) {
       // ignore
     }
@@ -1233,8 +1228,8 @@
     if (!raw) return;
     try {
       await navigator.clipboard.writeText(raw);
-      copyJsonBtn.textContent = t('copied');
-      setTimeout(() => { copyJsonBtn.textContent = t('copyJson'); }, 1200);
+      setBtnLabel(copyJsonBtn, t('copied'));
+      setTimeout(() => { setBtnLabel(copyJsonBtn, t('copyJson')); }, 1200);
     } catch (_) {
       // ignore
     }

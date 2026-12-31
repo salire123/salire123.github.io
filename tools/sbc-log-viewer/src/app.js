@@ -26,7 +26,6 @@
   const loadRibbonSampleBtn = $('loadRibbonSampleBtn');
   const vendorBadge = $('vendorBadge');
   const fileMeta = $('fileMeta');
-  const themeSelect = $('themeSelect');
   const langToggleBtn = $('langToggleBtn');
   const dropOverlay = $('dropOverlay');
 
@@ -294,7 +293,9 @@
     if (!state.parsed) {
       sessionListEl.innerHTML = `
         <div class="empty-state">
-          <div class="empty-icon">📄</div>
+          <div class="empty-icon" aria-hidden="true">
+            <svg class="ibm-icon" viewBox="0 0 32 32" width="32" height="32" fill="currentColor" aria-hidden="true" focusable="false"><path d="M25.7,9.3l-7-7C18.5,2.1,18.3,2,18,2H8C6.9,2,6,2.9,6,4v24c0,1.1,0.9,2,2,2h16c1.1,0,2-0.9,2-2V10C26,9.7,25.9,9.5,25.7,9.3z M18,4.4l5.6,5.6H18V4.4z M24,28H8V4h8v6c0,1.1,0.9,2,2,2h6V28z"/><rect x="10" y="22" width="12" height="2"/><rect x="10" y="17" width="12" height="2"/></svg>
+          </div>
           <p>${escapeHtml(t('emptySessionsLine1'))}</p>
           <p class="muted-text">${escapeHtml(t('emptySessionsLine2'))}</p>
         </div>`;
@@ -338,7 +339,7 @@
             <div class="session-meta">
               <span>${escapeHtml(s.startTime)}</span>
               <span class="session-route" title="${escapeHtml(s.routeSummary)}">${escapeHtml(s.routeSummary || s.sid)}</span>
-              <span>${escapeHtml(t('sessionMsgCount', { n: msgCount }))}${s.warnings > 0 ? ` · ⚠${s.warnings}` : ''}</span>
+              <span class="session-msg-meta">${escapeHtml(t('sessionMsgCount', { n: msgCount }))}${s.warnings > 0 ? `<span class="session-warn-tag"><svg class="ibm-icon" viewBox="0 0 32 32" width="12" height="12" fill="currentColor" aria-hidden="true" focusable="false"><path d="M16,23a1.5,1.5,0,1,0,1.5,1.5A1.5,1.5,0,0,0,16,23Z"/><rect x="15" y="12" width="2" height="9"/><path d="M29,30H3a1,1,0,0,1-.8872-1.4614l13-25a1,1,0,0,1,1.7744,0l13,25A1,1,0,0,1,29,30ZM4.6507,28H27.3493l.002-.0033L16.002,6.1714h-.004L4.6487,27.9967Z"/></svg>${s.warnings}</span>` : ''}</span>
             </div>
           </div>`;
       })
@@ -722,33 +723,12 @@ Content-Length: 0`;
     }
   });
 
-  // Layout switcher & theme selector
+  // Layout switcher & single unified theme
   document.querySelectorAll('.segmented .seg-btn').forEach((btn) => {
     btn.addEventListener('click', () => setLayout(btn.getAttribute('data-layout')));
   });
 
-  function applyTheme(theme) {
-    const allowed = ['endfield-dark', 'endfield-light', 'ba-style', 'dark', 'midnight', 'ocean', 'light', 'warm'];
-    const target = allowed.includes(theme) ? theme : 'endfield-dark';
-    document.documentElement.setAttribute('data-theme', target);
-    themeSelect.value = target;
-    try {
-      localStorage.setItem('sbc_viewer_theme', target);
-    } catch {
-      // ignore storage errors
-    }
-  }
-
-  try {
-    const savedTheme = localStorage.getItem('sbc_viewer_theme');
-    applyTheme(savedTheme || 'endfield-dark');
-  } catch {
-    applyTheme('endfield-dark');
-  }
-
-  themeSelect.addEventListener('change', () => {
-    applyTheme(themeSelect.value);
-  });
+  document.documentElement.setAttribute('data-theme', 'endfield-dark');
 
   function applyLanguage() {
     if (window.SbcI18n) {
@@ -830,15 +810,23 @@ Content-Length: 0`;
     jumpToRawSection(sess.sid, msg.startLine, msg.endLine);
   });
 
+  let copyResetTimer = null;
   copySipBtn.addEventListener('click', async () => {
     const sess = getSelectedSession();
     const msg = getSelectedMessage(sess);
     if (!msg) return;
     try {
       await navigator.clipboard.writeText(msg.rawText);
-      const old = copySipBtn.textContent;
-      copySipBtn.textContent = t('copiedSip');
-      setTimeout(() => { copySipBtn.textContent = t('copySip'); }, 1200);
+      const lbl = copySipBtn.querySelector('span');
+      if (lbl) lbl.textContent = t('copiedSip');
+      copySipBtn.classList.add('is-copied');
+      if (copyResetTimer) clearTimeout(copyResetTimer);
+      copyResetTimer = setTimeout(() => {
+        const curLbl = copySipBtn.querySelector('span');
+        if (curLbl) curLbl.textContent = t('copySip');
+        copySipBtn.classList.remove('is-copied');
+        copyResetTimer = null;
+      }, 1200);
     } catch {
       // Fallback ignored
     }

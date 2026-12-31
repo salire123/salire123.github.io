@@ -63,18 +63,7 @@ const I18n = window.MagnetI18n;
 const t = (key, vars) => (I18n ? I18n.t(key, vars) : key);
 const getLang = () => (I18n ? I18n.getLang() : 'zh-Hant');
 
-const THEME_STORAGE_KEY = 'magnet_dl_theme';
 const NOTICE_STORAGE_KEY = 'magnet_dl_notice_dismissed_v1';
-const ALLOWED_THEMES = [
-  'endfield-dark',
-  'endfield-light',
-  'ba-style',
-  'dark',
-  'midnight',
-  'ocean',
-  'light',
-  'warm',
-];
 
 const $ = (id) => document.getElementById(id);
 
@@ -90,7 +79,6 @@ const ui = {
   fileProtoWarning: $('fileProtoWarning'),
   cryptoWarning: $('cryptoWarning'),
   langToggleBtn: $('langToggleBtn'),
-  themeSelect: $('themeSelect'),
 
   globalCount: $('globalCount'),
   globalPeers: $('globalPeers'),
@@ -230,18 +218,6 @@ function formatEntryEta(stats) {
   if (stats.status === 'done' || stats.status === 'seeding') return t('etaDone');
   if (!stats.hasMetadata || stats.downloadSpeed <= 0) return t('etaUnknown');
   return formatEta(stats.timeRemaining, t);
-}
-
-function applyTheme(theme) {
-  const target = ALLOWED_THEMES.includes(theme) ? theme : 'endfield-dark';
-  state.currentTheme = target;
-  document.documentElement.setAttribute('data-theme', target);
-  ui.themeSelect.value = target;
-  try {
-    localStorage.setItem(THEME_STORAGE_KEY, target);
-  } catch (_) {
-    // ignore
-  }
 }
 
 function setLayout(layout) {
@@ -1590,8 +1566,6 @@ function setupNoticeBanner() {
 }
 
 function initEventListeners() {
-  ui.themeSelect.addEventListener('change', () => applyTheme(ui.themeSelect.value));
-
   ui.langToggleBtn.addEventListener('click', () => {
     const next = (state.pendingLang || getLang()) === 'en' ? 'zh-Hant' : 'en';
     state.pendingLang = next;
@@ -1698,16 +1672,8 @@ function prefillFromUrlHash() {
 }
 
 async function bootstrap() {
-  // Theme init matching kmb-eta / sbc-log-viewer fallback order
-  try {
-    const savedTheme =
-      localStorage.getItem(THEME_STORAGE_KEY) ||
-      localStorage.getItem('kmb_eta_theme') ||
-      localStorage.getItem('sbc_viewer_theme');
-    applyTheme(savedTheme || 'endfield-dark');
-  } catch (_) {
-    applyTheme('endfield-dark');
-  }
+  state.currentTheme = 'endfield-dark';
+  document.documentElement.setAttribute('data-theme', 'endfield-dark');
 
   initAmbientCanvas();
   setupNoticeBanner();

@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
 
-  const DARK_THEMES = new Set(['endfield-dark', 'dark', 'midnight', 'ocean']);
+  const ICON_LAUNCH = '<svg class="ibm-icon ibm-icon--14" viewBox="0 0 32 32" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><path d="M26,28H6a2.0027,2.0027,0,0,1-2-2V6A2.0027,2.0027,0,0,1,6,4H16V6H6V26H26V16h2V26A2.0027,2.0027,0,0,1,26,28Z"/><polygon points="20 2 20 4 26.586 4 18 12.586 19.414 14 28 5.414 28 12 30 12 30 2 20 2"/></svg>';
 
   const TILE_PRESETS = {
     'esri-dark': {
@@ -130,7 +130,7 @@
       if (!this.map || !this.tileGroup || typeof root.L === 'undefined') return;
       let resolved = this.tileMode;
       if (resolved === 'auto') {
-        resolved = DARK_THEMES.has(this.getUiTheme()) ? 'esri-dark' : 'esri-street';
+        resolved = 'esri-dark';
       }
       const preset = TILE_PRESETS[resolved] || TILE_PRESETS['esri-dark'];
       this.tileGroup.clearLayers();
@@ -178,10 +178,10 @@
         const uLatLng = [userCoords.lat, userCoords.lng];
         root.L.circle(uLatLng, {
           radius: 800,
-          color: '#38bdf8',
+          color: '#33b1ff',
           weight: 1.5,
           dashArray: '5 5',
-          fillColor: '#38bdf8',
+          fillColor: '#33b1ff',
           fillOpacity: 0.08,
         }).addTo(this.userLayer);
 
@@ -227,7 +227,7 @@
             <div class="map-popup-title">${s.seq != null ? `#${escapeHtml(s.seq)} · ` : ''}${escapeHtml(s.name)}</div>
             ${s.altName ? `<div class="map-popup-sub">${escapeHtml(s.altName)}</div>` : ''}
             ${s.etaSummary ? `<div class="map-popup-eta">${escapeHtml(s.etaSummary)}</div>` : ''}
-            <a class="map-popup-link" href="${gmapUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(gmapLabel)} ↗</a>
+            <a class="map-popup-link" href="${gmapUrl}" target="_blank" rel="noopener noreferrer"><span>${escapeHtml(gmapLabel)}</span>${ICON_LAUNCH}</a>
           </div>
         `;
         marker.bindPopup(popupHtml);
@@ -244,9 +244,8 @@
       }
 
       if (drawPolyline && latLngs.length > 1) {
-        const isDark = DARK_THEMES.has(this.getUiTheme());
         root.L.polyline(latLngs, {
-          color: isDark ? '#cbff40' : '#1d86c8',
+          color: '#fffa00',
           weight: 3.5,
           opacity: 0.85,
           lineJoin: 'round',

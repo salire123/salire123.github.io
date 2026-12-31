@@ -1,21 +1,33 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-theme="endfield-dark">
+<html lang="zh-Hant" data-lang="zh-Hant" data-theme="endfield-dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
   <title>SBC 日誌分析器 (AudioCodes / Ribbon)</title>
-  <link rel="stylesheet" href="src/styles.css?v=20261211" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23141414'/%3E%3Cpolygon points='12,12 52,12 52,24 24,24 24,40 52,40 52,52 12,52' fill='%23fffa00'/%3E%3Crect x='36' y='28' width='16' height='8' fill='%23ffffff'/%3E%3C/svg%3E" />
+
+  <link rel="stylesheet" href="/css/salire-theme.css?v=1" />
+  <link rel="stylesheet" href="src/styles.css?v=20261231" />
   <link rel="stylesheet" href="/css/page-transition.css?v=2" />
   <script src="/js/page-transition.js?v=3"></script>
 </head>
 <body>
   <div id="app" class="app-shell">
-    <!-- 頂部全域工具列 -->
+    <!-- 頂部全域工具列 (48px IBM UI Shell) -->
     <header class="topbar">
       <div class="topbar-left">
-        <a href="/tools/" class="btn btn-secondary back-tools-btn" data-i18n="backTools" data-i18n-title="backToolsTitle" title="返回實用網頁工具箱">← 工具箱</a>
+        <a href="/tools/" class="btn btn-secondary back-tools-btn" data-i18n-title="backToolsTitle" title="返回實用網頁工具箱">
+          <svg class="ibm-icon ibm-icon--14" viewBox="0 0 32 32" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><polygon points="14 26 15.41 24.59 7.83 17 28 17 28 15 7.83 15 15.41 7.41 14 6 4 16 14 26"/></svg>
+          <span data-i18n="backTools">工具箱</span>
+        </a>
         <div class="brand">
-          <span class="brand-badge">SBC</span>
+          <span class="brand-badge">TOOL-02 // SBC</span>
           <div class="brand-text">
             <div class="brand-title-row">
               <span class="brand-title" data-i18n="brandTitle">SBC 日誌分析器</span>
@@ -29,35 +41,31 @@
       <div class="topbar-center">
         <div class="file-actions">
           <label class="btn btn-primary" for="fileInput">
-            <span data-i18n="openLog">📂 開啟日誌</span>
+            <svg class="ibm-icon ibm-icon--14" viewBox="0 0 32 32" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><path d="M11.17,6l3.42,3.41.58.59H28V26H4V6h7.17m0-2H4A2,2,0,0,0,2,6V26a2,2,0,0,0,2,2H28a2,2,0,0,0,2-2V10a2,2,0,0,0-2-2H16L12.59,4.59A2,2,0,0,0,11.17,4Z"/></svg>
+            <span data-i18n="openLog">開啟日誌</span>
           </label>
           <input id="fileInput" type="file" accept=".txt,.log,.syslog,text/plain" hidden />
-          <button id="loadAcSampleBtn" class="btn btn-secondary" data-i18n="demoAc" data-i18n-title="demoAcTitle" title="載入 AudioCodes 範例日誌">
-            ⚡ 範例: AudioCodes
+          <button id="loadAcSampleBtn" type="button" class="btn btn-secondary" data-i18n-title="demoAcTitle" title="載入 AudioCodes 範例日誌">
+            <svg class="ibm-icon ibm-icon--14" viewBox="0 0 32 32" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12,29a1,1,0,0,1-.92-.62L6.33,17H2V15H7a1,1,0,0,1,.92.62L12,25.28,20.06,3.65A1,1,0,0,1,21,3a1,1,0,0,1,.93.68L25.72,15H30v2H25a1,1,0,0,1-.95-.68L21,7.35,12.94,28.35A1,1,0,0,1,12,29Z"/></svg>
+            <span data-i18n="demoAc">範例: AudioCodes</span>
           </button>
-          <button id="loadRibbonSampleBtn" class="btn btn-secondary" data-i18n="demoRibbon" data-i18n-title="demoRibbonTitle" title="載入 Ribbon SBC 範例日誌">
-            ⚡ 範例: Ribbon
+          <button id="loadRibbonSampleBtn" type="button" class="btn btn-secondary" data-i18n-title="demoRibbonTitle" title="載入 Ribbon SBC 範例日誌">
+            <svg class="ibm-icon ibm-icon--14" viewBox="0 0 32 32" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12,29a1,1,0,0,1-.92-.62L6.33,17H2V15H7a1,1,0,0,1,.92.62L12,25.28,20.06,3.65A1,1,0,0,1,21,3a1,1,0,0,1,.93.68L25.72,15H30v2H25a1,1,0,0,1-.95-.68L21,7.35,12.94,28.35A1,1,0,0,1,12,29Z"/></svg>
+            <span data-i18n="demoRibbon">範例: Ribbon</span>
           </button>
         </div>
       </div>
 
       <div class="topbar-right">
         <div class="segmented" role="group" data-i18n-aria="layoutAria" aria-label="檢視模式">
-          <button class="seg-btn active" data-layout="split" data-i18n="layoutSplit">FLOW + RAW</button>
-          <button class="seg-btn" data-layout="flow" data-i18n="layoutFlow">僅 FLOW</button>
-          <button class="seg-btn" data-layout="raw" data-i18n="layoutRaw">僅 RAW</button>
+          <button type="button" class="seg-btn active" data-layout="split" data-i18n="layoutSplit">FLOW + RAW</button>
+          <button type="button" class="seg-btn" data-layout="flow" data-i18n="layoutFlow">僅 FLOW</button>
+          <button type="button" class="seg-btn" data-layout="raw" data-i18n="layoutRaw">僅 RAW</button>
         </div>
-        <button id="langToggleBtn" class="btn btn-secondary btn-lang" data-i18n="langSwitch" data-i18n-title="langSwitchTitle" title="Switch to English">EN</button>
-        <select id="themeSelect" class="theme-select" data-i18n-title="themeTitle" data-i18n-aria="themeTitle" title="切換介面主題" aria-label="切換介面主題">
-          <option value="endfield-dark" data-i18n="themeEndfieldDark">⚡ 終末地 · 工業暗黑</option>
-          <option value="endfield-light" data-i18n="themeEndfieldLight">🟨 終末地 · 協議純白</option>
-          <option value="ba-style" data-i18n="themeBaStyle">💠 碧藍檔案 · BA Style</option>
-          <option value="dark" data-i18n="themeDark">🌙 深邃夜空</option>
-          <option value="midnight" data-i18n="themeMidnight">💻 極客終端</option>
-          <option value="ocean" data-i18n="themeOcean">🌊 海洋藍調</option>
-          <option value="light" data-i18n="themeLight">☀️ 明亮辦公</option>
-          <option value="warm" data-i18n="themeWarm">📜 護眼暖紙</option>
-        </select>
+        <button id="langToggleBtn" type="button" class="btn btn-secondary btn-lang" data-i18n-title="langSwitchTitle" title="Switch to English">
+          <svg class="ibm-icon ibm-icon--14" viewBox="0 0 32 32" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><path d="M27.85,29H30L24,14H21.65l-6,15H17.8l1.6-4h6.85ZM20.2,23l2.62-6.56L25.45,23Z"/><path d="M18,7V5H11V2H9V5H2V7H12.74a14.71,14.71,0,0,1-3.19,6.18A13.5,13.5,0,0,1,7.26,9H5.16a16.47,16.47,0,0,0,3,5.58A16.84,16.84,0,0,1,3,18l.75,1.86A18.47,18.47,0,0,0,9.53,16a16.92,16.92,0,0,0,5.76,3.84L16,18a14.48,14.48,0,0,1-5.12-3.37A17.64,17.64,0,0,0,14.8,7Z"/></svg>
+          <span data-i18n="langSwitch">EN</span>
+        </button>
       </div>
     </header>
 
@@ -68,20 +76,24 @@
         <!-- FLOW 頂部過濾列 -->
         <div class="flow-toolbar">
           <div class="search-box">
-            <span class="search-icon">🔍</span>
+            <span class="search-icon" aria-hidden="true">
+              <svg class="ibm-icon ibm-icon--14" viewBox="0 0 32 32" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><path d="M29,27.5859l-7.5521-7.5521a11.0177,11.0177,0,1,0-1.4141,1.4141L27.5859,29ZM4,13a9,9,0,1,1,9,9A9.01,9.01,0,0,1,4,13Z"/></svg>
+            </span>
             <input id="sessionSearch" type="text" data-i18n-placeholder="searchPlaceholder" placeholder="搜尋號碼 / Call-ID / SID / IP / 介面..." />
-            <button id="clearSessionSearch" class="clear-btn hidden" data-i18n-title="clearSearchTitle" title="清除搜尋">✕</button>
+            <button id="clearSessionSearch" type="button" class="clear-btn hidden" data-i18n-title="clearSearchTitle" data-i18n-aria="clearSearchTitle" title="清除搜尋" aria-label="清除搜尋">
+              <svg class="ibm-icon ibm-icon--14" viewBox="0 0 32 32" width="14" height="14" fill="currentColor" aria-hidden="true" focusable="false"><polygon points="17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16"/></svg>
+            </button>
           </div>
           <div class="filter-pills">
-            <button class="pill" data-filter="all"><span data-i18n="filterAll">全部</span> <span id="countAll" class="pill-count">0</span></button>
-            <button class="pill active" data-filter="calls"><span data-i18n="filterCalls">Call</span> <span id="countCalls" class="pill-count">0</span></button>
-            <button class="pill" data-filter="redirects"><span data-i18n="filterRedirects">Redirects</span> <span id="countRedirects" class="pill-count">0</span></button>
-            <button class="pill" data-filter="refer"><span data-i18n="filterRefer">Refer</span> <span id="countRefer" class="pill-count">0</span></button>
-            <button class="pill" data-filter="register"><span data-i18n="filterReg">Registers</span> <span id="countReg" class="pill-count">0</span></button>
-            <button class="pill" data-filter="options"><span data-i18n="filterOptions">Options</span> <span id="countOptions" class="pill-count">0</span></button>
-            <button class="pill" data-filter="subscribe"><span data-i18n="filterSub">Subscribes</span> <span id="countSub" class="pill-count">0</span></button>
-            <button class="pill" data-filter="trunk"><span data-i18n="filterTrunk">Trunk</span> <span id="countTrunk" class="pill-count">0</span></button>
-            <button class="pill" data-filter="failed"><span data-i18n="filterFail">異常/告警</span> <span id="countFail" class="pill-count">0</span></button>
+            <button type="button" class="pill" data-filter="all"><span data-i18n="filterAll">全部</span> <span id="countAll" class="pill-count">0</span></button>
+            <button type="button" class="pill active" data-filter="calls"><span data-i18n="filterCalls">Call</span> <span id="countCalls" class="pill-count">0</span></button>
+            <button type="button" class="pill" data-filter="redirects"><span data-i18n="filterRedirects">Redirects</span> <span id="countRedirects" class="pill-count">0</span></button>
+            <button type="button" class="pill" data-filter="refer"><span data-i18n="filterRefer">Refer</span> <span id="countRefer" class="pill-count">0</span></button>
+            <button type="button" class="pill" data-filter="register"><span data-i18n="filterReg">Registers</span> <span id="countReg" class="pill-count">0</span></button>
+            <button type="button" class="pill" data-filter="options"><span data-i18n="filterOptions">Options</span> <span id="countOptions" class="pill-count">0</span></button>
+            <button type="button" class="pill" data-filter="subscribe"><span data-i18n="filterSub">Subscribes</span> <span id="countSub" class="pill-count">0</span></button>
+            <button type="button" class="pill" data-filter="trunk"><span data-i18n="filterTrunk">Trunk</span> <span id="countTrunk" class="pill-count">0</span></button>
+            <button type="button" class="pill" data-filter="failed"><span data-i18n="filterFail">異常/告警</span> <span id="countFail" class="pill-count">0</span></button>
           </div>
         </div>
 
@@ -90,12 +102,14 @@
           <!-- 左欄：會話列表 -->
           <aside id="sessionPane" class="session-pane">
             <div class="pane-header">
-              <span data-i18n="sessionsTitle">會話列表</span>
+              <span class="pane-title" data-i18n="sessionsTitle">會話列表</span>
               <span id="visibleSessionCount" class="muted-text">0 條</span>
             </div>
             <div id="sessionList" class="session-list">
               <div class="empty-state">
-                <div class="empty-icon">📄</div>
+                <div class="empty-icon" aria-hidden="true">
+                  <svg class="ibm-icon" viewBox="0 0 32 32" width="32" height="32" fill="currentColor" aria-hidden="true" focusable="false"><path d="M25.7,9.3l-7-7C18.5,2.1,18.3,2,18,2H8C6.9,2,6,2.9,6,4v24c0,1.1,0.9,2,2,2h16c1.1,0,2-0.9,2-2V10C26,9.7,25.9,9.5,25.7,9.3z M18,4.4l5.6,5.6H18V4.4z M24,28H8V4h8v6c0,1.1,0.9,2,2,2h6V28z"/><rect x="10" y="22" width="12" height="2"/><rect x="10" y="17" width="12" height="2"/></svg>
+                </div>
                 <p data-i18n="emptySessionsLine1">請開啟或拖入 AudioCodes / Ribbon SBC 日誌檔案</p>
                 <p class="muted-text" data-i18n="emptySessionsLine2">也可點擊上方範例按鈕快速體驗</p>
               </div>
@@ -136,12 +150,18 @@
             <!-- 右下：詳情檢查器 -->
             <div id="detailPane" class="detail-pane">
               <div class="detail-tabs">
-                <button class="tab-btn active" data-tab="sip" data-i18n="tabSip">SIP / Trunk 詳情</button>
-                <button class="tab-btn" data-tab="cdr" data-i18n="tabCdr">CDR 話單 &amp; 媒體品質</button>
-                <button class="tab-btn" data-tab="events"><span data-i18n="tabEvents">SBC 內部事件</span> <span id="eventsBadge" class="badge-mini">0</span></button>
+                <button type="button" class="tab-btn active" data-tab="sip" data-i18n="tabSip">SIP / Trunk 詳情</button>
+                <button type="button" class="tab-btn" data-tab="cdr" data-i18n="tabCdr">CDR 話單 &amp; 媒體品質</button>
+                <button type="button" class="tab-btn" data-tab="events"><span data-i18n="tabEvents">SBC 內部事件</span> <span id="eventsBadge" class="badge-mini">0</span></button>
                 <div class="detail-tabs-spacer"></div>
-                <button id="jumpRawBtn" class="btn btn-xs btn-secondary hidden" data-i18n="jumpRaw" data-i18n-title="jumpRawTitle" title="在右側 RAW 面板中定位">定位到 RAW ↗</button>
-                <button id="copySipBtn" class="btn btn-xs btn-secondary hidden" data-i18n="copySip" data-i18n-title="copySipTitle" title="複製目前 SIP 訊息原文">複製 SIP</button>
+                <button id="jumpRawBtn" type="button" class="btn btn-xs btn-secondary hidden" data-i18n-title="jumpRawTitle" title="在右側 RAW 面板中定位">
+                  <span data-i18n="jumpRaw">定位到 RAW</span>
+                  <svg class="ibm-icon" viewBox="0 0 32 32" width="12" height="12" fill="currentColor" aria-hidden="true" focusable="false"><polygon points="10 6 10 8 22.59 8 6 24.59 7.41 26 24 9.41 24 22 26 22 26 6 10 6"/></svg>
+                </button>
+                <button id="copySipBtn" type="button" class="btn btn-xs btn-secondary hidden" data-i18n-title="copySipTitle" title="複製目前 SIP 訊息原文">
+                  <svg class="ibm-icon" viewBox="0 0 32 32" width="12" height="12" fill="currentColor" aria-hidden="true" focusable="false"><path d="M28,10V28H10V10H28m0-2H10a2,2,0,0,0-2,2V28a2,2,0,0,0,2,2H28a2,2,0,0,0,2-2V10a2,2,0,0,0-2-2Z"/><path d="M4,18H2V4A2,2,0,0,1,4,2H18V4H4Z"/></svg>
+                  <span data-i18n="copySip">複製 SIP</span>
+                </button>
               </div>
               <div id="detailContent" class="detail-content">
                 <div class="empty-state">
@@ -170,8 +190,12 @@
             <div class="raw-search-box">
               <input id="rawSearch" type="text" data-i18n-placeholder="rawSearchPlaceholder" placeholder="RAW 搜尋關鍵字..." />
               <span id="rawMatchInfo" class="match-info"></span>
-              <button id="rawPrevMatch" class="btn btn-xs btn-icon" data-i18n-title="rawPrevTitle" title="上一個匹配">▲</button>
-              <button id="rawNextMatch" class="btn btn-xs btn-icon" data-i18n-title="rawNextTitle" title="下一個匹配">▼</button>
+              <button id="rawPrevMatch" type="button" class="btn btn-xs btn-icon" data-i18n-title="rawPrevTitle" data-i18n-aria="rawPrevTitle" title="上一個匹配" aria-label="上一個匹配">
+                <svg class="ibm-icon" viewBox="0 0 32 32" width="12" height="12" fill="currentColor" aria-hidden="true" focusable="false"><polygon points="16 10 26 20 24.6 21.4 16 12.8 7.4 21.4 6 20 16 10"/></svg>
+              </button>
+              <button id="rawNextMatch" type="button" class="btn btn-xs btn-icon" data-i18n-title="rawNextTitle" data-i18n-aria="rawNextTitle" title="下一個匹配" aria-label="下一個匹配">
+                <svg class="ibm-icon" viewBox="0 0 32 32" width="12" height="12" fill="currentColor" aria-hidden="true" focusable="false"><polygon points="16 22 6 12 7.4 10.6 16 19.2 24.6 10.6 26 12 16 22"/></svg>
+              </button>
             </div>
           </div>
         </div>
@@ -186,17 +210,19 @@
     <!-- 拖放檔案提示遮罩 -->
     <div id="dropOverlay" class="drop-overlay hidden">
       <div class="drop-card">
-        <div class="drop-icon">📥</div>
+        <div class="drop-icon" aria-hidden="true">
+          <svg class="ibm-icon" viewBox="0 0 32 32" width="40" height="40" fill="currentColor" aria-hidden="true" focusable="false"><path d="M26,24v4H6V24H4v4H4a2,2,0,0,0,2,2H26a2,2,0,0,0,2-2h0V24Z"/><polygon points="6 12 7.41 13.41 15 5.83 15 22 17 22 17 5.83 24.59 13.41 26 12 16 2 6 12"/></svg>
+        </div>
         <h3 data-i18n="dropTitle">放開滑鼠以載入 AudioCodes / Ribbon SBC 日誌</h3>
         <p data-i18n="dropSubtitle">所有解析均在本地瀏覽器中完成，不會上傳至外部伺服器</p>
       </div>
     </div>
   </div>
 
-  <script src="src/i18n.js?v=20261211"></script>
-  <script src="src/parser.js?v=20261211"></script>
-  <script src="src/flowView.js?v=20261211"></script>
-  <script src="src/rawView.js?v=20261211"></script>
-  <script src="src/app.js?v=20261222"></script>
+  <script src="src/i18n.js?v=20261231"></script>
+  <script src="src/parser.js?v=20261231"></script>
+  <script src="src/flowView.js?v=20261231"></script>
+  <script src="src/rawView.js?v=20261231"></script>
+  <script src="src/app.js?v=20261231"></script>
 </body>
 </html>

@@ -1,50 +1,57 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-lang="zh-Hant">
+<html lang="zh-Hant" data-lang="zh-Hant" data-theme="endfield-dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>TOOL-01 // Log File Reader — Simon Li</title>
+  <meta name="theme-color" content="#000000" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23141414'/%3E%3Cpolygon points='12,12 52,12 52,24 24,24 24,40 52,40 52,52 12,52' fill='%23fffa00'/%3E%3C/svg%3E" />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23141414'/%3E%3Cpolygon points='12,12 52,12 52,24 24,24 24,40 52,40 52,52 12,52' fill='%23fffa00'/%3E%3Crect x='36' y='28' width='16' height='8' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/css/salire-theme.css?v=1" />
   <link rel="stylesheet" href="/css/page-transition.css?v=2" />
   <script src="/js/page-transition.js?v=3"></script>
   <style>
-    :root {
-      --ef-yellow: #fffa00;
-      --ef-black: #141414;
-      --ef-obsidian: #0c0c0e;
-      --ef-surface: #1b1b1f;
-      --ef-border: rgba(255, 255, 255, 0.14);
-      --ef-text: #f3f3f5;
-      --ef-muted: #9c9ca6;
-      --lvl-err: #ff4d4f;
-      --lvl-warn: #faad14;
-      --lvl-info: #40c4ff;
-      --lvl-debug: #a78bfa;
+    *, *::before, *::after {
+      box-sizing: border-box;
     }
 
-    * { box-sizing: border-box; }
+    html {
+      font-size: 16px;
+      background: var(--bg-app);
+      color: var(--text-primary);
+    }
+
     body {
       margin: 0;
       min-height: 100vh;
-      background: var(--ef-obsidian);
-      color: var(--ef-text);
-      font-family: 'Noto Sans TC', sans-serif;
+      background-color: var(--bg-app);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 64px 64px;
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: calc(1rem * var(--ibm-type-scale-factor));
       display: flex;
       flex-direction: column;
+      overflow-x: hidden;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
     }
 
+    /* 48px Pure-Black IBM UI Shell Topbar */
     .topbar {
-      height: 62px;
-      padding: 0 24px;
-      background: rgba(14, 14, 16, 0.96);
-      border-bottom: 1px solid var(--ef-border);
+      height: var(--nav-height);
+      min-height: var(--nav-height);
+      padding: 0;
+      background: var(--ibm-black);
+      border-bottom: 1px solid var(--border);
+      box-shadow: inset 0 -1px 0 rgba(255, 250, 0, 0.35);
       display: flex;
-      align-items: center;
+      align-items: stretch;
       justify-content: space-between;
-      gap: 16px;
       position: sticky;
       top: 0;
       z-index: 20;
@@ -52,120 +59,271 @@
 
     .topbar-left {
       display: flex;
-      align-items: center;
-      gap: 14px;
+      align-items: stretch;
+      min-width: 0;
+      flex: 1;
     }
 
     .back-link {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.78rem;
-      color: var(--ef-yellow);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 16px;
+      color: var(--text-secondary);
       text-decoration: none;
-      border: 1px solid rgba(255, 250, 0, 0.4);
-      padding: 5px 12px;
-      transition: all 0.2s ease;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      border-right: 1px solid var(--border);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 150ms var(--ibm-ease-productive), color 150ms var(--ibm-ease-productive);
     }
 
     .back-link:hover {
-      background: var(--ef-yellow);
-      color: var(--ef-black);
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+
+    .tool-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 16px;
+      min-width: 0;
+    }
+
+    .tool-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-family: var(--font-display);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tool-title-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      line-height: 1.15;
     }
 
     .tool-title {
-      font-family: 'Chakra Petch', 'Noto Sans TC', sans-serif;
+      font-family: var(--font-display);
       font-weight: 700;
-      font-size: 1.05rem;
-      letter-spacing: 0.06em;
+      font-size: 0.96rem;
+      letter-spacing: 0.05em;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tool-sub {
+      font-family: var(--font-mono);
+      font-size: 0.625rem;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .topbar-right {
       display: flex;
+      align-items: stretch;
+      flex-shrink: 0;
+    }
+
+    .lang-btn {
+      display: inline-flex;
       align-items: center;
-      gap: 10px;
-    }
-
-    .btn-sm {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 6px 12px;
-      border: 1px solid var(--ef-border);
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--ef-text);
+      gap: 6px;
+      padding: 0 16px;
+      background: transparent;
+      border: 0;
+      border-left: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
       cursor: pointer;
+      white-space: nowrap;
+      transition: background 150ms var(--ibm-ease-productive), color 150ms var(--ibm-ease-productive);
     }
 
-    .btn-sm:hover {
-      border-color: var(--ef-yellow);
-      color: var(--ef-yellow);
+    .lang-btn:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
     }
 
-    .btn-yellow {
-      background: var(--ef-yellow);
-      color: var(--ef-black);
-      border-color: var(--ef-yellow);
+    .lang-chip.is-active {
+      color: var(--accent);
+      font-weight: 700;
     }
 
-    .btn-yellow:hover {
-      background: #e6e200;
-      color: var(--ef-black);
+    .lang-divider {
+      color: var(--ibm-gray-70);
     }
 
+    /* Main Workspace */
     .workspace {
       width: 100%;
-      max-width: 1380px;
+      max-width: var(--container-max);
       margin: 0 auto;
-      padding: 24px;
+      padding: var(--cds-spacing-06);
       flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: var(--cds-spacing-05);
     }
 
+    /* Dropzone Panel */
     .dropzone {
-      border: 1.5px dashed rgba(255, 250, 0, 0.42);
-      background: linear-gradient(135deg, rgba(255, 250, 0, 0.04), rgba(255, 255, 255, 0.02));
-      padding: 26px 24px;
+      position: relative;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      padding: var(--cds-spacing-05) var(--cds-spacing-06);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      transition: border-color 0.2s ease, background 0.2s ease;
+      gap: var(--cds-spacing-05);
+      transition: border-color 150ms var(--ibm-ease-productive), background 150ms var(--ibm-ease-productive);
+    }
+
+    .dropzone::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 1px dashed rgba(255, 250, 0, 0.2);
+      pointer-events: none;
+      transition: border-color 150ms var(--ibm-ease-productive);
     }
 
     .dropzone.dragover {
-      border-color: var(--ef-yellow);
-      background: rgba(255, 250, 0, 0.11);
+      border-color: var(--accent);
+      background: var(--bg-selected);
+    }
+
+    .dropzone.dragover::after {
+      border-color: var(--accent);
+    }
+
+    .dz-info {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--cds-spacing-04);
+      min-width: 0;
+      flex: 1;
+      position: relative;
+      z-index: 1;
+    }
+
+    .dz-icon-box {
+      width: 40px;
+      height: 40px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .dz-copy {
+      min-width: 0;
     }
 
     .dz-title {
-      font-family: 'Chakra Petch', 'Noto Sans TC', sans-serif;
-      font-size: 1.12rem;
+      font-family: var(--font-display);
+      font-size: calc(1.08rem * var(--ibm-type-scale-factor));
       font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
       margin-bottom: 4px;
     }
 
     .dz-sub {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.76rem;
-      color: var(--ef-muted);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      line-height: 1.5;
+      color: var(--text-muted);
     }
 
     .dz-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: var(--cds-spacing-03);
+      position: relative;
+      z-index: 1;
     }
 
+    /* Buttons */
+    .btn-sm {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 14px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      border: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 150ms var(--ibm-ease-productive), border-color 150ms var(--ibm-ease-productive), color 150ms var(--ibm-ease-productive);
+    }
+
+    .btn-sm:hover {
+      background: var(--bg-hover);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-yellow {
+      background: var(--accent);
+      color: var(--on-accent);
+      border: none;
+      font-weight: 700;
+      padding: 0 18px;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+    }
+
+    .btn-yellow:hover {
+      background: var(--accent-hover);
+      color: var(--on-accent);
+    }
+
+    .btn-danger:hover {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    /* Controls Bar */
     .controls-bar {
-      background: var(--ef-surface);
-      border: 1px solid var(--ef-border);
-      padding: 14px 16px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: var(--cds-spacing-04) var(--cds-spacing-05);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 12px;
+      gap: var(--cds-spacing-04);
       justify-content: space-between;
     }
 
@@ -173,102 +331,252 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
+      gap: var(--cds-spacing-04);
       flex: 1;
       min-width: 240px;
     }
 
-    .search-input {
+    .search-wrap {
+      position: relative;
       flex: 1;
       min-width: 200px;
-      padding: 9px 12px;
-      background: #101013;
-      border: 1px solid var(--ef-border);
-      color: var(--ef-text);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.84rem;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px 0 38px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 0;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      transition: border-color 150ms var(--ibm-ease-productive);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
     }
 
     .search-input:focus {
       outline: none;
-      border-color: var(--ef-yellow);
+      border-color: var(--accent);
     }
 
     .regex-label {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.76rem;
-      color: var(--ef-muted);
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .regex-label input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      accent-color: var(--accent);
       cursor: pointer;
     }
 
     .level-filters {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 0;
     }
 
     .lvl-btn {
-      font-family: 'JetBrains Mono', monospace;
+      height: 36px;
+      padding: 0 13px;
+      font-family: var(--font-mono);
       font-size: 0.72rem;
       font-weight: 700;
-      padding: 6px 11px;
-      background: #101013;
-      border: 1px solid var(--ef-border);
-      color: var(--ef-muted);
+      letter-spacing: 0.06em;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 0;
+      color: var(--text-muted);
+      margin-left: -1px;
       cursor: pointer;
+      transition: background 150ms var(--ibm-ease-productive), color 150ms var(--ibm-ease-productive), border-color 150ms var(--ibm-ease-productive);
+    }
+
+    .lvl-btn:first-child {
+      margin-left: 0;
+    }
+
+    .lvl-btn:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      z-index: 1;
+      position: relative;
+    }
+
+    .lvl-btn[data-lvl="ERROR"]:hover {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .lvl-btn[data-lvl="WARN"]:hover {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .lvl-btn[data-lvl="INFO"]:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .lvl-btn[data-lvl="DEBUG"]:hover {
+      border-color: var(--purple);
+      color: var(--purple);
     }
 
     .lvl-btn.active {
-      background: var(--ef-yellow);
-      color: var(--ef-black);
-      border-color: var(--ef-yellow);
+      background: var(--accent);
+      color: var(--on-accent);
+      border-color: var(--accent);
+      position: relative;
+      z-index: 2;
     }
 
+    /* Carbon Hairline Stats Strip */
     .stats-strip {
       display: flex;
       flex-wrap: wrap;
-      gap: 18px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.75rem;
-      color: var(--ef-muted);
+      align-items: center;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
     }
 
-    .stats-strip strong { color: var(--ef-text); }
-    .c-err { color: var(--lvl-err) !important; }
-    .c-warn { color: var(--lvl-warn) !important; }
-    .c-info { color: var(--lvl-info) !important; }
+    .stats-strip:empty {
+      display: none;
+    }
+
+    .stat-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-right: 1px solid var(--border);
+    }
+
+    .stat-item:last-child {
+      border-right: 0;
+    }
+
+    .stat-item strong {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .c-err { color: var(--red) !important; }
+    .c-warn { color: var(--amber) !important; }
+    .c-info { color: var(--cyan) !important; }
+
+    /* Log Terminal Shell */
+    .terminal-shell {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--accent);
+      background: var(--bg-input);
+      min-height: 440px;
+    }
+
+    .terminal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 14px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .terminal-head-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-secondary);
+    }
+
+    .terminal-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      display: inline-block;
+      flex-shrink: 0;
+    }
 
     .log-terminal {
       flex: 1;
-      min-height: 440px;
-      max-height: 68vh;
+      min-height: 400px;
+      max-height: 66vh;
       overflow: auto;
-      background: #0a0a0c;
-      border: 1px solid var(--ef-border);
-      border-top: 2px solid var(--ef-yellow);
-      font-family: 'JetBrains Mono', monospace;
+      background: var(--bg-input);
+      font-family: var(--font-mono);
       font-size: 0.8rem;
       line-height: 1.55;
     }
 
     .log-row {
       display: grid;
-      grid-template-columns: 62px 1fr;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      grid-template-columns: 60px 1fr;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+      border-left: 3px solid transparent;
       padding: 3px 12px;
     }
 
-    .log-row:hover { background: rgba(255, 255, 255, 0.04); }
-    .log-row.lvl-error { background: rgba(255, 77, 79, 0.09); border-left: 3px solid var(--lvl-err); }
-    .log-row.lvl-warn { background: rgba(250, 173, 20, 0.08); border-left: 3px solid var(--lvl-warn); }
-    .log-row.lvl-info { border-left: 3px solid var(--lvl-info); }
-    .log-row.lvl-debug { border-left: 3px solid var(--lvl-debug); }
+    .log-row:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .log-row.lvl-error {
+      background: var(--red-soft);
+      border-left-color: var(--red);
+    }
+
+    .log-row.lvl-warn {
+      background: var(--amber-soft);
+      border-left-color: var(--amber);
+    }
+
+    .log-row.lvl-info {
+      border-left-color: var(--cyan);
+    }
+
+    .log-row.lvl-debug {
+      border-left-color: var(--purple);
+    }
 
     .line-no {
-      color: #5b5b66;
+      color: var(--ibm-gray-60);
       user-select: none;
       text-align: right;
       padding-right: 14px;
@@ -277,83 +585,247 @@
     .line-text {
       white-space: pre-wrap;
       word-break: break-word;
+      color: var(--text-primary);
     }
 
     mark {
-      background: var(--ef-yellow);
-      color: var(--ef-black);
+      background: var(--accent);
+      color: var(--on-accent);
       padding: 0 2px;
     }
 
     .empty-state {
       padding: 64px 20px;
       text-align: center;
-      color: var(--ef-muted);
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-family: var(--font-body);
+      font-size: calc(0.9rem * var(--ibm-type-scale-factor));
+    }
+
+    .empty-state .ibm-icon {
+      color: var(--ibm-gray-70);
+    }
+
+    /* Industrial Footer */
+    .site-footer {
+      background: var(--ibm-black);
+      border-top: 1px solid var(--border);
+      padding: 16px 0;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      width: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0 var(--cds-spacing-06);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 24px;
+    }
+
+    .footer-left,
+    .footer-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .footer-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--accent);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .footer-year {
+      color: var(--text-secondary);
     }
 
     @media (max-width: 720px) {
-      .topbar {
-        height: auto;
-        min-height: 54px;
-        padding: 8px 12px;
-        gap: 8px;
-      }
-      .topbar-left {
-        min-width: 0;
-        flex: 1;
-        gap: 8px;
-      }
       .back-link {
-        white-space: nowrap;
-        flex-shrink: 0;
-        padding: 5px 8px;
+        padding: 0 10px;
+        gap: 5px;
+        font-size: 0.7rem;
       }
+
+      .tool-brand {
+        gap: 8px;
+        padding: 0 10px;
+      }
+
+      .tool-badge {
+        padding: 2px 6px;
+        font-size: 0.65rem;
+      }
+
       .tool-title {
-        font-size: 0.86rem;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        font-size: 0.8rem;
       }
-      .topbar-right { flex-shrink: 0; }
-      .btn-sm { white-space: nowrap; }
-      .workspace { padding: 14px; }
-      .dropzone { padding: 18px 14px; }
-      .search-group { min-width: 0; width: 100%; }
-      .search-input { min-width: 0; width: 100%; }
-      .log-terminal { min-height: 300px; max-height: 60vh; }
-      .log-row { grid-template-columns: 44px 1fr; font-size: 0.74rem; padding: 3px 8px; }
+
+      .tool-sub {
+        display: none;
+      }
+
+      .lang-btn {
+        padding: 0 10px;
+        gap: 4px;
+        font-size: 0.68rem;
+      }
+
+      .workspace {
+        padding: var(--cds-spacing-04);
+        gap: var(--cds-spacing-04);
+      }
+
+      .dropzone {
+        padding: var(--cds-spacing-04);
+      }
+
+      .dz-icon-box {
+        display: none;
+      }
+
+      .dz-actions {
+        width: 100%;
+      }
+
+      .dz-actions .btn-sm {
+        flex: 1 1 auto;
+      }
+
+      .controls-bar {
+        padding: var(--cds-spacing-04);
+      }
+
+      .search-group {
+        min-width: 0;
+        width: 100%;
+        gap: 10px;
+      }
+
+      .search-wrap {
+        min-width: 0;
+        width: 100%;
+      }
+
+      .level-filters {
+        width: 100%;
+      }
+
+      .lvl-btn {
+        flex: 1 1 auto;
+        padding: 0 8px;
+        font-size: 0.68rem;
+      }
+
+      .stat-item {
+        padding: 7px 10px;
+        font-size: 0.7rem;
+      }
+
+      .terminal-shell {
+        min-height: 320px;
+      }
+
+      .log-terminal {
+        min-height: 280px;
+        max-height: 60vh;
+      }
+
+      .log-row {
+        grid-template-columns: 44px 1fr;
+        font-size: 0.74rem;
+        padding: 3px 8px;
+      }
+
+      .footer-inner {
+        padding: 0 var(--cds-spacing-04);
+        font-size: 0.64rem;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .back-link-text {
+        display: none;
+      }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-left">
-      <a href="/tools/" class="back-link" id="back-link">&larr; TOOLS</a>
-      <span class="tool-title" id="ui-title">TOOL-01 // LOG FILE READER</span>
+      <a href="/tools/" class="back-link" id="back-link" aria-label="Back to Tools">
+        <svg class="ibm-icon ibm-icon--16" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><polygon points="14 26 15.41 24.59 7.83 17 28 17 28 15 7.83 15 15.41 7.41 14 6 4 16 14 26"/></svg>
+        <span class="back-link-text" id="ui-back-text">工具箱</span>
+      </a>
+      <div class="tool-brand">
+        <span class="tool-badge">TOOL-01</span>
+        <div class="tool-title-wrap">
+          <span class="tool-title" id="ui-title">LOG 檔案檢視與篩選工具</span>
+          <span class="tool-sub" id="ui-sub">LOCAL PARSER // ZERO UPLOAD</span>
+        </div>
+      </div>
     </div>
     <div class="topbar-right">
-      <button type="button" class="btn-sm" id="lang-btn">繁中 / EN</button>
+      <button type="button" class="lang-btn" id="lang-btn" aria-label="Switch Language">
+        <svg class="ibm-icon ibm-icon--16" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M27.85,29H30L24,14H21.65l-6,15H17.8l1.6-4h6.85ZM20.2,23l2.62-6.56L25.45,23Z"/><path d="M18,7V5H11V2H9V5H2V7H12.74a14.71,14.71,0,0,1-3.19,6.18A13.5,13.5,0,0,1,7.26,9H5.16a16.47,16.47,0,0,0,3,5.58A16.84,16.84,0,0,1,3,18l.75,1.86A18.47,18.47,0,0,0,9.53,16a16.92,16.92,0,0,0,5.76,3.84L16,18a14.48,14.48,0,0,1-5.12-3.37A17.64,17.64,0,0,0,14.8,7Z"/></svg>
+        <span class="lang-chip is-active" data-lang-opt="zh-Hant">繁中</span>
+        <span class="lang-divider">/</span>
+        <span class="lang-chip" data-lang-opt="en">EN</span>
+      </button>
     </div>
   </header>
 
   <main class="workspace">
     <section class="dropzone" id="dropzone">
-      <div>
-        <div class="dz-title" id="ui-dz-title">拖曳 .log / .txt 檔案至此，或點選載入</div>
-        <div class="dz-sub" id="ui-dz-sub">100% 本地瀏覽器處理，不會上傳任何敏感日誌資料至外部伺服器</div>
+      <div class="dz-info">
+        <div class="dz-icon-box" aria-hidden="true">
+          <svg class="ibm-icon ibm-icon--20" viewBox="0 0 32 32" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="22" cy="24" r="2"/><path d="M29.7769,23.4785A8.64,8.64,0,0,0,22,18a8.64,8.64,0,0,0-7.7769,5.4785L14,24l.2231.5215A8.64,8.64,0,0,0,22,30a8.64,8.64,0,0,0,7.7769-5.4785L30,24ZM22,28a4,4,0,1,1,4-4A4.0045,4.0045,0,0,1,22,28Z"/><path d="M12,28H8V4h8v6a2.0058,2.0058,0,0,0,2,2h6v4h2V10a.9092.9092,0,0,0-.3-.7l-7-7A.9087.9087,0,0,0,18,2H8A2.0058,2.0058,0,0,0,6,4V28a2.0058,2.0058,0,0,0,2,2h4ZM18,4.4,23.6,10H18Z"/></svg>
+        </div>
+        <div class="dz-copy">
+          <div class="dz-title" id="ui-dz-title">拖曳 .log / .txt 檔案至此，或點選載入</div>
+          <div class="dz-sub" id="ui-dz-sub">100% 本地瀏覽器處理，不會上傳任何敏感日誌資料至外部伺服器</div>
+        </div>
       </div>
       <div class="dz-actions">
         <input type="file" id="file-input" accept=".log,.txt,.csv,.json,.syslog,.out,*/*" hidden />
-        <button type="button" class="btn-sm btn-yellow" id="browse-btn">選擇檔案</button>
-        <button type="button" class="btn-sm" id="sample-btn">載入範例 SBC / Teams 日誌</button>
-        <button type="button" class="btn-sm" id="export-btn">匯出篩選結果</button>
-        <button type="button" class="btn-sm" id="clear-btn">清除</button>
+        <button type="button" class="btn-sm btn-yellow" id="browse-btn">
+          <svg class="ibm-icon ibm-icon--16" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M11.17,6l3.42,3.41.58.59H28V26H4V6h7.17m0-2H4A2,2,0,0,0,2,6V26a2,2,0,0,0,2,2H28a2,2,0,0,0,2-2V10a2,2,0,0,0-2-2H16L12.59,4.59A2,2,0,0,0,11.17,4Z"/></svg>
+          <span id="ui-browse-text">選擇檔案</span>
+        </button>
+        <button type="button" class="btn-sm" id="sample-btn">
+          <svg class="ibm-icon ibm-icon--16" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M25.7,9.3l-7-7C18.5,2.1,18.3,2,18,2H8C6.9,2,6,2.9,6,4v24c0,1.1,0.9,2,2,2h16c1.1,0,2-0.9,2-2V10C26,9.7,25.9,9.5,25.7,9.3z M18,4.4l5.6,5.6H18V4.4z M24,28H8V4h8v6c0,1.1,0.9,2,2,2h6V28z"/><rect x="10" y="22" width="12" height="2"/><rect x="10" y="16" width="12" height="2"/></svg>
+          <span id="ui-sample-text">載入範例 SBC / Teams 日誌</span>
+        </button>
+        <button type="button" class="btn-sm" id="export-btn">
+          <svg class="ibm-icon ibm-icon--16" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M26 24v4H6V24H4v4H4a2 2 0 002 2H26a2 2 0 002-2h0V24zM26 14L24.59 12.59 17 20.17 17 2 15 2 15 20.17 7.41 12.59 6 14 16 24 26 14z"/></svg>
+          <span id="ui-export-text">匯出篩選結果</span>
+        </button>
+        <button type="button" class="btn-sm btn-danger" id="clear-btn">
+          <svg class="ibm-icon ibm-icon--16" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><polygon points="17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16"/></svg>
+          <span id="ui-clear-text">清除</span>
+        </button>
       </div>
     </section>
 
     <section class="controls-bar">
       <div class="search-group">
-        <input type="text" id="search-input" class="search-input" placeholder="搜尋關鍵字或正規表達式..." />
+        <div class="search-wrap">
+          <svg class="ibm-icon ibm-icon--16 search-icon" viewBox="0 0 32 32" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M29,27.5859l-7.5521-7.5521a11.0177,11.0177,0,1,0-1.4141,1.4141L27.5859,29ZM4,13a9,9,0,1,1,9,9A9.01,9.01,0,0,1,4,13Z"/></svg>
+          <input type="text" id="search-input" class="search-input" placeholder="搜尋關鍵字或正規表達式..." />
+        </div>
         <label class="regex-label">
           <input type="checkbox" id="regex-toggle" />
           <span>REGEX</span>
@@ -371,17 +843,42 @@
 
     <div class="stats-strip" id="stats-strip"></div>
 
-    <section class="log-terminal" id="log-terminal">
-      <div class="empty-state" id="ui-empty">尚未載入日誌檔案 — 請選擇檔案或點選「載入範例日誌」體驗篩選功能。</div>
-    </section>
+    <div class="terminal-shell">
+      <div class="terminal-head">
+        <span class="terminal-head-left">
+          <span class="terminal-dot" aria-hidden="true"></span>
+          <span>LOG // STREAM</span>
+        </span>
+        <span>CLIENT-SIDE · UTF-8</span>
+      </div>
+      <section class="log-terminal" id="log-terminal">
+        <div class="empty-state" id="ui-empty">
+          <svg class="ibm-icon ibm-icon--24" viewBox="0 0 32 32" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="22" cy="24" r="2"/><path d="M29.7769,23.4785A8.64,8.64,0,0,0,22,18a8.64,8.64,0,0,0-7.7769,5.4785L14,24l.2231.5215A8.64,8.64,0,0,0,22,30a8.64,8.64,0,0,0,7.7769-5.4785L30,24ZM22,28a4,4,0,1,1,4-4A4.0045,4.0045,0,0,1,22,28Z"/><path d="M12,28H8V4h8v6a2.0058,2.0058,0,0,0,2,2h6v4h2V10a.9092.9092,0,0,0-.3-.7l-7-7A.9087.9087,0,0,0,18,2H8A2.0058,2.0058,0,0,0,6,4V28a2.0058,2.0058,0,0,0,2,2h4ZM18,4.4,23.6,10H18Z"/></svg>
+          <span>尚未載入日誌檔案 — 請選擇檔案或點選「載入範例 SBC / Teams 日誌」體驗功能。</span>
+        </div>
+      </section>
+    </div>
   </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span class="footer-dot" aria-hidden="true"></span>
+        <span>LI CHUN MING (SIMON) // TOOL-01 LOG FILE READER</span>
+      </div>
+      <div class="footer-right">
+        <span>100% LOCAL EXECUTION · ZERO SERVER UPLOAD</span>
+        <span class="footer-year">&copy; 2026</span>
+      </div>
+    </div>
+  </footer>
 
   <script>
     (function () {
       const COPY = {
         "zh-Hant": {
-          back: "← 返回工具箱",
-          title: "TOOL-01 // LOG 檔案檢視與篩選工具",
+          back: "返回工具箱",
+          title: "LOG 檔案檢視與篩選工具",
           dzTitle: "拖曳 .log / .txt 檔案至此，或點選載入",
           dzSub: "100% 本地瀏覽器處理，不會上傳任何敏感日誌資料至外部伺服器",
           browse: "選擇檔案",
@@ -393,12 +890,11 @@
           noMatch: "沒有符合目前篩選條件的日誌行。",
           file: "檔案",
           showing: "顯示",
-          total: "總行數",
           truncated: "（為維持效能，僅顯示前 2,000 行）"
         },
         en: {
-          back: "← TOOLS LAB",
-          title: "TOOL-01 // LOCAL LOG FILE READER",
+          back: "TOOLS LAB",
+          title: "LOCAL LOG FILE READER",
           dzTitle: "Drop a .log / .txt file here, or click to browse",
           dzSub: "100% client-side execution — sensitive logs never leave your browser",
           browse: "OPEN FILE",
@@ -410,10 +906,12 @@
           noMatch: "No log entries match your active filter.",
           file: "FILE",
           showing: "MATCHING",
-          total: "TOTAL",
           truncated: "(Showing first 2,000 matches for speed)"
         }
       };
+
+      const EMPTY_ICON =
+        '<svg class="ibm-icon ibm-icon--24" viewBox="0 0 32 32" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="22" cy="24" r="2"/><path d="M29.7769,23.4785A8.64,8.64,0,0,0,22,18a8.64,8.64,0,0,0-7.7769,5.4785L14,24l.2231.5215A8.64,8.64,0,0,0,22,30a8.64,8.64,0,0,0,7.7769-5.4785L30,24ZM22,28a4,4,0,1,1,4-4A4.0045,4.0045,0,0,1,22,28Z"/><path d="M12,28H8V4h8v6a2.0058,2.0058,0,0,0,2,2h6v4h2V10a.9092.9092,0,0,0-.3-.7l-7-7A.9087.9087,0,0,0,18,2H8A2.0058,2.0058,0,0,0,6,4V28a2.0058,2.0058,0,0,0,2,2h4ZM18,4.4,23.6,10H18Z"/></svg>';
 
       const SAMPLE_LOG = [
         "2026-12-09T08:10:01.104Z [INFO]  SBC-HKG-01 SIP TLS listener active on port 5061 (Cert valid 142d)",
@@ -441,14 +939,18 @@
       let filteredCache = [];
 
       const els = {
-        back: document.getElementById("back-link"),
+        backText: document.getElementById("ui-back-text"),
         title: document.getElementById("ui-title"),
         dzTitle: document.getElementById("ui-dz-title"),
         dzSub: document.getElementById("ui-dz-sub"),
         browse: document.getElementById("browse-btn"),
+        browseText: document.getElementById("ui-browse-text"),
         sample: document.getElementById("sample-btn"),
+        sampleText: document.getElementById("ui-sample-text"),
         exportBtn: document.getElementById("export-btn"),
+        exportText: document.getElementById("ui-export-text"),
         clear: document.getElementById("clear-btn"),
+        clearText: document.getElementById("ui-clear-text"),
         search: document.getElementById("search-input"),
         regex: document.getElementById("regex-toggle"),
         terminal: document.getElementById("log-terminal"),
@@ -473,15 +975,19 @@
       function applyLang() {
         const t = COPY[lang];
         document.documentElement.lang = lang;
-        els.back.textContent = t.back;
+        document.documentElement.setAttribute("data-lang", lang);
+        els.backText.textContent = t.back;
         els.title.textContent = t.title;
         els.dzTitle.textContent = t.dzTitle;
         els.dzSub.textContent = t.dzSub;
-        els.browse.textContent = t.browse;
-        els.sample.textContent = t.sample;
-        els.exportBtn.textContent = t.exportBtn;
-        els.clear.textContent = t.clear;
+        els.browseText.textContent = t.browse;
+        els.sampleText.textContent = t.sample;
+        els.exportText.textContent = t.exportBtn;
+        els.clearText.textContent = t.clear;
         els.search.placeholder = t.placeholder;
+        document.querySelectorAll("[data-lang-opt]").forEach((chip) => {
+          chip.classList.toggle("is-active", chip.getAttribute("data-lang-opt") === lang);
+        });
         renderLogs();
       }
 
@@ -500,7 +1006,7 @@
         const t = COPY[lang];
         if (!parsedLines.length) {
           els.stats.innerHTML = "";
-          els.terminal.innerHTML = `<div class="empty-state">${escapeHtml(t.empty)}</div>`;
+          els.terminal.innerHTML = `<div class="empty-state">${EMPTY_ICON}<span>${escapeHtml(t.empty)}</span></div>`;
           filteredCache = [];
           return;
         }
@@ -509,7 +1015,9 @@
         let matcher = null;
         if (q) {
           try {
-            matcher = els.regex.checked ? new RegExp(q, "gi") : new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
+            matcher = els.regex.checked
+              ? new RegExp(q, "gi")
+              : new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
           } catch (_) {
             matcher = null;
           }
@@ -533,15 +1041,15 @@
         const truncNote = filteredCache.length > 2000 ? ` ${t.truncated}` : "";
 
         els.stats.innerHTML = `
-          <span>${t.file}: <strong>${escapeHtml(fileName)}</strong></span>
-          <span>${t.showing}: <strong>${filteredCache.length}</strong> / ${parsedLines.length}${escapeHtml(truncNote)}</span>
-          <span class="c-err">ERROR: <strong>${counts.ERROR}</strong></span>
-          <span class="c-warn">WARN: <strong>${counts.WARN}</strong></span>
-          <span class="c-info">INFO: <strong>${counts.INFO}</strong></span>
+          <span class="stat-item">${escapeHtml(t.file)}: <strong>${escapeHtml(fileName)}</strong></span>
+          <span class="stat-item">${escapeHtml(t.showing)}: <strong>${filteredCache.length}</strong> / ${parsedLines.length}${escapeHtml(truncNote)}</span>
+          <span class="stat-item c-err">ERROR: <strong>${counts.ERROR}</strong></span>
+          <span class="stat-item c-warn">WARN: <strong>${counts.WARN}</strong></span>
+          <span class="stat-item c-info">INFO: <strong>${counts.INFO}</strong></span>
         `;
 
         if (!capped.length) {
-          els.terminal.innerHTML = `<div class="empty-state">${escapeHtml(t.noMatch)}</div>`;
+          els.terminal.innerHTML = `<div class="empty-state">${EMPTY_ICON}<span>${escapeHtml(t.noMatch)}</span></div>`;
           return;
         }
 
@@ -549,6 +1057,7 @@
           .map((r) => {
             let safe = escapeHtml(r.text);
             if (matcher) {
+              matcher.lastIndex = 0;
               safe = safe.replace(matcher, (m) => `<mark>${m}</mark>`);
             }
             const cls = r.level !== "OTHER" ? `lvl-${r.level.toLowerCase()}` : "";

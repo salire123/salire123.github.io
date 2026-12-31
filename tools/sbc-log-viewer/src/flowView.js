@@ -28,19 +28,19 @@
 
   function getMsgColor(msg) {
     if (msg.isTrunk) {
-      if (/Disconnect|RELEASE/i.test(msg.trunkEvent || '')) return '#f97316';
-      return '#14b8a6';
+      if (/Disconnect|RELEASE/i.test(msg.trunkEvent || '')) return '#ff832b';
+      return '#08bdba';
     }
     if (msg.isRequest) {
-      if (msg.method === 'INVITE') return '#3b82f6';
-      if (msg.method === 'ACK') return '#06b6d4';
-      if (msg.method === 'BYE' || msg.method === 'CANCEL') return '#a855f7';
-      return '#60a5fa';
+      if (msg.method === 'INVITE') return '#33b1ff';
+      if (msg.method === 'ACK') return '#78a9ff';
+      if (msg.method === 'BYE' || msg.method === 'CANCEL') return '#be95ff';
+      return '#82cfff';
     }
-    if (msg.statusCode >= 200 && msg.statusCode < 300) return '#22c55e';
-    if (msg.statusCode >= 100 && msg.statusCode < 200) return '#f59e0b';
-    if (msg.statusCode >= 300 && msg.statusCode < 400) return '#eab308';
-    return '#ef4444';
+    if (msg.statusCode >= 200 && msg.statusCode < 300) return '#42be65';
+    if (msg.statusCode >= 100 && msg.statusCode < 200) return '#fffa00';
+    if (msg.statusCode >= 300 && msg.statusCode < 400) return '#f1c21b';
+    return '#fa4d56';
   }
 
   function buildColumns(session, mergeIpCols) {
@@ -179,7 +179,8 @@
               </div>
               <div class="seq-arrow-area">
                 <div class="seq-event-pill ${isWarn ? 'warn' : ''}" style="left:${sbcCenterPct}%" title="${escapeHtml(item.ev.detail)}">
-                  ⚙ ${escapeHtml(eventLabel(item.ev))}: ${escapeHtml(item.ev.detail)}
+                  <svg class="ibm-icon" viewBox="0 0 32 32" width="12" height="12" fill="currentColor" aria-hidden="true" focusable="false"><path d="M27,16.76c0-.25,0-.5,0-.76s0-.51,0-.77l1.92-1.68A2,2,0,0,0,29.3,11L26.94,7a2,2,0,0,0-1.73-1,2,2,0,0,0-.64.1l-2.43.82a11.35,11.35,0,0,0-1.31-.75l-.51-2.52a2,2,0,0,0-2-1.61H13.64a2,2,0,0,0-2,1.61l-.51,2.52a11.48,11.48,0,0,0-1.32.75L7.43,6.06A2,2,0,0,0,6.79,6,2,2,0,0,0,5.06,7L2.7,11a2,2,0,0,0,.41,2.51L5,15.24c0,.25,0,.5,0,.76s0,.51,0,.77L3.11,18.45A2,2,0,0,0,2.7,21L5.06,25a2,2,0,0,0,1.73,1,2,2,0,0,0,.64-.1l2.43-.82a11.35,11.35,0,0,0,1.31.75l.51,2.52a2,2,0,0,0,2,1.61h4.72a2,2,0,0,0,2-1.61l.51-2.52a11.48,11.48,0,0,0,1.32-.75l2.42.82a2,2,0,0,0,.64.1,2,2,0,0,0,1.73-1L29.3,21a2,2,0,0,0-.41-2.51ZM25.21,24l-3.43-1.16a8.86,8.86,0,0,1-2.71,1.57L18.36,28H13.64l-.71-3.55a9.36,9.36,0,0,1-2.7-1.57L6.79,24,4.43,20l2.72-2.4a8.9,8.9,0,0,1,0-3.13L4.43,12,6.79,8l3.43,1.16a8.86,8.86,0,0,1,2.71-1.57L13.64,4h4.72l.71,3.55a9.36,9.36,0,0,1,2.7,1.57L25.21,8,27.57,12l-2.72,2.4a8.9,8.9,0,0,1,0,3.13L27.57,20Z"/><path d="M16,22a6,6,0,1,1,6-6A5.94,5.94,0,0,1,16,22Zm0-10a3.91,3.91,0,0,0-4,4,3.91,3.91,0,0,0,4,4,3.91,3.91,0,0,0,4-4A3.91,3.91,0,0,0,16,12Z"/></svg>
+                  <span>${escapeHtml(eventLabel(item.ev))}: ${escapeHtml(item.ev.detail)}</span>
                 </div>
               </div>
             </div>`;

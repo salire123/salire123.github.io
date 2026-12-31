@@ -1467,7 +1467,8 @@
     const TOOL_ICONS = {
       "log-viewer": "document-view",
       "sbc-log-viewer": "activity",
-      "kmb-eta": "bus"
+      "kmb-eta": "bus",
+      "magnet-downloader": "download"
     };
 
     gridEl.innerHTML = list

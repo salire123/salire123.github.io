@@ -12,6 +12,7 @@
   - **TOOL-01 — Log 檔案檢視與篩選工具（`/tools/log-viewer/`）**：支援拖曳載入 `.log` / `.txt`、依 `ERROR` / `WARN` / `INFO` 篩選、關鍵字與 Regex 搜尋及篩選結果匯出。
   - **TOOL-02 — SBC 日誌分析器（`/tools/sbc-log-viewer/`）**：支援 AudioCodes 與 Ribbon SBC Syslog 自動辨識、互動式 SIP 梯形時序圖（Ladder Diagram）、`FLOW + RAW` 分割檢視、SIP / CDR / Events 詳情檢視、多主題切換與繁英雙語介面。
   - **TOOL-03 — 九巴 / 龍運實時到站查詢（`/tools/kmb-eta/`）**：直連香港開放數據 KMB / LWB RESTful API，支援路線與站點搜尋、沿線站序即時倒數、同站多線轉乘 ETA、GPS 附近車站定位、Leaflet 互動路線地圖（Esri 暗黑/街道/淺色與 OpenStreetMap 圖磚）、多主題切換與即時 API JSON 原文檢視。
+  - **TOOL-04 — Web Magnet / Torrent 下載與播放器（`/tools/magnet-downloader/`）**：受 `ferrolho/magnet-player` 啟發、由 WebTorrent（WebRTC）驅動的純瀏覽器端 P2P 下載與串流播放工具，支援 Magnet 連結、Info Hash、`.torrent` 檔案或 URL、內嵌媒體預覽、檔案本地下載與自訂 `wss://` Tracker 設定（需 WebRTC 節點或 HTTP Web Seed 支援，檔案不上傳至伺服器）。
 
 ## 目錄結構
 
@@ -44,15 +45,22 @@
     │       ├── parser.js
     │       ├── rawView.js
     │       └── styles.css
-    └── kmb-eta/                        # TOOL-03：九巴 / 龍運實時到站查詢 (KMB & LWB ETA)
+    ├── kmb-eta/                        # TOOL-03：九巴 / 龍運實時到站查詢 (KMB & LWB ETA)
+    │   ├── index.html
+    │   └── src/
+    │       ├── api.js
+    │       ├── app.js
+    │       ├── i18n.js
+    │       ├── jsonView.js
+    │       ├── mapView.js
+    │       └── styles.css
+    └── magnet-downloader/              # TOOL-04：Web Magnet / Torrent 下載與播放器
         ├── index.html
         └── src/
-            ├── api.js
             ├── app.js
             ├── i18n.js
-            ├── jsonView.js
-            ├── mapView.js
-            └── styles.css
+            ├── styles.css
+            └── torrent.js
 ```
 
 ## 如何新增 Markdown 網誌文章
